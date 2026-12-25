@@ -1,0 +1,89 @@
+================================================================================
+ITEM 5: CODE- AND ENVIRONMENT-GROUNDED FEATURE STATUS AUDIT (MEDNEXORA)
+================================================================================
+
+Audit Basis: backend/.env boolean inspection, backend/app/core/config.py,
+backend/app/api/*, backend/app/services/*, PostgreSQL port 5432 probe,
+and live execution results (eval_1_2_raw.txt, eval_3_raw.txt, eval_4_5_raw.txt).
+
+--------------------------------------------------------------------------------
+1. WORKS END-TO-END (Core Application, Auth, Portal Workflows, Datasets)
+--------------------------------------------------------------------------------
+- Four-Portal Separation & Proxy Routing:
+  Next.js multi-portal proxy (multi-portal-server.mjs) isolates Patient (:3000),
+  Doctor (:3001), Admin (:3002), and Receptionist (:3003) portals over shared FastAPI (:8000).
+- Role-Based Authentication & Portal Provisioning:
+  JWT HS256 + bcrypt authentication, Role Guards (patient, doctor, admin, receptionist),
+  Admin 6-role RBAC preset & 15-permission enforcement, Receptionist accounts (REC1001-REC1004).
+- Hospital Directory & Clinical Knowledge Corpora (SQLite DB):
+  143 hospitals across 7 Indian cities / 4 states, 2,634 departments, 15,453 treatments,
+  38,539 hospital-health-issue links, 433 clinical issues (health_issues_433.csv), and
+  433 medication safety guides (prescription_medicine_433.csv, 9 safety rules).
+- Sequential Appointment Booking, Check-In, Queue Token, Cancellation & Rescheduling:
+  Online/Offline/Walk-in/Urgent workflows, doctor slot inspection, queue tokens,
+  notification triggers, and clinician urgent-approval routing work sequentially on SQLite.
+- Digital Prescriptions (e-Rx Authoring & Print Sheet Synchronization):
+  Doctor e-Rx creation/signing, medication/allergy safety rule checks (9 rules),
+  and patient horizontal prescription display sync across portals.
+- Emergency Assistance State Machine & Role Guardrails:
+  16 emergency categories, 8 canonical lifecycle states (REQUESTED -> COMPLETED),
+  explicit 112 disclaimer, and RBAC restriction preventing receptionists from clinical triage.
+- Audit Logs, Complaints, Announcements & Read-Only Admin Telemetry:
+  AdminAuditLog tracking, privacy-scoped patient management, fee-schedule views.
+
+--------------------------------------------------------------------------------
+2. PARTLY WORKS (Operational with Architectural, Data, or Fallback Constraints)
+--------------------------------------------------------------------------------
+- Primary Database & Concurrent Slot Locking (PostgreSQL -> SQLite Fallback):
+  backend/.env sets DATABASE_URL to sqlite:///./mednexora_dev.db (ALLOW_SQLITE_FALLBACK=True);
+  PostgreSQL on localhost:5432 is NOT installed/running (Connection refused 10061).
+  Consequently, SQLAlchemy .with_for_update() is a no-op under SQLite: 20-thread
+  simultaneous booking of a 1-capacity slot allowed 7/20 double-bookings in
+  UnifiedAppointmentEngine.book_appointment and 14/20 double-bookings in
+  AppointmentScheduler.confirm_booking.
+- Clinical Symptom Triage Engine (ClinicalIntelligenceEngine):
+  Pipeline executes cleanly (<15ms inference) and scores 100.0% on internal template
+  validation (where 433/433 val samples share source issue and common_symptoms[:90]
+  verbatim with training), but achieves only 30.00% (30/100) strict accuracy
+  (32.00% clinically plausible) on 100 everyday colloquial patient queries.
+- Waiting-Time Prediction Engine (HybridWaitingTimeEngine):
+  Feature extraction (17 features), Gradient Boosting (R^2=0.7509, MAE=4.97m),
+  PyTorch LSTM/GRU, and SSE queue recalculation work end-to-end, but:
+  (a) Models are trained exclusively on 3,101 synthetic logs (is_synthetic=True),
+  (b) The deployed Hybrid formula (0.45*Base + 0.35*GBR + 0.20*LSTM) scores
+      MAE=7.64m / R^2=0.4970 on the 466-row test set (beating Schedule Baseline MAE=11.02m /
+      R^2=-0.0610, but worse than standalone Gradient Boosting MAE=4.97m / R^2=0.7509).
+- SMS OTP Verification (OtpService):
+  Configured in backend/.env with SMS_PROVIDER=twilio and Twilio credentials present
+  (DEVELOPMENT_SHOW_OTP=False). HTTP Twilio dispatch path is implemented, though live
+  SMS delivery was not exercised here to avoid external carrier billing; a mock OTP
+  driver also remains in otp_service.py.
+- Conversational AI & Doctor RAG Assistant (OpenAI + Deterministic Fallback):
+  OPENAI_API_KEY is configured in backend/.env (gpt-4o-mini). Services work online via
+  OpenAI API calls and fall back cleanly to 433-issue deterministic lookups (_smart_clinical_fallback /
+  deterministic RAG), rather than external medical literature APIs (PubMed/UpToDate).
+- NexoraLens Optical Prescription Converter:
+  Routes through OpenAI GPT-4o-mini Vision (key configured) and local Windows WinRT OCR
+  plus DigitalPrescriptionEngine enrichment; real-world handwritten accuracy benchmark not run.
+- 29-Language Pan-India Translation:
+  Built on unofficial Google public translate web calls + curated script detection/Markdown
+  preservation; degrades to English / static UI strings when outbound network is restricted.
+- Location & Nearby Hospital Mapping:
+  GOOGLE_MAPS_API_KEY is NOT configured (False); live discovery relies on OpenStreetMap
+  Nominatim/Overpass (requires outbound internet) and degrades to the 143-hospital DB coordinates.
+- Patient Feedback Polarity Analysis (FeedbackSentimentService):
+  Works post-consultation, but uses a deterministic lexicon-weighted keyword scorer
+  rather than a trained NLP sentiment model.
+
+--------------------------------------------------------------------------------
+3. MOCK / EXPLICITLY NOT INTEGRATED (By Design / Missing External Integration)
+--------------------------------------------------------------------------------
+- Online Payment Gateway & Financial Transactions:
+  Explicitly unintegrated ("payment_gateway_integrated": False in admin_portal.py and
+  receptionist_portal.py). Displays only consultation fee schedules; no gateway checkout/refunds.
+- Live Emergency 112 / Ambulance Fleet CAD Dispatch:
+  Not integrated. UI prominently displays India helpline 112 and disclaimer that submitting
+  an emergency request notifies the hospital in-app workflow only and does not dispatch ambulances.
+- Real EHR Clinical Hospital Feed for Continuous Model Retraining:
+  Waiting-time models use static artifacts trained on synthetic data; while waiting_time_actuals
+  tables capture app lifecycle timestamps, no automated live hospital EHR ETL retraining loop runs.

@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>MedNexora — Research Paper & Empirical System Audit</title>
+<style>
+  @page {
+    size: A4;
+    margin: 15mm 14mm 17mm 14mm;
+    @bottom-left {
+      content: "MedNexora Empirical Technical Paper & Evaluation Report";
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 8pt;
+      color: #64748b;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 8pt;
+      color: #475569;
+      font-weight: 600;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    font-size: 9.6pt;
+    line-height: 1.48;
+    color: #0f172a;
+    margin: 0;
+    padding: 0;
+  }
+  .hero {
+    background: linear-gradient(135deg, #06283d 0%, #0b4f6c 60%, #0f766e 100%);
+    color: #ffffff;
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .hero .kicker {
+    font-size: 8pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5eead4;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .hero h1 {
+    font-size: 16.5pt;
+    line-height: 1.25;
+    margin: 0 0 10px 0;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .hero .meta {
+    font-size: 8.6pt;
+    color: #cbd5e1;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #0f766e;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .kpi .lbl { font-size: 7.4pt; text-transform: uppercase; color: #475569; font-weight: 700; }
+  .kpi .val { font-size: 12pt; font-weight: 800; color: #0f172a; margin-top: 2px; }
+  .kpi .sub { font-size: 7.5pt; color: #64748b; }
+
+  h2 {
+    font-size: 12pt;
+    color: #0b4f6c;
+    border-bottom: 1.5px solid #cbd5e1;
+    padding-bottom: 3px;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.3pt;
+    color: #0f766e;
+    margin-top: 12px;
+    margin-bottom: 5px;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 7px 0; text-align: justify; }
+  ul, ol { margin: 4px 0 9px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+  .abstract-box {
+    background: #f1f5f9;
+    border-left: 4px solid #0b4f6c;
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .callout {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    padding: 9px 12px;
+    border-radius: 4px;
+    margin: 8px 0 12px 0;
+    break-inside: avoid;
+  }
+  .callout.info {
+    background: #f0fdfa;
+    border-color: #99f6e4;
+    border-left-color: #0f766e;
+  }
+  .callout.danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+    border-left-color: #dc2626;
+  }
+  .eq {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 7px 12px;
+    text-align: center;
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-size: 10.2pt;
+    margin: 8px 0;
+    break-inside: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 7px 0 12px 0;
+    font-size: 8.3pt;
+  }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th {
+    background: #0b4f6c;
+    color: #ffffff;
+    text-align: left;
+    padding: 5px 7px;
+    font-weight: 600;
+    border: 1px solid #0b4f6c;
+  }
+  td {
+    padding: 4px 7px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr.hl { background: #ecfeff; font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  code, pre {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 7.8pt;
+    background: #f1f5f9;
+    border-radius: 3px;
+  }
+  code { padding: 1px 4px; }
+  pre {
+    padding: 7px 9px;
+    border: 1px solid #cbd5e1;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 7.4pt;
+    line-height: 1.28;
+    margin: 5px 0 9px 0;
+  }
+  .badge {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 7.2pt;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .badge-good { background: #dcfce7; color: #166534; }
+  .badge-mid { background: #fef3c7; color: #92400e; }
+  .badge-bad { background: #fee2e2; color: #991b1b; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kicker">MedNexora Research Paper &amp; Full Empirical Verification Compendium &bull; 2026-12-25</div>
+  <h1>MedNexora: An Empirical Evaluation of a Multi-Portal Outpatient Navigation, Waiting-Time Prediction, and Emergency Coordination Architecture</h1>
+  <div class="meta">
+    4-Portal Runtime: Patient (:3000) &bull; Doctor (:3001) &bull; Admin (:3002) &bull; Receptionist (:3003) &bull; FastAPI Core (:8000) &bull; All Metrics Directly Executed &amp; Saved
+  </div>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi">
+    <div class="lbl">Best Wait Model (GBR)</div>
+    <div class="val">4.9743 min MAE</div>
+    <div class="sub">R&sup2; = 0.7509 vs Baseline -0.0610</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">Deployed Hybrid Engine</div>
+    <div class="val">7.6408 min MAE</div>
+    <div class="sub">30.6% better than Baseline, R&sup2; = 0.4970</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">100 Colloquial Queries</div>
+    <div class="val">30.00% Strict</div>
+    <div class="sub">vs 100.0% leaked CSV template val</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">20-Thread SQLite Race</div>
+    <div class="val">7/20 &amp; 14/20</div>
+    <div class="sub">PG refused (10061); SQLite race</div>
+  </div>
+</div>
+
+<div class="abstract-box">
+  <strong>Abstract</strong> &mdash; Outpatient healthcare networks across India face fragmented specialty routing, non-adaptive waiting-time communication, front-desk concurrency conflicts across online and walk-in desks, and linguistic accessibility barriers. This paper presents <strong>MedNexora</strong>, an AI-driven four-portal platform uniting Patient Navigation (Port 3000), Doctor Operations (Port 3001, 12 modules), Admin Governance (Port 3002, 16 modules), and Receptionist Coordination (Port 3003) over a single FastAPI (<code>179</code> paths, <code>192</code> operations) and <code>42</code>-table SQLAlchemy architecture backing <code>143</code> hospitals across <code>7</code> Indian cities and <code>29</code> languages. Rather than reporting idealized metrics alone, we present a rigorous empirical audit spanning every AI and transactional subsystem. On the <code>466</code>-row chronological outpatient waiting-time test set (<code>3,101</code> total synthetic logs: <code>2,170</code> train / <code>465</code> validation / <code>466</code> test), standalone <strong>Gradient Boosting</strong> achieves <strong>4.9743 min</strong> MAE (<code>RMSE = 6.8749</code> min, <code>R&sup2; = 0.7509</code>), outperforming the deterministic <strong>Schedule Baseline</strong> (<code>MAE = 11.0170</code> min, <code>RMSE = 14.1873</code> min, <code>R&sup2; = -0.0610</code>), Linear Regression (<code>7.3262</code> min MAE, <code>R&sup2; = 0.5379</code>), Random Forest (<code>5.1356</code> min MAE, <code>R&sup2; = 0.7191</code>), PyTorch LSTM (<code>8.5334</code> min MAE row-window; <code>8.8026</code> min chronological window), and the deployed <strong>Full Hybrid Ensemble</strong> (<code>0.45 * Base + 0.35 * GBR + 0.20 * LSTM</code> with queue bounds: <code>MAE = 7.6408</code> min, <code>RMSE = 9.7681</code> min, <code>R&sup2; = 0.4970</code>). Auditing the TF-IDF + <code>LinearSVC</code> Clinical Triage Engine (<code>433</code> health issues, <code>1,299</code> train / <code>433</code> validation templates) reveals <code>0</code> exact string duplicates yet <code>100.0%</code> (<code>433/433</code>) source-issue and verbatim <code>90</code>-character symptom-prefix overlap (<code>239/433</code> with <code>SequenceMatcher &ge; 0.80</code>), explaining why internal <code>100.0%</code> template validation drops to <strong>30.00% (30/100)</strong> strict accuracy (<strong>32.00%</strong> clinically plausible) on <code>100</code> newly authored everyday patient queries (<code>0</code> CSV 6-gram overlaps). Finally, because PostgreSQL is unavailable on the evaluation host (<code>Connection refused 10061</code>) and the server runs on its SQLite fallback, a <code>20</code>-thread simultaneous single-slot booking stress test exposes <code>7/20</code> (<code>UnifiedAppointmentEngine</code>) and <code>14/20</code> (<code>AppointmentScheduler</code>) race double-bookings caused by SQLite ignoring <code>SELECT ... FOR UPDATE</code>. We conclude with a complete implementation maturity taxonomy and concrete architectural remedies.
+  <br /><br />
+  <strong>Keywords</strong> &mdash; Healthcare Information Systems, Waiting-Time Prediction, Gradient Boosting, Recurrent Neural Networks, Clinical NLP Generalization, Concurrency Control, Multilingual Telehealth.
+</div>
+
+<h2>I. Introduction</h2>
+<p>Outpatient departments (OPDs) in urban multi-hospital networks routinely suffer from compound coordination failures. Patients struggle to match colloquial symptoms to appropriate clinical specialists, experience opaque waiting-room delays when emergency cases or consultation overruns occur, and encounter language barriers in English-centric interfaces. Concurrently, hospital reception desks process counter reservations, walk-in arrivals, urgent requests, and online portal bookings simultaneously&mdash;creating race conditions when database-level row locking is absent.</p>
+<p>We present <strong>MedNexora</strong>, an integrated four-portal outpatient assistance platform designed around four engineering pillars:</p>
+<ol>
+  <li><strong>Unified Four-Portal Relational Core</strong>: Independent web interfaces for Patients (<code>3000</code>), Doctors (<code>3001</code>), Administrators (<code>3002</code>), and Receptionists (<code>3003</code>) orchestrated through a Node.js proxy and a shared <code>192</code>-operation FastAPI REST/SSE backend (<code>42</code> tables).</li>
+  <li><strong>Clinical &amp; Prescription NLP Pipelines</strong>: Word- and character-<em>n</em>-gram TF-IDF + <code>LinearSVC</code> classifiers built over <code>health_issues_433.csv</code> (<code>433</code> issues across <code>21</code> departments) and <code>prescription_medicine_433.csv</code> (<code>14</code> medicine categories, <code>9</code> safety rules), paired with GPT-4o-mini / Windows WinRT OCR prescription digitization.</li>
+  <li><strong>Emergency-Aware Triad Waiting-Time Suite</strong>: Joint prediction of <em>Waiting Time</em>, <em>Consultation Duration</em>, and <em>Total Hospital Stay</em> over <code>17</code> operational queue/clinician features using deterministic baselines, tree ensembles, and PyTorch sequence models (<code>LSTM</code>/<code>GRU</code>), updated dynamically via Server-Sent Events (SSE).</li>
+  <li><strong>Safety-Constrained Multilingual &amp; Emergency Workflow</strong>: UI and guidance support for <code>29</code> Indian languages and a <code>16</code>-category GPS Emergency Assistance system enforcing non-autonomous clinical governance (receptionists cannot triage; national helpline <code>112</code> disclaimers explicitly distinguish hospital coordination from ambulance dispatch).</li>
+</ol>
+<p>Unlike papers that present only internal validation splits, this study empirically stress-tests <strong>MedNexora</strong> as-deployed&mdash;quantifying ensemble vs. base-model trade-offs, uncovering synthetic template leakage in clinical triage, testing everyday out-of-distribution language robustness, and executing a 20-thread simultaneous slot-booking race test.</p>
+
+<h2>II. Related Work</h2>
+<p>Prior medical informatics literature addresses clinical text routing via Support Vector Machines [1], outpatient scheduling under stochastic service times [2], and machine learning for hospital queue waiting-time estimation [3], [5]. Gradient-boosted trees [5] capture non-linear queueing interactions (clinician tardiness, emergency interruptions, queue depth), whereas recurrent architectures such as LSTM [4] and GRU [6] model sequential drift across shifts. Most academic studies evaluate prediction models in isolation rather than auditing their behavior inside a deployed ensemble formula alongside deterministic schedule heuristics, nor do they benchmark clinical NLP classifiers on colloquial patient queries free of dataset template overlap. Our empirical evaluation bridges this gap.</p>
+
+<h2>III. System Architecture &amp; Technology Stack</h2>
+<p>MedNexora runs on a decoupled Node.js multi-portal gateway (<code>multi-portal-server.mjs</code>), FastAPI (<code>0.142.2</code>) backend (Port <code>8000</code>), and SQLAlchemy (<code>2.1.3</code>) ORM configured with PostgreSQL primary (<code>localhost:5432</code>) and automatic SQLite fallback (<code>ALLOW_SQLITE_FALLBACK = True</code>, active <code>mednexora_dev.db</code>).</p>
+
+<table>
+  <thead><tr><th>System Layer</th><th>Implementation Stack &amp; Observed Versions</th><th>Verified Footprint</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Frontend Clients</strong></td><td>Next.js (<code>16.3.8</code>, Turbopack), React, TypeScript, Tailwind CSS</td><td><code>97</code> <code>.ts</code>/<code>.tsx</code> files (<code>frontend/</code>)</td></tr>
+    <tr><td><strong>Multi-Portal Gateway</strong></td><td><code>multi-portal-server.mjs</code> HTTP + HMR WebSocket Router</td><td>4 isolated ports (<code>3000</code>&ndash;<code>3003</code>)</td></tr>
+    <tr><td><strong>Backend API &amp; SSE</strong></td><td>FastAPI <code>0.142.2</code>, PyJWT (<code>HS256</code>), <code>bcrypt</code></td><td><code>77</code> <code>.py</code> files; <code>179</code> paths / <code>192</code> ops</td></tr>
+    <tr><td><strong>Persistence Layer</strong></td><td>SQLAlchemy <code>2.1.3</code> (PostgreSQL configured; SQLite active fallback)</td><td><code>42</code> relational tables</td></tr>
+    <tr><td><strong>AI / ML / DL</strong></td><td><code>scikit-learn 1.9.1</code>, <code>torch 2.14.1+cpu</code>, <code>pandas 3.0.6</code>, <code>gpt-4o-mini</code>, WinRT OCR</td><td><code>15</code> wait artifacts + <code>2</code> NLP pickles</td></tr>
+    <tr><td><strong>Geospatial &amp; Comms</strong></td><td>OpenStreetMap Nominatim/Overpass, Twilio driver (in <code>.env</code>), Haversine</td><td>Live OSM + <code>143</code>-hospital DB fallback</td></tr>
+  </tbody>
+</table>
+
+<h3>Four-Portal Functional Responsibilities</h3>
+<ul>
+  <li><strong>Patient Portal (<code>3000</code>)</strong>: Symptom triage, GPS/manual location resolution, OSM hospital discovery, <code>8</code>-minute slot holds, TimeTrix SSE wait tracking, NexoraLens OCR converter, chronological e-Rx view, post-consultation feedback, and <code>16</code>-category Emergency SOS (<code>112</code> warning banner).</li>
+  <li><strong>Doctor Portal (<code>3001</code>, 12 Modules)</strong>: Real-time KPIs, authorized EHR timeline, appointment &amp; clinician urgent-approval queue, break/holiday/leave schedule, AI Waiting-Time Suite, Emergency Triage (<code>8</code> canonical states), e-Rx authoring with DDI/allergy alerts, clinical RAG assistant, reports, notifications, profile, and settings.</li>
+  <li><strong>Admin Console (<code>3002</code>, 16 Modules)</strong>: Role-based access (<code>6</code> presets, <code>15</code> permissions), hospital &amp; doctor verification, privacy-scoped patient directory (clinical records excluded), cross-hospital appointment administration, read-only AI/ML monitoring, emergency metrics, consultation fee schedules (no payment gateway), announcements, complaints, settings, receptionist provisioning, and <code>AdminAuditLog</code>.</li>
+  <li><strong>Receptionist Portal (<code>3003</code>)</strong>: Hospital-isolated counter operations (<code>REC1001</code>&ndash;<code>REC1004</code>), mobile-deduplicated patient onboarding, unified <code>ONLINE</code>/<code>OFFLINE</code>/<code>WALK_IN</code>/<code>URGENT</code> scheduling, live check-in &amp; queue tokens, emergency arrival coordination (no clinical triage authority), fee slips, and reports.</li>
+</ul>
+
+<h2>IV. Datasets &amp; Knowledge Engineering</h2>
+<ol>
+  <li><strong>Multi-Hospital Directory (<code>mednexora_dev.db</code>)</strong>: Contains <strong>143</strong> hospitals spanning <strong>7</strong> Indian cities (<code>Coimbatore</code>, <code>Chennai</code>, <code>Madurai</code>, <code>Bengaluru</code>, <code>Kochi</code>, <code>Nellore</code>, <code>Tirupati</code>) and <strong>4</strong> states (<code>Tamil Nadu</code>, <code>Karnataka</code>, <code>Kerala</code>, <code>Andhra Pradesh</code>), with <strong>2,634</strong> department records, <strong>15,453</strong> treatments, and <strong>38,539</strong> hospital-health-issue links (<code>HospitalHealthIssue</code>).</li>
+  <li><strong>Clinical &amp; Medication Knowledge Corpora</strong>: <code>health_issues_433.csv</code> covers <strong>433</strong> conditions across <strong>22</strong> categories mapped to <strong>21</strong> hospital departments (<code>resolve_department</code>). <code>prescription_medicine_433.csv</code> covers all <strong>433</strong> issues across <strong>14</strong> medicine categories alongside <strong>9</strong> safety rules (<code>medicine_safety_guide.json</code>).</li>
+  <li><strong>Chronological Outpatient Queue Dataset (<code>3,101</code> Logs)</strong>: Synthesized by <code>SyntheticQueueDataGenerator</code> across 12 specialist profiles and 21 calendar days (<code>is_synthetic = True</code>), partitioned strictly chronologically into <strong>2,170</strong> training (<code>70%</code>), <strong>465</strong> validation (<code>15%</code>), and <strong>466</strong> holdout test (<code>15%</code>, timestamps <code>2026-09-18T10:20:00</code> to <code>2026-09-21T14:00:00</code>; test wait target <code>min = 0.00</code>, <code>mean = 10.75</code>, <code>std = 13.77</code>, <code>max = 57.90</code> min).</li>
+  <li><strong>Multilingual Catalog</strong>: Covers <strong>29</strong> languages (<code>indian_languages.py</code>: English, 22 Eighth Schedule languages, and 6 additional regional languages) via Markdown-preserving UI translation over unofficial public Google Translate endpoints with English fallback.</li>
+</ol>
+
+<h2>V. Methodology &amp; Formulations</h2>
+<h3>A. Clinical Triage &amp; Split Construction Audit</h3>
+<p><code>ClinicalIntelligenceEngine</code> pairs a <code>FeatureUnion</code> vectorizer&mdash;word <code>(1,2)</code>-grams (<code>max_features=12000</code>, English stopwords) concatenated with character <code>wb</code> <code>(3,5)</code>-grams (<code>max_features=15000</code>)&mdash;with a <code>LinearSVC(C=1.5)</code> classifier and cosine-similarity ranking boosted by <code>SYMPTOM_SYNONYMS</code> (<code>12.0</code> bonus on classifier department alignment). Critically, inspection of <code>ClinicalIntelligenceEngine.train_and_save()</code> reveals that all <strong>1,299</strong> training texts (<code>3</code> variants &times; <code>433</code> issues) and <strong>433</strong> validation texts (<code>1</code> template &times; <code>433</code> issues) are generated deterministically from the <strong>exact same <code>433</code> CSV rows</strong>:</p>
+<ul>
+  <li><em>Train Variant 0</em>: <code>"{hi}. {hi}. {common_symptoms}"</code></li>
+  <li><em>Train Variant 1</em>: <code>"I have {hi.lower()} and {common_symptoms[:140]}"</code></li>
+  <li><em>Train Variant 2</em>: <code>"Experiencing {hi.lower()} symptoms in {category.lower()}"</code></li>
+  <li><em>Validation Template</em>: <code>"Patient facing {hi} with {common_symptoms[:90]}"</code></li>
+</ul>
+
+<h3>B. Hybrid Triad Waiting-Time Engine (<code>HybridWaitingTimeEngine</code>)</h3>
+<p><code>FeatureEngineeringService</code> extracts <code>17</code> non-clinical operational features (<code>patients_ahead</code>, <code>queue_position</code>, <code>doctor_scheduled_minutes_remaining</code>, <code>doctor_delay_minutes</code>, <code>is_doctor_emergency_duty</code>, <code>is_consultation_in_progress</code>, <code>current_consultation_elapsed_minutes</code>, <code>hist_avg_consultation_duration</code>, <code>recent_3_avg_duration</code>, <code>emergency_cases_ahead</code>, <code>completed_today_count</code>, <code>cancelled_or_noshow_today_count</code>, <code>scheduled_appointment_duration</code>, <code>day_of_week</code>, <code>hour_of_day</code>, <code>minute_of_day</code>, <code>doctor_workload_ratio</code>). Three sklearn targets (<code>waiting_time</code>, <code>avg_time</code>, <code>total_time</code>) and two 2-layer PyTorch recurrent networks (<code>QueueLSTMModel</code>, <code>QueueGRUModel</code>, <code>7</code> sequence features, <code>SEQ_LENGTH = 5</code>, <code>StandardScaler</code>) are persisted as static joblibs/checkpoints.</p>
+<p>For queued appointments where <code>patients_ahead &gt; 0</code>, <code>is_consultation_in_progress == 1</code>, or <code>emergency_cases_ahead &gt; 0</code>, <code>HybridWaitingTimeEngine.predict()</code> synthesizes:</p>
+<div class="eq">
+  <em>w&#770;</em><sub>raw</sub>(<em>a</em>) = 0.45 &middot; <em>B</em>(<em>a</em>) + 0.35 &middot; <em>M</em><sub>GBR</sub>(<em>x<sub>a</sub></em>) + 0.20 &middot; <em>D</em><sub>LSTM</sub>(<em>S<sub>a</sub></em>)
+  &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <em>w&#770;</em>(<em>a</em>) = clip(<em>w&#770;</em><sub>raw</sub>(<em>a</em>), <em>w</em><sub>min</sub>, <em>w</em><sub>max</sub>)
+</div>
+<p>where <em>B</em>(<em>a</em>) is the deterministic <code>BaselineWaitTimeEstimator</code> sum (<code>patients_ahead * type_dur + active_remaining + emergency_cases_ahead * 25.0</code>), <em>w</em><sub>min</sub> = max(0, <code>patients_ahead</code> &middot; max(5.0, 0.45 &middot; <code>hist_avg</code>)), and <em>w</em><sub>max</sub> = max(<em>w</em><sub>min</sub> + 12.0, 1.6 &middot; <em>B</em>(<em>a</em>) + 10.0).</p>
+
+<h2>VI. Empirical Results &amp; Audit Findings</h2>
+<h3>A. Same-Split Waiting-Time Comparison (<code>n = 466</code> Chronological Test Set)</h3>
+<table>
+  <thead>
+    <tr><th>Target</th><th>Model / Configuration</th><th class="num">Test <em>n</em></th><th class="num">MAE (min)</th><th class="num">RMSE (min)</th><th class="num">R&sup2;</th><th class="num">Within &plusmn;5m</th><th class="num">Within &plusmn;10m</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Waiting Time</strong></td><td>Schedule Baseline alone (<code>BaselineWaitTimeEstimator</code>)</td><td class="num">466</td><td class="num">11.0170</td><td class="num">14.1873</td><td class="num">-0.0610</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+    <tr><td></td><td>Linear Regression (<code>predict_single</code> rounded)</td><td class="num">466</td><td class="num">7.3262</td><td class="num">9.3632</td><td class="num">0.5379</td><td class="num">39.7%</td><td class="num">73.2%</td></tr>
+    <tr><td></td><td>Random Forest (<code>predict_single</code> rounded)</td><td class="num">466</td><td class="num">5.1356</td><td class="num">7.2994</td><td class="num">0.7191</td><td class="num">60.1%</td><td class="num"><strong>86.7%</strong></td></tr>
+    <tr class="hl"><td></td><td><strong>Gradient Boosting alone (unrounded)</strong></td><td class="num">466</td><td class="num">5.0335</td><td class="num">6.8843</td><td class="num">0.7502</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+    <tr class="hl"><td></td><td><strong>Gradient Boosting alone (<code>predict_single</code>)</strong></td><td class="num">466</td><td class="num"><strong>4.9743</strong></td><td class="num"><strong>6.8749</strong></td><td class="num"><strong>0.7509</strong></td><td class="num"><strong>62.2%</strong></td><td class="num">86.1%</td></tr>
+    <tr><td></td><td>PyTorch LSTM (5-step row window)</td><td class="num">466</td><td class="num">8.5334</td><td class="num">11.6883</td><td class="num">0.2799</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+    <tr><td></td><td>PyTorch LSTM (chronological sliding window)</td><td class="num">461</td><td class="num">8.8026</td><td class="num">11.8162</td><td class="num">0.2700</td><td class="num">42.5%</td><td class="num">68.1%</td></tr>
+    <tr><td></td><td>PyTorch GRU (chronological sliding window)</td><td class="num">461</td><td class="num">8.6990</td><td class="num">11.6107</td><td class="num">0.2952</td><td class="num">43.4%</td><td class="num">65.9%</td></tr>
+    <tr class="hl"><td></td><td><strong>Full Hybrid (unbounded <code>0.45B + 0.35GBR + 0.20LSTM</code>)</strong></td><td class="num">466</td><td class="num">7.6364</td><td class="num">9.7664</td><td class="num">0.4972</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+    <tr class="hl"><td></td><td><strong>Full Hybrid (<code>HybridWaitingTimeEngine</code> w/ bounds)</strong></td><td class="num">466</td><td class="num"><strong>7.6408</strong></td><td class="num"><strong>9.7681</strong></td><td class="num"><strong>0.4970</strong></td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr>
+    <tr><td><strong>Avg Consult</strong></td><td><strong>Linear Regression</strong></td><td class="num">466</td><td class="num"><strong>3.3205</strong></td><td class="num"><strong>4.2051</strong></td><td class="num"><strong>0.7137</strong></td><td class="num"><strong>78.8%</strong></td><td class="num"><strong>98.3%</strong></td></tr>
+    <tr><td></td><td>Random Forest</td><td class="num">466</td><td class="num">3.4667</td><td class="num">4.4214</td><td class="num">0.6835</td><td class="num">74.5%</td><td class="num">97.2%</td></tr>
+    <tr><td></td><td>Gradient Boosting</td><td class="num">466</td><td class="num">3.4233</td><td class="num">4.3775</td><td class="num">0.6898</td><td class="num">75.5%</td><td class="num">97.6%</td></tr>
+    <tr><td><strong>Total Visit</strong></td><td>Linear Regression</td><td class="num">466</td><td class="num">8.0768</td><td class="num">9.9181</td><td class="num">0.6017</td><td class="num">33.0%</td><td class="num">68.5%</td></tr>
+    <tr><td></td><td>Random Forest</td><td class="num">466</td><td class="num">5.6564</td><td class="num">7.7690</td><td class="num">0.7556</td><td class="num">57.9%</td><td class="num">83.3%</td></tr>
+    <tr><td></td><td><strong>Gradient Boosting</strong></td><td class="num">466</td><td class="num"><strong>5.1520</strong></td><td class="num"><strong>6.9582</strong></td><td class="num"><strong>0.8040</strong></td><td class="num"><strong>61.8%</strong></td><td class="num"><strong>86.7%</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="callout info">
+  <strong>Key Empirical Finding:</strong> The deterministic <strong>Schedule Baseline</strong> fails to explain queue variance (<code>R&sup2; = -0.0610</code>, <code>MAE = 11.0170</code> min) because it omits nonlinear doctor tardiness and consultation duration drift. The deployed <strong>Full Hybrid Ensemble</strong> reduces MAE by <strong>30.6%</strong> over the Schedule Baseline (<code>11.0170 &rarr; 7.6408</code> min, <code>R&sup2; = 0.4970</code>), yet underperforms standalone <strong>Gradient Boosting</strong> (<code>MAE = 4.9743</code> min, <code>R&sup2; = 0.7509</code>) because assigning 45% fixed weight to the linear baseline and 20% to LSTM (<code>R&sup2; = 0.2799</code>) dilutes tree precision in exchange for monotonic queue-length anchoring.
+</div>
+
+<h3>Age Subgroup Performance (<code>GradientBoostingRegressor</code>, <code>n = 466</code>)</h3>
+<table>
+  <thead><tr><th>Age Subgroup</th><th class="num"><em>n</em></th><th class="num">Wait MAE (Mean)</th><th class="num">Consult MAE (Mean)</th><th class="num">Total Stay MAE (Mean)</th></tr></thead>
+  <tbody>
+    <tr><td>Pediatric (&lt;18)</td><td class="num">40</td><td class="num">3.84 (6.3) min</td><td class="num">2.98 (20.2) min</td><td class="num">3.39 (34.5) min</td></tr>
+    <tr><td>Young Adult (18&ndash;35)</td><td class="num">132</td><td class="num">4.03 (8.7) min</td><td class="num">3.43 (17.8) min</td><td class="num">5.01 (34.0) min</td></tr>
+    <tr><td>Adult (36&ndash;59)</td><td class="num">198</td><td class="num">5.60 (11.8) min</td><td class="num">3.44 (19.9) min</td><td class="num">5.78 (39.1) min</td></tr>
+    <tr><td>Senior (&ge;60)</td><td class="num">96</td><td class="num">5.47 (13.2) min</td><td class="num">3.57 (21.0) min</td><td class="num">4.79 (41.4) min</td></tr>
+  </tbody>
+</table>
+
+<h3>B. Clinical Split Duplicate Audit (<code>1,299</code> Train vs. <code>433</code> Validation)</h3>
+<p>Although exact string duplicates (<code>0/433</code>) and normalized exact duplicates (<code>0/433</code>) are zero between <code>train_X</code> and <code>eval_X</code>, similarity auditing confirms severe template overlap: <strong>433 / 433 (100.0%)</strong> validation items share the exact CSV Health Issue title AND the exact <strong>90-character <code>common_symptoms[:90]</code> prefix verbatim</strong> inside training; <strong>239 / 433 (55.2%)</strong> reach <code>SequenceMatcher &ge; 0.80</code> (<code>69/433 &ge; 0.85</code>; <code>17/433 &ge; 0.90</code>; mean max = <code>0.8090</code>, mean max Jaccard = <code>0.6616</code>). Consequently, the cached <strong>100.0%</strong> specialty accuracy (<code>99.54%</code> Top-1 recall, <code>100.0%</code> Top-3 recall) measures template memorization rather than colloquial generalization. Parallel internal metrics for <code>DigitalPrescriptionEngine</code> (<code>433</code> issues, <code>14</code> categories) similarly reflect same-corpus evaluation (<code>100.0%</code> category accuracy, <code>96.54%</code> Top-1 recall, <code>99.31%</code> Top-3 recall).</p>
+
+<h3>C. Unseen Everyday Patient-Language Query Evaluation (<code>n = 100</code>)</h3>
+<p>Evaluated across <strong>100</strong> original colloquial queries covering all <strong>21</strong> departments with <strong>0</strong> verbatim 6-gram overlaps with <code>health_issues_433.csv</code>: Final Hybrid <code>ClinicalIntelligenceEngine.analyze()</code> achieved <strong>30 / 100 (30.00%)</strong> strict accuracy (<code>70</code> mismatches), pure <code>LinearSVC</code> achieved <strong>31 / 100 (31.00%)</strong>, and clinically plausible alias routing achieved <strong>32 / 100 (32.00%)</strong>. Keyword collisions driven by CSV boilerplate caused recurring misclassifications (e.g., <code>"night" &rarr; Leg cramps at night</code>; <code>"heavy" &rarr; Heavy menstrual bleeding</code>; <code>fever &rarr; General Medicine</code>).</p>
+
+<h3>D. PostgreSQL Reachability &amp; 20-Thread Concurrent Booking Race Test</h3>
+<p>Direct TCP and <code>psycopg2</code> connections to <code>postgresql://postgres:postgres@localhost:5432/mednexora_db</code> failed (<code>Connection refused 10061</code>), proving PostgreSQL is absent locally and MedNexora runs on its SQLite fallback. Under a 20-thread barrier stress test on an isolated SQLite clone (<code>capacity = 1</code>): <code>UnifiedAppointmentEngine.book_appointment</code> permitted <strong>7 / 20</strong> duplicate bookings (<code>booked_count = 1</code>, <code>13</code> HTTP <code>409</code>) and <code>AppointmentScheduler.confirm_booking</code> permitted <strong>14 / 20</strong> duplicate bookings because SQLite ignores <code>SELECT ... FOR UPDATE</code>.</p>
+
+<h3>E. Implementation Maturity Audit</h3>
+<table>
+  <thead><tr><th>Subsystem / Feature</th><th>Status</th><th>Verified Empirical Evidence</th></tr></thead>
+  <tbody>
+    <tr><td>4-Portal Proxy, JWT/bcrypt Auth, RBAC, 42-Table Schema</td><td><span class="badge badge-good">Works</span></td><td>Live across Ports <code>3000</code>&ndash;<code>3003</code>, <code>:8000</code>, <code>179</code> OpenAPI paths</td></tr>
+    <tr><td>143 Hospitals &amp; 433-Issue Clinical/Rx Datasets</td><td><span class="badge badge-good">Works</span></td><td>DB verified: <code>2,634</code> depts, <code>15,453</code> treatments, <code>38,539</code> HHI</td></tr>
+    <tr><td>Sequential Appointment, e-Rx, Admin &amp; Emergency Flows</td><td><span class="badge badge-good">Works</span></td><td>End-to-end state machines &amp; role restrictions verified</td></tr>
+    <tr><td>Concurrent Double-Booking Prevention (20 threads)</td><td><span class="badge badge-mid">Partly Works</span></td><td>PG refused (<code>10061</code>); SQLite allows <code>7/20</code> &amp; <code>14/20</code> races</td></tr>
+    <tr><td>Waiting-Time Prediction (<code>HybridWaitingTimeEngine</code>)</td><td><span class="badge badge-mid">Partly Works</span></td><td>Synthetic training; Hybrid <code>7.64m</code> MAE trails GBR <code>4.97m</code></td></tr>
+    <tr><td>Clinical Triage (<code>ClinicalIntelligenceEngine</code>)</td><td><span class="badge badge-mid">Partly Works</span></td><td><code>100.0%</code> leaked template val vs <code>30.00%</code> on <code>100</code> colloquial queries</td></tr>
+    <tr><td>SMS OTP (<code>OtpService</code>)</td><td><span class="badge badge-mid">Partly Works</span></td><td><code>SMS_PROVIDER=twilio</code> + creds in <code>.env</code>; live SMS unverified</td></tr>
+    <tr><td>OpenAI GPT-4o-mini Copilot &amp; NexoraLens OCR</td><td><span class="badge badge-mid">Partly Works</span></td><td>Key set in <code>.env</code>; falls back to rule-based RAG &amp; WinRT OCR</td></tr>
+    <tr><td>29-Language Translation &amp; Location Discovery</td><td><span class="badge badge-mid">Partly Works</span></td><td>No Google Maps key; relies on OSM &amp; public Google Translate</td></tr>
+    <tr><td>Feedback Sentiment Analysis (<code>FeedbackSentimentService</code>)</td><td><span class="badge badge-mid">Partly Works</span></td><td>Lexicon-weighted heuristic scorer rather than trained ML</td></tr>
+    <tr><td>Online Payment Gateway / Billing Checkout</td><td><span class="badge badge-bad">Mock</span></td><td><code>"payment_gateway_integrated": False</code>; fee schedules only</td></tr>
+    <tr><td>Live 112 Ambulance CAD Dispatch</td><td><span class="badge badge-bad">Mock</span></td><td>Advisory <code>112</code> banner; in-app hospital coordination only</td></tr>
+  </tbody>
+</table>
+
+<h2>VII. Limitations &amp; Concrete Engineering Priorities</h2>
+<ol>
+  <li><strong>Retrain Clinical Triage Without Template Leakage</strong>: Replace CSV cloning with patient-authored paraphrases split strictly by disjoint <code>issue_no</code> groups, or adopt medical embeddings / LLM structured routing.</li>
+  <li><strong>Atomic Conditional Slot Updates &amp; Hybrid Weight Rebalancing</strong>: Use atomic <code>UPDATE appointment_slots SET booked_count = booked_count + 1 WHERE id = :id AND booked_count &lt; capacity</code> + PostgreSQL in production, and rebalance ensemble weights toward GBR (<code>4.97</code> min MAE).</li>
+  <li><strong>Real Hospital Operational Calibration</strong>: Retrain waiting-time models on de-identified real timestamps logged in <code>waiting_time_actuals</code> instead of <code>3,101</code> synthetic rows.</li>
+</ol>
+
+<h2>VIII. Conclusion</h2>
+<p><strong>MedNexora</strong> demonstrates a complete four-portal outpatient ecosystem integrating hospital discovery across <code>143</code> facilities, unified appointment pipelines, <code>29</code>-language UI support, digital prescriptions, emergency coordination, and machine-learning waiting-time forecasting within a single <code>42</code>-table relational backend. Equally important, our unvarnished empirical audit exposes critical gaps hidden by standard prototype reporting: a <code>30.6%</code> MAE gain by the Hybrid Wait Engine over a <code>11.02</code> min schedule baseline (<code>7.64</code> min vs. <code>11.02</code> min) nonetheless trails standalone Gradient Boosting (<code>4.97</code> min MAE, <code>R&sup2; = 0.7509</code>); internal <code>100.0%</code> clinical validation suffers from <code>100.0%</code> source-issue and <code>90</code>-character prefix overlap and drops to <code>30.00%</code> (<code>30/100</code>) on genuine everyday patient queries; and SQLite development fallback fails under <code>20</code>-thread slot contention (<code>7/20</code> and <code>14/20</code> duplicate bookings). Addressing these three measurable gaps&mdash;disjoint paraphrased triage training, atomic slot decrements, and real-world queue calibration&mdash;defines a clear, evidence-based roadmap from working multi-portal prototype to clinical production readiness.</p>
+
+<h2>References</h2>
+<ol>
+  <li>T. Joachims, &ldquo;Text categorization with Support Vector Machines: Learning with many relevant features,&rdquo; in <em>Proc. ECML</em>, pp. 137&ndash;142, 1998.</li>
+  <li>T. Cayirli and E. Veral, &ldquo;Outpatient scheduling in health care: A review of literature,&rdquo; <em>Production and Operations Management</em>, vol. 12, no. 4, pp. 519&ndash;549, 2003.</li>
+  <li>C. Curtis, C. Liu, T. J. Bollerman, and O. S. Pianykh, &ldquo;Machine learning for predicting patient wait times and appointment delays,&rdquo; <em>J. American College of Radiology</em>, vol. 15, no. 9, pp. 1310&ndash;1316, 2018.</li>
+  <li>S. Hochreiter and J. Schmidhuber, &ldquo;Long short-term memory,&rdquo; <em>Neural Computation</em>, vol. 9, no. 8, pp. 1735&ndash;1780, 1997.</li>
+  <li>J. H. Friedman, &ldquo;Greedy function approximation: A gradient boosting machine,&rdquo; <em>Annals of Statistics</em>, vol. 29, no. 5, pp. 1189&ndash;1232, 2001.</li>
+  <li>K. Cho et al., &ldquo;Learning phrase representations using RNN encoder&ndash;decoder for statistical machine translation,&rdquo; in <em>Proc. EMNLP</em>, 2014.</li>
+  <li>MedNexora Empirical Evaluation Logs (<code>2026-12-25</code>): <code>evaluation_outputs/eval_1_2_raw.txt</code>, <code>eval_3_raw.txt</code>, <code>eval_3_100_queries.json</code>, <code>eval_4_pg_conn.txt</code>, <code>eval_4_5_raw.txt</code>, <code>eval_5_feature_audit.txt</code>, and <code>paper_stats_raw.txt</code>.</li>
+</ol>
+
+<!-- APPENDICES WITH ALL RAW DATA -->
+<div class="page-break"></div>
+<h2>Appendix A &mdash; Raw 466-Row Waiting-Time Comparison &amp; Residual Sample</h2>
+<table>
+  <thead><tr><th>Model Configuration (n = 466 Chronological Holdout)</th><th class="num">MAE</th><th class="num">RMSE</th><th class="num">R&sup2;</th></tr></thead>
+  <tbody>
+    <tr class='hl'><td>Schedule Baseline alone</td><td class='num'>11.0170</td><td class='num'>14.1873</td><td class='num'>-0.0610</td></tr>
+<tr class='hl'><td>Gradient Boosting alone (unrounded)</td><td class='num'>5.0335</td><td class='num'>6.8843</td><td class='num'>0.7502</td></tr>
+<tr class='hl'><td>Gradient Boosting alone (predict_single rounded)</td><td class='num'>4.9743</td><td class='num'>6.8749</td><td class='num'>0.7509</td></tr>
+<tr><td>LSTM sequence alone</td><td class='num'>8.5334</td><td class='num'>11.6883</td><td class='num'>0.2799</td></tr>
+<tr><td>Full Hybrid (unbounded 0.45 Base + 0.35 GBR + 0.20 LSTM)</td><td class='num'>7.6364</td><td class='num'>9.7664</td><td class='num'>0.4972</td></tr>
+<tr class='hl'><td>Full Hybrid (deployed HybridWaitingTimeEngine w/ queue bounds)</td><td class='num'>7.6408</td><td class='num'>9.7681</td><td class='num'>0.4970</td></tr>
+
+  </tbody>
+</table>
+<h3>First 10 Test Rows Predictions (Observed Raw Trace)</h3>
+<pre>Row 0: true= 2.87 | ahead=0 | emerg=0 | base= 11.4 | gbr=  5.2 | lstm=  4.5 | hybrid=  7.8
+Row 1: true= 0.00 | ahead=0 | emerg=0 | base=  7.5 | gbr=  0.8 | lstm=  5.2 | hybrid=  4.7
+Row 2: true=16.58 | ahead=0 | emerg=0 | base= 14.2 | gbr= 15.9 | lstm=  5.9 | hybrid= 13.1
+Row 3: true= 8.83 | ahead=0 | emerg=0 | base=  5.0 | gbr=  4.8 | lstm=  3.5 | hybrid=  4.6
+Row 4: true= 0.00 | ahead=0 | emerg=0 | base=  3.2 | gbr=  2.7 | lstm=  1.7 | hybrid=  2.7
+Row 5: true=11.48 | ahead=0 | emerg=0 | base= 17.4 | gbr=  8.5 | lstm= 12.7 | hybrid= 13.3
+Row 6: true=10.39 | ahead=0 | emerg=0 | base= 10.6 | gbr=  7.3 | lstm= 11.9 | hybrid=  9.7
+Row 7: true= 0.00 | ahead=0 | emerg=0 | base= 11.7 | gbr=  0.0 | lstm=  1.7 | hybrid=  5.6
+Row 8: true=16.97 | ahead=0 | emerg=0 | base= 12.2 | gbr= 21.9 | lstm= 29.4 | hybrid= 19.0
+Row 9: true= 6.80 | ahead=0 | emerg=0 | base=  3.0 | gbr= 16.4 | lstm= 11.8 | hybrid=  9.4</pre>
+
+<h2>Appendix B &mdash; Clinical Engine Split Construction, 10+10 Samples &amp; Overlap Stats</h2>
+<h3>10 Verbatim Training Examples (<code>train_X[:10]</code> from 1,299)</h3>
+<ol><li><code>[Train 00] issue_no=1 (var=0) dept=General Medicine -&gt; &#x27;Fever. Fever. May include discomfort, tiredness, temperature change, dizziness, appetite or sleep changes; exact features depend on the cause.&#x27;</code></li>
+<li><code>[Train 01] issue_no=1 (var=1) dept=General Medicine -&gt; &#x27;I have fever and May include discomfort, tiredness, temperature change, dizziness, appetite or sleep changes; exact features depend on the cause.&#x27;</code></li>
+<li><code>[Train 02] issue_no=1 (var=2) dept=General Medicine -&gt; &#x27;Experiencing fever symptoms in general symptoms &amp; minor ailments&#x27;</code></li>
+<li><code>[Train 03] issue_no=2 (var=0) dept=Ophthalmology -&gt; &#x27;Dry eye. Dry eye. May include redness, pain, itching, watering, blurred vision, light sensitivity or visual changes.&#x27;</code></li>
+<li><code>[Train 04] issue_no=2 (var=1) dept=Ophthalmology -&gt; &#x27;I have dry eye and May include redness, pain, itching, watering, blurred vision, light sensitivity or visual changes.&#x27;</code></li>
+<li><code>[Train 05] issue_no=2 (var=2) dept=Ophthalmology -&gt; &#x27;Experiencing dry eye symptoms in eyes&#x27;</code></li>
+<li><code>[Train 06] issue_no=3 (var=0) dept=ENT -&gt; &#x27;Earwax blockage. Earwax blockage. May include earache, hearing change, blocked/runny nose, sneezing, sore throat, hoarseness or swallowing discomfort.&#x27;</code></li>
+<li><code>[Train 07] issue_no=3 (var=1) dept=ENT -&gt; &#x27;I have earwax blockage and May include earache, hearing change, blocked/runny nose, sneezing, sore throat, hoarseness or swallowing discomfort.&#x27;</code></li>
+<li><code>[Train 08] issue_no=3 (var=2) dept=ENT -&gt; &#x27;Experiencing earwax blockage symptoms in ears, nose &amp; throat&#x27;</code></li>
+<li><code>[Train 09] issue_no=4 (var=0) dept=Pulmonology -&gt; &#x27;Acute bronchitis. Acute bronchitis. May include cough, wheeze, chest tightness, phlegm, fever or shortness of breath.&#x27;</code></li>
+</ol>
+<h3>10 Verbatim Validation Examples (<code>eval_X[:10]</code> from 433)</h3>
+<ol><li><code>[Val   00] issue_no=1 dept=General Medicine -&gt; &#x27;Patient facing Fever with May include discomfort, tiredness, temperature change, dizziness, appetite or sleep change&#x27;</code></li>
+<li><code>[Val   01] issue_no=2 dept=Ophthalmology -&gt; &#x27;Patient facing Dry eye with May include redness, pain, itching, watering, blurred vision, light sensitivity or visual &#x27;</code></li>
+<li><code>[Val   02] issue_no=3 dept=ENT -&gt; &#x27;Patient facing Earwax blockage with May include earache, hearing change, blocked/runny nose, sneezing, sore throat, hoarseness&#x27;</code></li>
+<li><code>[Val   03] issue_no=4 dept=Pulmonology -&gt; &#x27;Patient facing Acute bronchitis with May include cough, wheeze, chest tightness, phlegm, fever or shortness of breath.&#x27;</code></li>
+<li><code>[Val   04] issue_no=5 dept=Cardiology -&gt; &#x27;Patient facing High blood pressure with May include chest discomfort, breathlessness, palpitations, dizziness, fainting or limb sw&#x27;</code></li>
+<li><code>[Val   05] issue_no=6 dept=Gastroenterology -&gt; &#x27;Patient facing Indigestion with May include abdominal pain, nausea, vomiting, heartburn, bloating, diarrhoea, constipation&#x27;</code></li>
+<li><code>[Val   06] issue_no=7 dept=Nephrology &amp; Urology -&gt; &#x27;Patient facing Urinary tract infection with May include painful/frequent urination, urgency, blood or foam in urine, flank pain, swell&#x27;</code></li>
+<li><code>[Val   07] issue_no=8 dept=Endocrinology -&gt; &#x27;Patient facing Type 1 diabetes with May include changes in thirst, urination, weight, energy, temperature tolerance, appetite &#x27;</code></li>
+<li><code>[Val   08] issue_no=9 dept=Neurology &amp; Psychiatry -&gt; &#x27;Patient facing Migraine with May include headache, altered sensation, weakness, tremor, seizures, sleep changes, mood c&#x27;</code></li>
+<li><code>[Val   09] issue_no=10 dept=Orthopedics -&gt; &#x27;Patient facing Muscle strain with May include pain, stiffness, swelling, tenderness, muscle weakness or reduced movement.&#x27;</code></li>
+</ol>
+<h3>Duplicate &amp; Near-Duplicate Statistics</h3>
+<ul><li>Exact string duplicates (Train vs Val):          0</li>
+<li>Exact string duplicates within Train (1,299):    0</li>
+<li>Exact string duplicates within Val (433):        0</li>
+<li>Normalized-text exact duplicates (Train vs Val): 0</li>
+<li>Val items whose source Health Issue is in Train: 433 / 433 (100.0%)</li>
+<li>Val items sharing exact 90-char symptom prefix verbatim in Train: 433 / 433 (100.00%)</li>
+<li>Near-duplicates by SequenceMatcher ratio &gt;= 0.90: 17 / 433</li>
+<li>Near-duplicates by SequenceMatcher ratio &gt;= 0.85: 69 / 433</li>
+<li>Near-duplicates by SequenceMatcher ratio &gt;= 0.80: 239 / 433</li>
+<li>Near-duplicates by Token Jaccard &gt;= 0.80:         41 / 433</li>
+<li>Near-duplicates by Token Jaccard &gt;= 0.70:         133 / 433</li>
+<li>Mean max SequenceMatcher similarity (Val-&gt;Train): 0.8090 (median=0.8041, max=0.9179)</li>
+<li>Mean max Token Jaccard similarity (Val-&gt;Train):   0.6616 (median=0.6667, max=0.8333)</li>
+</ul>
+
+<div class="page-break"></div>
+<h2>Appendix C &mdash; Complete 100 Everyday Colloquial Patient Queries</h2>
+<h3>Per-Department Accuracy Breakdown (21 Departments, 100 Queries)</h3>
+<table>
+  <thead><tr><th>Expected Clinical Department</th><th class="num">Correct</th><th class="num">Total</th><th class="num">Strict Accuracy</th></tr></thead>
+  <tbody><tr><td>Cardiology</td><td class='num'>3</td><td class='num'>6</td><td class='num'><span class='badge badge-mid'>50.0%</span></td></tr>
+<tr><td>Dentistry</td><td class='num'>2</td><td class='num'>5</td><td class='num'><span class='badge badge-mid'>40.0%</span></td></tr>
+<tr><td>Dermatology</td><td class='num'>0</td><td class='num'>6</td><td class='num'><span class='badge badge-bad'>0.0%</span></td></tr>
+<tr><td>ENT</td><td class='num'>3</td><td class='num'>5</td><td class='num'><span class='badge badge-good'>60.0%</span></td></tr>
+<tr><td>Emergency &amp; Trauma</td><td class='num'>1</td><td class='num'>5</td><td class='num'><span class='badge badge-mid'>20.0%</span></td></tr>
+<tr><td>Endocrinology</td><td class='num'>0</td><td class='num'>5</td><td class='num'><span class='badge badge-bad'>0.0%</span></td></tr>
+<tr><td>Gastroenterology</td><td class='num'>2</td><td class='num'>7</td><td class='num'><span class='badge badge-mid'>28.6%</span></td></tr>
+<tr><td>General Medicine</td><td class='num'>2</td><td class='num'>3</td><td class='num'><span class='badge badge-good'>66.7%</span></td></tr>
+<tr><td>Hematology &amp; Immunology</td><td class='num'>0</td><td class='num'>5</td><td class='num'><span class='badge badge-bad'>0.0%</span></td></tr>
+<tr><td>Infectious Diseases</td><td class='num'>0</td><td class='num'>5</td><td class='num'><span class='badge badge-bad'>0.0%</span></td></tr>
+<tr><td>Nephrology &amp; Urology</td><td class='num'>3</td><td class='num'>3</td><td class='num'><span class='badge badge-good'>100.0%</span></td></tr>
+<tr><td>Neurology &amp; Psychiatry</td><td class='num'>4</td><td class='num'>7</td><td class='num'><span class='badge badge-mid'>57.1%</span></td></tr>
+<tr><td>Obstetrics &amp; Gynecology</td><td class='num'>1</td><td class='num'>5</td><td class='num'><span class='badge badge-mid'>20.0%</span></td></tr>
+<tr><td>Oncology</td><td class='num'>0</td><td class='num'>4</td><td class='num'><span class='badge badge-bad'>0.0%</span></td></tr>
+<tr><td>Ophthalmology</td><td class='num'>3</td><td class='num'>5</td><td class='num'><span class='badge badge-good'>60.0%</span></td></tr>
+<tr><td>Orthopedics</td><td class='num'>2</td><td class='num'>6</td><td class='num'><span class='badge badge-mid'>33.3%</span></td></tr>
+<tr><td>Pediatrics</td><td class='num'>0</td><td class='num'>5</td><td class='num'><span class='badge badge-bad'>0.0%</span></td></tr>
+<tr><td>Pulmonology</td><td class='num'>1</td><td class='num'>6</td><td class='num'><span class='badge badge-mid'>16.7%</span></td></tr>
+<tr><td>Reproductive &amp; Sexual Health</td><td class='num'>2</td><td class='num'>3</td><td class='num'><span class='badge badge-good'>66.7%</span></td></tr>
+<tr><td>Sleep &amp; Lifestyle Medicine</td><td class='num'>1</td><td class='num'>2</td><td class='num'><span class='badge badge-mid'>50.0%</span></td></tr>
+<tr><td>Urology &amp; Andrology</td><td class='num'>0</td><td class='num'>2</td><td class='num'><span class='badge badge-bad'>0.0%</span></td></tr>
+</tbody>
+</table>
+
+<h3>All 70 Wrong Answers (Strict Primary Department Mismatch)</h3>
+<table>
+  <thead>
+    <tr><th class="num">ID</th><th>Everyday Patient Query</th><th>Expected</th><th>Hybrid Pred</th><th>LinearSVC</th><th>Matched Condition</th></tr>
+  </thead>
+  <tbody><tr><td class='num'>#001</td><td>My chest feels heavy and squeezes whenever I walk up the stairs</td><td>Cardiology </td><td>Obstetrics &amp; Gynecology</td><td>Cardiology</td><td>Heavy menstrual bleeding (0.68)</td></tr>
+<tr><td class='num'>#005</td><td>I get lightheaded whenever I stand up quickly and my pulse feels super slow</td><td>Cardiology </td><td>Pediatrics</td><td>Pulmonology</td><td>Hand-foot-and-mouth disease (0.64)</td></tr>
+<tr><td class='num'>#006</td><td>My legs cramp badly after walking just one block and my toes stay icy cold</td><td>Cardiology </td><td>Orthopedics</td><td>Orthopedics</td><td>Muscle cramp (0.69)</td></tr>
+<tr><td class='num'>#007</td><td>I cannot catch my breath at night unless I prop myself up on three pillows</td><td>Pulmonology </td><td>Orthopedics</td><td>Orthopedics</td><td>Leg cramps at night (0.76)</td></tr>
+<tr><td class='num'>#009</td><td>Been coughing up thick greenish mucus for two weeks straight with chest rattling</td><td>Pulmonology </td><td>Cardiology</td><td>Cardiology</td><td>Chest pain (0.69)</td></tr>
+<tr><td class='num'>#010</td><td>Coughed up streaks of dark red blood after a really dry hacking spell</td><td>Pulmonology </td><td>Dentistry</td><td>Hematology &amp; Immunology</td><td>Dry mouth (0.66)</td></tr>
+<tr><td class='num'>#011</td><td>Sudden sharp stabbing feeling in my side ribs whenever I take a deep breath</td><td>Pulmonology </td><td>Dentistry</td><td>Dentistry</td><td>Bad breath (0.68)</td></tr>
+<tr><td class='num'>#012</td><td>My husband says I stop breathing and choke loudly in my sleep</td><td>Pulmonology </td><td>General Medicine</td><td>Emergency &amp; Trauma</td><td>Sleep difficulty (0.66)</td></tr>
+<tr><td class='num'>#013</td><td>Sour burning juice keeps coming up into my throat right after dinner</td><td>Gastroenterology </td><td>Emergency &amp; Trauma</td><td>ENT</td><td>Chemical burn (0.69)</td></tr>
+<tr><td class='num'>#014</td><td>My upper belly hurts right below my ribs and feels bloated after greasy meals</td><td>Gastroenterology </td><td>Reproductive &amp; Sexual Health</td><td>Reproductive &amp; Sexual Health</td><td>Painful urination after sexual contact (0.68)</td></tr>
+<tr><td class='num'>#016</td><td>Hard painful bowel movements only once every five days with bright red blood on tissue</td><td>Gastroenterology </td><td>Ophthalmology</td><td>Orthopedics</td><td>Red eye (0.66)</td></tr>
+<tr><td class='num'>#017</td><td>Yellow tint in the whites of my eyes and my urine looks dark like strong tea</td><td>Gastroenterology </td><td>Nephrology &amp; Urology</td><td>Ophthalmology</td><td>Blood in urine (0.71)</td></tr>
+<tr><td class='num'>#019</td><td>Throwing up everything I drink since last night and cannot even keep water down</td><td>Gastroenterology </td><td>Orthopedics</td><td>Orthopedics</td><td>Leg cramps at night (0.71)</td></tr>
+<tr><td class='num'>#020</td><td>Throbbing pain on one side of my temple and bright lights make me want to throw up</td><td>Neurology &amp; Psychiatry </td><td>Obstetrics &amp; Gynecology</td><td>Obstetrics &amp; Gynecology</td><td>Pelvic pain (0.68)</td></tr>
+<tr><td class='num'>#021</td><td>The room feels like it is spinning around me when I turn my head on the pillow</td><td>Neurology &amp; Psychiatry </td><td>Dermatology</td><td>Pulmonology</td><td>Head lice (0.68)</td></tr>
+<tr><td class='num'>#023</td><td>My hands shake uncontrollably when I try to hold a spoon or cup of tea</td><td>Neurology &amp; Psychiatry </td><td>General Medicine</td><td>Pulmonology</td><td>Loss of appetite (0.61)</td></tr>
+<tr><td class='num'>#027</td><td>My right knee clicks, swells up after walking, and feels stiff every morning</td><td>Orthopedics </td><td>Reproductive &amp; Sexual Health</td><td>Orthopedics</td><td>Painful urination after sexual contact (0.66)</td></tr>
+<tr><td class='num'>#028</td><td>Twisted my ankle playing cricket and now it is swollen purple and cannot bear weight</td><td>Orthopedics </td><td>Cardiology</td><td>Cardiology</td><td>Swollen feet / ankle oedema (0.81)</td></tr>
+<tr><td class='num'>#030</td><td>I fell on my outstretched wrist and now the wrist looks crooked and throbs</td><td>Orthopedics </td><td>Neurology &amp; Psychiatry</td><td>ENT</td><td>Numbness and tingling (0.64)</td></tr>
+<tr><td class='num'>#032</td><td>Pain under my heel every morning on the very first few steps out of bed</td><td>Orthopedics </td><td>Obstetrics &amp; Gynecology</td><td>Obstetrics &amp; Gynecology</td><td>Pelvic pain (0.69)</td></tr>
+<tr><td class='num'>#033</td><td>Itchy raised red welts popped up all over my arms after eating shellfish</td><td>Dermatology </td><td>Reproductive &amp; Sexual Health</td><td>Reproductive &amp; Sexual Health</td><td>Painful urination after sexual contact (0.68)</td></tr>
+<tr><td class='num'>#034</td><td>Thick silvery scaly patches on both elbows and knees that flake off</td><td>Dermatology </td><td>Neurology &amp; Psychiatry</td><td>Pulmonology</td><td>Numbness and tingling (0.64)</td></tr>
+<tr><td class='num'>#035</td><td>Lots of red pimples filled with pus on my cheeks and jawline that leave scars</td><td>Dermatology </td><td>Ophthalmology</td><td>Orthopedics</td><td>Red eye (0.67)</td></tr>
+<tr><td class='num'>#036</td><td>My scalp is flaking nonstop and I am losing clumps of hair in the shower</td><td>Dermatology </td><td>Endocrinology</td><td>Dermatology</td><td>Excessive hair growth (0.66)</td></tr>
+<tr><td class='num'>#037</td><td>Ring-shaped itchy rash in my groin fold that keeps spreading outward</td><td>Dermatology </td><td>Pediatrics</td><td>Pediatrics</td><td>Nappy rash (0.68)</td></tr>
+<tr><td class='num'>#038</td><td>Blisters forming in a narrow band on one side of my ribs that burn badly</td><td>Dermatology </td><td>Emergency &amp; Trauma</td><td>Emergency &amp; Trauma</td><td>Chemical burn (0.78)</td></tr>
+<tr><td class='num'>#041</td><td>Headlights at night look super blurry with bright halos around streetlights</td><td>Ophthalmology </td><td>Orthopedics</td><td>Orthopedics</td><td>Leg cramps at night (0.75)</td></tr>
+<tr><td class='num'>#043</td><td>Hard to read small phone text unless I hold it far away from my face</td><td>Ophthalmology </td><td>Pulmonology</td><td>Pulmonology</td><td>Asthma (0.58)</td></tr>
+<tr><td class='num'>#045</td><td>Constant ringing high-pitched buzz in both ears that drives me crazy at night</td><td>ENT </td><td>Orthopedics</td><td>Orthopedics</td><td>Leg cramps at night (0.75)</td></tr>
+<tr><td class='num'>#047</td><td>Stuffy forehead pressure and thick yellow nose drip for over ten days</td><td>ENT </td><td>Gastroenterology</td><td>Gastroenterology</td><td>Yellow skin / jaundice (0.7)</td></tr>
+<tr><td class='num'>#049</td><td>My 3 year old son has a barking seal-like cough and noisy breathing at night</td><td>Pediatrics </td><td>Orthopedics</td><td>Orthopedics</td><td>Leg cramps at night (0.75)</td></tr>
+<tr><td class='num'>#050</td><td>My 6 month old baby keeps pulling at her ear, crying nonstop, and feels warm</td><td>Pediatrics </td><td>ENT</td><td>Orthopedics</td><td>Swimmer&#x27;s ear (0.65)</td></tr>
+<tr><td class='num'>#051</td><td>My little daughter got red itchy water-filled spots on her belly and forehead</td><td>Pediatrics </td><td>Ophthalmology</td><td>Dermatology</td><td>Red eye (0.67)</td></tr>
+<tr><td class='num'>#052</td><td>My baby has stubborn red raw diaper rash with little red dots around the creases</td><td>Pediatrics </td><td>Ophthalmology</td><td>Dermatology</td><td>Red eye (0.67)</td></tr>
+<tr><td class='num'>#053</td><td>My 7 year old wet the bed almost every night this month and drinks lots of water</td><td>Pediatrics </td><td>Orthopedics</td><td>Orthopedics</td><td>Leg cramps at night (0.7)</td></tr>
+<tr><td class='num'>#054</td><td>Missed my period by two weeks and feeling nauseous every morning when I wake up</td><td>Obstetrics &amp; Gynecology </td><td>Pediatrics</td><td>Pulmonology</td><td>Hand-foot-and-mouth disease (0.64)</td></tr>
+<tr><td class='num'>#056</td><td>Sudden hot flashes making me sweat drenched at night and missed periods at age 49</td><td>Obstetrics &amp; Gynecology </td><td>Orthopedics</td><td>Orthopedics</td><td>Leg cramps at night (0.8)</td></tr>
+<tr><td class='num'>#057</td><td>Thick white cottage-cheese discharge down there with awful itching</td><td>Obstetrics &amp; Gynecology <span class='badge badge-mid'>Alias</span></td><td>Dermatology</td><td>Dermatology</td><td>Fungal skin infection (0.73)</td></tr>
+<tr><td class='num'>#058</td><td>Irregular monthly cycles for months with extra chin hair and weight gain</td><td>Obstetrics &amp; Gynecology </td><td>General Medicine</td><td>Dermatology</td><td>Unintentional weight gain (0.77)</td></tr>
+<tr><td class='num'>#059</td><td>Always thirsty, running to pee every hour even at night, and losing weight unexpectedly</td><td>Endocrinology </td><td>Orthopedics</td><td>Orthopedics</td><td>Leg cramps at night (0.76)</td></tr>
+<tr><td class='num'>#060</td><td>Feeling freezing cold all the time, gaining weight, puffy face, and exhausted all day</td><td>Endocrinology </td><td>ENT</td><td>Endocrinology</td><td>Common cold (0.68)</td></tr>
+<tr><td class='num'>#061</td><td>Heart racing, sweaty palms, trembling fingers, and losing weight despite eating extra</td><td>Endocrinology </td><td>Cardiology</td><td>Cardiology</td><td>Heart failure (0.69)</td></tr>
+<tr><td class='num'>#062</td><td>Noticeable round lump at the front of my neck that moves when I swallow water</td><td>Endocrinology </td><td>Orthopedics</td><td>ENT</td><td>Neck pain (0.67)</td></tr>
+<tr><td class='num'>#063</td><td>Shaking, cold sweat, and dizzy hungry weakness when I delay lunch by two hours</td><td>Endocrinology </td><td>General Medicine</td><td>Orthopedics</td><td>Weakness (0.85)</td></tr>
+<tr><td class='num'>#066</td><td>Waking up four times a night to pee with a very weak dribbling stream at age 62</td><td>Urology &amp; Andrology </td><td>Orthopedics</td><td>Orthopedics</td><td>Leg cramps at night (0.75)</td></tr>
+<tr><td class='num'>#067</td><td>Sudden excruciating swelling in one testicle that started an hour ago</td><td>Urology &amp; Andrology </td><td>Nephrology &amp; Urology</td><td>Orthopedics</td><td>Blood in urine (0.62)</td></tr>
+<tr><td class='num'>#070</td><td>My gums bleed easily every time I brush and feel puffy and tender</td><td>Dentistry </td><td>Neurology &amp; Psychiatry</td><td>Hematology &amp; Immunology</td><td>Numbness and tingling (0.64)</td></tr>
+<tr><td class='num'>#072</td><td>Painful small white sores inside my cheek that sting when eating spicy food</td><td>Dentistry </td><td>Reproductive &amp; Sexual Health</td><td>Reproductive &amp; Sexual Health</td><td>Painful urination after sexual contact (0.68)</td></tr>
+<tr><td class='num'>#073</td><td>Clicking painful jaw hinge near my ear whenever I chew tough food</td><td>Dentistry </td><td>Reproductive &amp; Sexual Health</td><td>Reproductive &amp; Sexual Health</td><td>Painful urination after sexual contact (0.68)</td></tr>
+<tr><td class='num'>#074</td><td>High fever jumping up and down with violent shivering chills and body aches</td><td>Infectious Diseases </td><td>General Medicine</td><td>Infectious Diseases</td><td>Fever (0.99)</td></tr>
+<tr><td class='num'>#075</td><td>Splitting pain behind my eyes, high fever, aching bones, and tiny red dots on arms</td><td>Infectious Diseases </td><td>General Medicine</td><td>Ophthalmology</td><td>Fever (0.85)</td></tr>
+<tr><td class='num'>#076</td><td>Lingering evening fever for three weeks with night sweats and losing appetite</td><td>Infectious Diseases </td><td>General Medicine</td><td>General Medicine</td><td>Night sweats (0.99)</td></tr>
+<tr><td class='num'>#077</td><td>Swollen painful glands along the side of my neck and stomach cramps with prolonged fever</td><td>Infectious Diseases </td><td>General Medicine</td><td>Orthopedics</td><td>Fever (0.84)</td></tr>
+<tr><td class='num'>#078</td><td>Body rash, fever, and pink eyes right after my neighbor had measles</td><td>Infectious Diseases </td><td>Pediatrics</td><td>Ophthalmology</td><td>Measles (0.89)</td></tr>
+<tr><td class='num'>#079</td><td>Looking super pale, breathless on slight effort, dizzy, and brittle spoon-shaped nails</td><td>Hematology &amp; Immunology </td><td>Dermatology</td><td>Dermatology</td><td>Brittle nails (0.81)</td></tr>
+<tr><td class='num'>#080</td><td>Getting dark purple bruises all over my thighs without bumping into anything</td><td>Hematology &amp; Immunology </td><td>Emergency &amp; Trauma</td><td>Emergency &amp; Trauma</td><td>Bruise / contusion (0.59)</td></tr>
+<tr><td class='num'>#081</td><td>Frequent nosebleeds that take forever to stop along with bleeding gums</td><td>Hematology &amp; Immunology </td><td>ENT</td><td>Hematology &amp; Immunology</td><td>Nosebleed (0.77)</td></tr>
+<tr><td class='num'>#082</td><td>Painful swollen lumps in my armpits and neck that have stayed big for a month</td><td>Hematology &amp; Immunology </td><td>Orthopedics</td><td>Orthopedics</td><td>Neck pain (0.7)</td></tr>
+<tr><td class='num'>#083</td><td>Tingling feet, sore red tongue, and extreme tiredness while following a vegan diet</td><td>Hematology &amp; Immunology </td><td>Neurology &amp; Psychiatry</td><td>Neurology &amp; Psychiatry</td><td>Numbness and tingling (0.78)</td></tr>
+<tr><td class='num'>#084</td><td>Was just bitten on the leg by a stray street dog and the skin is bleeding</td><td>Emergency &amp; Trauma </td><td>Orthopedics</td><td>Orthopedics</td><td>Leg cramps at night (0.69)</td></tr>
+<tr><td class='num'>#085</td><td>Lips and tongue are swelling rapidly and throat feels tight after taking new medicine</td><td>Emergency &amp; Trauma </td><td>ENT</td><td>ENT</td><td>Sore throat (0.69)</td></tr>
+<tr><td class='num'>#086</td><td>Accidentally spilled boiling cooking oil on my forearm causing blistered peeled skin</td><td>Emergency &amp; Trauma </td><td>Dermatology</td><td>Dermatology</td><td>Boil (0.81)</td></tr>
+<tr><td class='num'>#087</td><td>Fainting and dizzy after working outdoors in midday sun with dry hot skin</td><td>Emergency &amp; Trauma </td><td>General Medicine</td><td>General Medicine</td><td>Fainting (0.87)</td></tr>
+<tr><td class='num'>#089</td><td>Hard painless lump inside my breast that does not move and slightly dimpled skin</td><td>Oncology </td><td>General Medicine</td><td>General Medicine</td><td>Pale skin (0.68)</td></tr>
+<tr><td class='num'>#090</td><td>Unexplained 10 kg weight loss over two months with persistent dull pain and fatigue</td><td>Oncology </td><td>General Medicine</td><td>Oncology</td><td>Fatigue (0.85)</td></tr>
+<tr><td class='num'>#091</td><td>Dark mole on my shoulder started changing shape, turning black, and bleeding</td><td>Oncology </td><td>Hematology &amp; Immunology</td><td>Hematology &amp; Immunology</td><td>Easy bleeding (0.68)</td></tr>
+<tr><td class='num'>#092</td><td>Firm swollen painless lymph gland above my collarbone getting bigger each week</td><td>Oncology </td><td>General Medicine</td><td>General Medicine</td><td>Swollen lymph nodes (0.81)</td></tr>
+<tr><td class='num'>#094</td><td>Cloudy yellowish drip from the tip of penis with painful urination since two days</td><td>Reproductive &amp; Sexual Health </td><td>Nephrology &amp; Urology</td><td>Reproductive &amp; Sexual Health</td><td>Painful urination (0.99)</td></tr>
+<tr><td class='num'>#096</td><td>Wide awake staring at the ceiling until 4 AM almost every single night for months</td><td>Sleep &amp; Lifestyle Medicine </td><td>Orthopedics</td><td>Orthopedics</td><td>Leg cramps at night (0.76)</td></tr>
+<tr><td class='num'>#100</td><td>Sore stiff neck muscles from sleeping awkwardly in an uncomfortable pillow position</td><td>General Medicine <span class='badge badge-mid'>Alias</span></td><td>Orthopedics</td><td>Orthopedics</td><td>Neck pain (0.7)</td></tr>
+</tbody>
+</table>
+
+<h3>All 30 Correctly Classified Queries</h3>
+<table>
+  <thead>
+    <tr><th class="num">ID</th><th>Everyday Patient Query</th><th>Matched Department</th><th>LinearSVC</th><th>Matched Condition</th></tr>
+  </thead>
+  <tbody><tr><td class='num'>#002</td><td>My heart keeps skipping beats and fluttering really fast while sitting still</td><td>Cardiology</td><td>Cardiology</td><td>Heart failure (0.69)</td></tr>
+<tr><td class='num'>#003</td><td>Both my ankles look puffy and my blood pressure machine keeps flashing high numbers</td><td>Cardiology</td><td>Cardiology</td><td>High blood pressure (0.9)</td></tr>
+<tr><td class='num'>#004</td><td>Sharp pain in the middle of my chest that spreads to my left shoulder blade</td><td>Cardiology</td><td>Cardiology</td><td>Chest pain (0.77)</td></tr>
+<tr><td class='num'>#008</td><td>Every time it gets dusty I start wheezing and whistling when I breathe out</td><td>Pulmonology</td><td>Pulmonology</td><td>Acute bronchitis (0.71)</td></tr>
+<tr><td class='num'>#015</td><td>I have been passing loose watery stools seven times today and my tummy twists</td><td>Gastroenterology</td><td>Reproductive &amp; Sexual Health</td><td>Chronic diarrhoea (0.81)</td></tr>
+<tr><td class='num'>#018</td><td>Gnawing stomach ache around my belly button that wakes me up around 2 AM</td><td>Gastroenterology</td><td>Gastroenterology</td><td>Peptic ulcer (0.73)</td></tr>
+<tr><td class='num'>#022</td><td>Pins and needles numbness running down my fingers every night</td><td>Neurology &amp; Psychiatry</td><td>Neurology &amp; Psychiatry</td><td>Numbness and tingling (0.8)</td></tr>
+<tr><td class='num'>#024</td><td>I feel overwhelming dread, racing thoughts, and cannot sit still for weeks now</td><td>Neurology &amp; Psychiatry</td><td>Orthopedics</td><td>Numbness and tingling (0.65)</td></tr>
+<tr><td class='num'>#025</td><td>Everything feels hopeless, I cry easily, and cannot make myself get out of bed</td><td>Neurology &amp; Psychiatry</td><td>Cardiology</td><td>Numbness and tingling (0.65)</td></tr>
+<tr><td class='num'>#026</td><td>Sudden blackout where my sister saw my arms and legs jerking for two minutes</td><td>Neurology &amp; Psychiatry</td><td>Neurology &amp; Psychiatry</td><td>Restless legs syndrome (0.7)</td></tr>
+<tr><td class='num'>#029</td><td>Lower back pain shooting like an electric shock down my left thigh to my foot</td><td>Orthopedics</td><td>Orthopedics</td><td>Chronic back pain (0.82)</td></tr>
+<tr><td class='num'>#031</td><td>Cannot raise my arm to comb my hair because my shoulder joint feels locked and painful</td><td>Orthopedics</td><td>Dermatology</td><td>Joint dislocation (0.67)</td></tr>
+<tr><td class='num'>#039</td><td>Both eyes feel gritty, watery, and stuck shut with yellowish crust when I wake up</td><td>Ophthalmology</td><td>Ophthalmology</td><td>Watery eyes (0.8)</td></tr>
+<tr><td class='num'>#040</td><td>Sudden curtain-like shadow blocking part of my vision with flashing sparks</td><td>Ophthalmology</td><td>Ophthalmology</td><td>Cataract (0.62)</td></tr>
+<tr><td class='num'>#042</td><td>Painful swollen red bump right on the edge of my upper eyelid</td><td>Ophthalmology</td><td>Ophthalmology</td><td>Red eye (0.69)</td></tr>
+<tr><td class='num'>#044</td><td>Muffled hearing and throbbing ache deep inside my left ear after swimming</td><td>ENT</td><td>ENT</td><td>Swimmer&#x27;s ear (0.7)</td></tr>
+<tr><td class='num'>#046</td><td>Scratchy swollen throat, hurt to swallow saliva, and white spots on my tonsils</td><td>ENT</td><td>ENT</td><td>Sore throat (0.69)</td></tr>
+<tr><td class='num'>#048</td><td>My voice has turned completely hoarse and whispery for three weeks</td><td>ENT</td><td>ENT</td><td>Hoarse voice (0.82)</td></tr>
+<tr><td class='num'>#055</td><td>Heavy period bleeding soaking through pads every hour with terrible lower belly cramps</td><td>Obstetrics &amp; Gynecology</td><td>Orthopedics</td><td>Heavy menstrual bleeding (0.78)</td></tr>
+<tr><td class='num'>#064</td><td>Severe cramping pain starting in my right flank moving toward my groin with pink urine</td><td>Nephrology &amp; Urology</td><td>Nephrology &amp; Urology</td><td>Protein in urine (0.75)</td></tr>
+<tr><td class='num'>#065</td><td>Stinging burning feeling every time I pee and constantly feeling like my bladder is full</td><td>Nephrology &amp; Urology</td><td>Emergency &amp; Trauma</td><td>Painful urination (0.79)</td></tr>
+<tr><td class='num'>#068</td><td>Foamy bubbly urine every morning and puffiness around my eyelids</td><td>Nephrology &amp; Urology</td><td>Nephrology &amp; Urology</td><td>Protein in urine (0.7)</td></tr>
+<tr><td class='num'>#069</td><td>Zinging sharp toothache when drinking ice water or eating sweets on a back molar</td><td>Dentistry</td><td>Dentistry</td><td>Toothache (0.91)</td></tr>
+<tr><td class='num'>#071</td><td>Swollen cheek from an aching wisdom tooth at the far back of my lower jaw</td><td>Dentistry</td><td>Dentistry</td><td>Wisdom tooth pain (0.82)</td></tr>
+<tr><td class='num'>#088</td><td>Deep cut on my palm from broken glass that keeps squirting bright red blood</td><td>Emergency &amp; Trauma</td><td>Emergency &amp; Trauma</td><td>Minor cut (0.74)</td></tr>
+<tr><td class='num'>#093</td><td>Painless ulcer sore on private parts with swollen groin glands after unprotected sex</td><td>Reproductive &amp; Sexual Health</td><td>Reproductive &amp; Sexual Health</td><td>Genital ulcer (0.69)</td></tr>
+<tr><td class='num'>#095</td><td>Small clusters of painful fluid blisters around genital skin that tingle before appearing</td><td>Reproductive &amp; Sexual Health</td><td>Reproductive &amp; Sexual Health</td><td>Genital warts (0.69)</td></tr>
+<tr><td class='num'>#097</td><td>Overwhelming irresistible daytime sleep attacks where I nod off mid conversation</td><td>Sleep &amp; Lifestyle Medicine</td><td>Sleep &amp; Lifestyle Medicine</td><td>Sleep deprivation (0.69)</td></tr>
+<tr><td class='num'>#098</td><td>Feeling run down, mild feverish ache, blocked nose, and sneezing since yesterday</td><td>General Medicine</td><td>ENT</td><td>Fever (0.75)</td></tr>
+<tr><td class='num'>#099</td><td>Tired all week with mild generalized body soreness and loss of appetite</td><td>General Medicine</td><td>General Medicine</td><td>Loss of appetite (0.99)</td></tr>
+</tbody>
+</table>
+
+<div class="page-break"></div>
+<h2>Appendix D &mdash; PostgreSQL Reachability &amp; 20-Thread SQLite Race Traces</h2>
+<div class="callout danger">
+  <strong>Host PostgreSQL Check Error (<code>eval_4_pg_conn.txt</code>):</strong>
+  <pre style="margin-bottom:0">backend\.venv\Scripts\python.exe : Traceback (most recent call last):
+At line:1 char:122
++ ... } catch {}; backend\.venv\Scripts\python.exe -c &quot;import psycopg2; con ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+  File &quot;C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\psycopg2\__init__.py&quot;, line 
+135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at &quot;localhost&quot; (::1), port 5432 failed: Connection refused 
+(0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at &quot;localhost&quot; (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?</pre>
+</div>
+<h3>20-Thread Concurrency Traces (Isolated SQLite DB, <code>capacity = 1</code>)</h3>
+<pre>--- Test A: UnifiedAppointmentEngine.book_appointment (20 threads, Slot #1, capacity=1) ---
+Elapsed: 5243.2 ms | Succeeded: 7 | Gracefully Rejected: 0 | Exceptions: 13
+DB Slot #1 after race: status=BOOKED, booked_count=1, capacity=1
+DB Appointments rows created for Slot #1: 7 (ids=[1, 2, 3, 4, 5, 6, 7])
+  Thread 00: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 01: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 02: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 03: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 04: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 05: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 06: ok=True apt_id=7 msg=&#x27;Confirmed&#x27; err=None
+  Thread 07: ok=True apt_id=2 msg=&#x27;Confirmed&#x27; err=None
+  Thread 08: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 09: ok=True apt_id=3 msg=&#x27;Confirmed&#x27; err=None
+  Thread 10: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 11: ok=True apt_id=1 msg=&#x27;Confirmed&#x27; err=None
+  Thread 12: ok=True apt_id=5 msg=&#x27;Confirmed&#x27; err=None
+  Thread 13: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 14: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 15: ok=True apt_id=4 msg=&#x27;Confirmed&#x27; err=None
+  Thread 16: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 17: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 18: ok=False apt_id=None msg=None err=HTTPException: 409: This slot is no longer available.
+  Thread 19: ok=True apt_id=6 msg=&#x27;Confirmed&#x27; err=None</pre>
+<pre>--- Test B: AppointmentScheduler.confirm_booking (20 threads, Slot #2, capacity=1) ---
+Elapsed: 936.9 ms | Succeeded: 14 | Gracefully Rejected: 6 | Exceptions: 0
+DB Slot #2 after race: status=BOOKED, booked_count=1, capacity=1
+DB Appointments rows created for Slot #2: 14 (ids=[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21])
+  Thread 00: ok=True apt_id=16 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 01: ok=False apt_id=None msg=&#x27;This slot has already been booked by another patient.&#x27; err=None
+  Thread 02: ok=True apt_id=18 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 03: ok=False apt_id=None msg=&#x27;This slot has already been booked by another patient.&#x27; err=None
+  Thread 04: ok=True apt_id=9 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 05: ok=False apt_id=None msg=&#x27;This slot has already been booked by another patient.&#x27; err=None
+  Thread 06: ok=False apt_id=None msg=&#x27;This slot has already been booked by another patient.&#x27; err=None
+  Thread 07: ok=True apt_id=8 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 08: ok=False apt_id=None msg=&#x27;This slot has already been booked by another patient.&#x27; err=None
+  Thread 09: ok=True apt_id=11 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 10: ok=True apt_id=15 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 11: ok=True apt_id=10 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 12: ok=True apt_id=19 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 13: ok=True apt_id=17 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 14: ok=True apt_id=20 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 15: ok=True apt_id=14 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 16: ok=True apt_id=13 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 17: ok=True apt_id=12 msg=&#x27;Appointment confirmed successfully.&#x27; err=None
+  Thread 18: ok=False apt_id=None msg=&#x27;This slot has already been booked by another patient.&#x27; err=None
+  Thread 19: ok=True apt_id=21 msg=&#x27;Appointment confirmed successfully.&#x27; err=None</pre>
+
+<h2>Appendix E &mdash; Environment Flags &amp; Detailed Feature Audit</h2>
+<pre>================================================================================
+ITEM 5: CODE- AND ENVIRONMENT-GROUNDED FEATURE STATUS AUDIT (MEDNEXORA)
+================================================================================
+
+Audit Basis: backend/.env boolean inspection, backend/app/core/config.py,
+backend/app/api/*, backend/app/services/*, PostgreSQL port 5432 probe,
+and live execution results (eval_1_2_raw.txt, eval_3_raw.txt, eval_4_5_raw.txt).
+
+--------------------------------------------------------------------------------
+1. WORKS END-TO-END (Core Application, Auth, Portal Workflows, Datasets)
+--------------------------------------------------------------------------------
+- Four-Portal Separation &amp; Proxy Routing:
+  Next.js multi-portal proxy (multi-portal-server.mjs) isolates Patient (:3000),
+  Doctor (:3001), Admin (:3002), and Receptionist (:3003) portals over shared FastAPI (:8000).
+- Role-Based Authentication &amp; Portal Provisioning:
+  JWT HS256 + bcrypt authentication, Role Guards (patient, doctor, admin, receptionist),
+  Admin 6-role RBAC preset &amp; 15-permission enforcement, Receptionist accounts (REC1001-REC1004).
+- Hospital Directory &amp; Clinical Knowledge Corpora (SQLite DB):
+  143 hospitals across 7 Indian cities / 4 states, 2,634 departments, 15,453 treatments,
+  38,539 hospital-health-issue links, 433 clinical issues (health_issues_433.csv), and
+  433 medication safety guides (prescription_medicine_433.csv, 9 safety rules).
+- Sequential Appointment Booking, Check-In, Queue Token, Cancellation &amp; Rescheduling:
+  Online/Offline/Walk-in/Urgent workflows, doctor slot inspection, queue tokens,
+  notification triggers, and clinician urgent-approval routing work sequentially on SQLite.
+- Digital Prescriptions (e-Rx Authoring &amp; Print Sheet Synchronization):
+  Doctor e-Rx creation/signing, medication/allergy safety rule checks (9 rules),
+  and patient horizontal prescription display sync across portals.
+- Emergency Assistance State Machine &amp; Role Guardrails:
+  16 emergency categories, 8 canonical lifecycle states (REQUESTED -&gt; COMPLETED),
+  explicit 112 disclaimer, and RBAC restriction preventing receptionists from clinical triage.
+- Audit Logs, Complaints, Announcements &amp; Read-Only Admin Telemetry:
+  AdminAuditLog tracking, privacy-scoped patient management, fee-schedule views.
+
+--------------------------------------------------------------------------------
+2. PARTLY WORKS (Operational with Architectural, Data, or Fallback Constraints)
+--------------------------------------------------------------------------------
+- Primary Database &amp; Concurrent Slot Locking (PostgreSQL -&gt; SQLite Fallback):
+  backend/.env sets DATABASE_URL to sqlite:///./mednexora_dev.db (ALLOW_SQLITE_FALLBACK=True);
+  PostgreSQL on localhost:5432 is NOT installed/running (Connection refused 10061).
+  Consequently, SQLAlchemy .with_for_update() is a no-op under SQLite: 20-thread
+  simultaneous booking of a 1-capacity slot allowed 7/20 double-bookings in
+  UnifiedAppointmentEngine.book_appointment and 14/20 double-bookings in
+  AppointmentScheduler.confirm_booking.
+- Clinical Symptom Triage Engine (ClinicalIntelligenceEngine):
+  Pipeline executes cleanly (&lt;15ms inference) and scores 100.0% on internal template
+  validation (where 433/433 val samples share source issue and common_symptoms[:90]
+  verbatim with training), but achieves only 30.00% (30/100) strict accuracy
+  (32.00% clinically plausible) on 100 everyday colloquial patient queries.
+- Waiting-Time Prediction Engine (HybridWaitingTimeEngine):
+  Feature extraction (17 features), Gradient Boosting (R^2=0.7509, MAE=4.97m),
+  PyTorch LSTM/GRU, and SSE queue recalculation work end-to-end, but:
+  (a) Models are trained exclusively on 3,101 synthetic logs (is_synthetic=True),
+  (b) The deployed Hybrid formula (0.45*Base + 0.35*GBR + 0.20*LSTM) scores
+      MAE=7.64m / R^2=0.4970 on the 466-row test set (beating Schedule Baseline MAE=11.02m /
+      R^2=-0.0610, but worse than standalone Gradient Boosting MAE=4.97m / R^2=0.7509).
+- SMS OTP Verification (OtpService):
+  Configured in backend/.env with SMS_PROVIDER=twilio and Twilio credentials present
+  (DEVELOPMENT_SHOW_OTP=False). HTTP Twilio dispatch path is implemented, though live
+  SMS delivery was not exercised here to avoid external carrier billing; a mock OTP
+  driver also remains in otp_service.py.
+- Conversational AI &amp; Doctor RAG Assistant (OpenAI + Deterministic Fallback):
+  OPENAI_API_KEY is configured in backend/.env (gpt-4o-mini). Services work online via
+  OpenAI API calls and fall back cleanly to 433-issue deterministic lookups (_smart_clinical_fallback /
+  deterministic RAG), rather than external medical literature APIs (PubMed/UpToDate).
+- NexoraLens Optical Prescription Converter:
+  Routes through OpenAI GPT-4o-mini Vision (key configured) and local Windows WinRT OCR
+  plus DigitalPrescriptionEngine enrichment; real-world handwritten accuracy benchmark not run.
+- 29-Language Pan-India Translation:
+  Built on unofficial Google public translate web calls + curated script detection/Markdown
+  preservation; degrades to English / static UI strings when outbound network is restricted.
+- Location &amp; Nearby Hospital Mapping:
+  GOOGLE_MAPS_API_KEY is NOT configured (False); live discovery relies on OpenStreetMap
+  Nominatim/Overpass (requires outbound internet) and degrades to the 143-hospital DB coordinates.
+- Patient Feedback Polarity Analysis (FeedbackSentimentService):
+  Works post-consultation, but uses a deterministic lexicon-weighted keyword scorer
+  rather than a trained NLP sentiment model.
+
+--------------------------------------------------------------------------------
+3. MOCK / EXPLICITLY NOT INTEGRATED (By Design / Missing External Integration)
+--------------------------------------------------------------------------------
+- Online Payment Gateway &amp; Financial Transactions:
+  Explicitly unintegrated (&quot;payment_gateway_integrated&quot;: False in admin_portal.py and
+  receptionist_portal.py). Displays only consultation fee schedules; no gateway checkout/refunds.
+- Live Emergency 112 / Ambulance Fleet CAD Dispatch:
+  Not integrated. UI prominently displays India helpline 112 and disclaimer that submitting
+  an emergency request notifies the hospital in-app workflow only and does not dispatch ambulances.
+- Real EHR Clinical Hospital Feed for Continuous Model Retraining:
+  Waiting-time models use static artifacts trained on synthetic data; while waiting_time_actuals
+  tables capture app lifecycle timestamps, no automated live hospital EHR ETL retraining loop runs.</pre>
+
+</body>
+</html>

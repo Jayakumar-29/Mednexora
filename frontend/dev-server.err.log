@@ -1,0 +1,1791 @@
+
+[2m[104.61ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.07ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 27.15ms][22m  [2m ↳ [22mSetup compiler
+[2m[  0.31ms][22m    [2m ↳ [22mPostCSS AST -> Tailwind CSS AST
+[2m[ 26.77ms][22m    [2m ↳ [22mCreate compiler
+[2m[  0.13ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[  8.16ms][22m  [2m ↳ [22mSetup scanner
+[2m[ 24.70ms][22m  [2m ↳ [22mScan for candidates
+[2m[  6.25ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 27.33ms][22m  [2m ↳ [22mBuild utilities
+[2m[  6.85ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[  3.56ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+[browser] Failed to load hospitals: ApiError: [object Object]
+    at apiRequest (services/api.ts:69:11)
+    at async loadDefaultHospitals (app/patient/page.tsx:115:22)
+  67 |       (data && typeof data === "object" && (data.detail || data.message)) ||
+  68 |       `HTTP error ${response.status}`;
+> 69 |     throw new ApiError(response.status, errorMsg, data);
+     |           ^
+  70 |   }
+  71 |
+  72 |   return data as T; (app/patient/page.tsx:120:15)
+[browser] Failed to load hospitals: ApiError: [object Object]
+    at apiRequest (services/api.ts:69:11)
+    at async loadDefaultHospitals (app/patient/page.tsx:115:22)
+  67 |       (data && typeof data === "object" && (data.detail || data.message)) ||
+  68 |       `HTTP error ${response.status}`;
+> 69 |     throw new ApiError(response.status, errorMsg, data);
+     |           ^
+  70 |   }
+  71 |
+  72 |   return data as T; (app/patient/page.tsx:120:15)
+[browser] Failed to load hospitals: ApiError: [object Object]
+    at apiRequest (services/api.ts:69:11)
+    at async loadDefaultHospitals (app/patient/page.tsx:115:22)
+    at async handleSearch (app/patient/page.tsx:147:7)
+  67 |       (data && typeof data === "object" && (data.detail || data.message)) ||
+  68 |       `HTTP error ${response.status}`;
+> 69 |     throw new ApiError(response.status, errorMsg, data);
+     |           ^
+  70 |   }
+  71 |
+  72 |   return data as T; (app/patient/page.tsx:120:15)
+[browser] Failed to load hospitals: ApiError: [object Object]
+    at apiRequest (services/api.ts:69:11)
+    at async loadDefaultHospitals (app/patient/page.tsx:115:22)
+    at async handleSearch (app/patient/page.tsx:147:7)
+  67 |       (data && typeof data === "object" && (data.detail || data.message)) ||
+  68 |       `HTTP error ${response.status}`;
+> 69 |     throw new ApiError(response.status, errorMsg, data);
+     |           ^
+  70 |   }
+  71 |
+  72 |   return data as T; (app/patient/page.tsx:120:15)
+[browser] Failed to load hospitals: ApiError: [object Object]
+    at apiRequest (services/api.ts:69:11)
+    at async loadDefaultHospitals (app/patient/page.tsx:115:22)
+  67 |       (data && typeof data === "object" && (data.detail || data.message)) ||
+  68 |       `HTTP error ${response.status}`;
+> 69 |     throw new ApiError(response.status, errorMsg, data);
+     |           ^
+  70 |   }
+  71 |
+  72 |   return data as T; (app/patient/page.tsx:120:15)
+[browser] Failed to load hospitals: ApiError: [object Object]
+    at apiRequest (services/api.ts:69:11)
+    at async loadDefaultHospitals (app/patient/page.tsx:115:22)
+  67 |       (data && typeof data === "object" && (data.detail || data.message)) ||
+  68 |       `HTTP error ${response.status}`;
+> 69 |     throw new ApiError(response.status, errorMsg, data);
+     |           ^
+  70 |   }
+  71 |
+  72 |   return data as T; (app/patient/page.tsx:120:15)
+
+[2m[38.47ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.65ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[16.21ms][22m  [2m ↳ [22mScan for candidates
+[2m[10.74ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 5.11ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 5.39ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[26.22ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.29ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[13.38ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 7.91ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 3.14ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.35ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[22.93ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.23ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[12.34ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 9.06ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.19ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 0.96ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[18.33ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.12ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 9.45ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 7.79ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.16ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 0.73ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[17.34ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.08ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 8.54ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 7.20ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.20ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.22ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[18.38ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.17ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 9.41ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 6.03ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.19ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 2.45ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[31.03ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.11ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[15.44ms][22m  [2m ↳ [22mScan for candidates
+[2m[12.48ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.21ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 2.61ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[25.76ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.06ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.13ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[12.86ms][22m  [2m ↳ [22mScan for candidates
+[2m[10.29ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.24ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 2.03ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+⨯ ./app/patient/page.tsx:25:1
+Error: Module not found: Can't resolve '@/components/MyAppointments'
+  [90m23 |[0m [36mimport[0m [33mHospitalCard[0m [36mfrom[0m [32m"@/components/HospitalCard"[0m;
+  [90m24 |[0m [36mimport[0m [33mLocationPermission[0m [36mfrom[0m [32m"@/components/LocationPermission"[0m;
+[31m[1m>[0m [90m25 |[0m [36mimport[0m [33mMyAppointments[0m [36mfrom[0m [32m"@/components/MyAppointments"[0m;
+  [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m26 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m27 |[0m [36mimport[0m { [33mHospital[0m, [33mAuthResponse[0m, [33mPatientProfile[0m } [36mfrom[0m [32m"@/types"[0m;
+  [90m28 |[0m [36mimport[0m { api } [36mfrom[0m [32m"@/services/api"[0m;
+
+Import map: aliased to relative './components/MyAppointments' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/page.tsx [Client Component Browser]
+    ./app/patient/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/page.tsx [Client Component SSR]
+    ./app/patient/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./app/patient/page.tsx:25:1
+Error: Module not found: Can't resolve '@/components/MyAppointments'
+  [90m23 |[0m [36mimport[0m [33mHospitalCard[0m [36mfrom[0m [32m"@/components/HospitalCard"[0m;
+  [90m24 |[0m [36mimport[0m [33mLocationPermission[0m [36mfrom[0m [32m"@/components/LocationPermission"[0m;
+[31m[1m>[0m [90m25 |[0m [36mimport[0m [33mMyAppointments[0m [36mfrom[0m [32m"@/components/MyAppointments"[0m;
+  [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m26 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m27 |[0m [36mimport[0m { [33mHospital[0m, [33mAuthResponse[0m, [33mPatientProfile[0m } [36mfrom[0m [32m"@/types"[0m;
+  [90m28 |[0m [36mimport[0m { api } [36mfrom[0m [32m"@/services/api"[0m;
+
+Import map: aliased to relative './components/MyAppointments' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/page.tsx [Client Component Browser]
+    ./app/patient/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/page.tsx [Client Component SSR]
+    ./app/patient/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./app/patient/page.tsx:25:1
+Error: Module not found: Can't resolve '@/components/MyAppointments'
+  [90m23 |[0m [36mimport[0m [33mHospitalCard[0m [36mfrom[0m [32m"@/components/HospitalCard"[0m;
+  [90m24 |[0m [36mimport[0m [33mLocationPermission[0m [36mfrom[0m [32m"@/components/LocationPermission"[0m;
+[31m[1m>[0m [90m25 |[0m [36mimport[0m [33mMyAppointments[0m [36mfrom[0m [32m"@/components/MyAppointments"[0m;
+  [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m26 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m27 |[0m [36mimport[0m { [33mHospital[0m, [33mAuthResponse[0m, [33mPatientProfile[0m } [36mfrom[0m [32m"@/types"[0m;
+  [90m28 |[0m [36mimport[0m { api } [36mfrom[0m [32m"@/services/api"[0m;
+
+Import map: aliased to relative './components/MyAppointments' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/page.tsx [Client Component Browser]
+    ./app/patient/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/page.tsx [Client Component SSR]
+    ./app/patient/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./app/patient/page.tsx:25:1
+Error: Module not found: Can't resolve '@/components/MyAppointments'
+  [90m23 |[0m [36mimport[0m [33mHospitalCard[0m [36mfrom[0m [32m"@/components/HospitalCard"[0m;
+  [90m24 |[0m [36mimport[0m [33mLocationPermission[0m [36mfrom[0m [32m"@/components/LocationPermission"[0m;
+[31m[1m>[0m [90m25 |[0m [36mimport[0m [33mMyAppointments[0m [36mfrom[0m [32m"@/components/MyAppointments"[0m;
+  [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m26 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m27 |[0m [36mimport[0m { [33mHospital[0m, [33mAuthResponse[0m, [33mPatientProfile[0m } [36mfrom[0m [32m"@/types"[0m;
+  [90m28 |[0m [36mimport[0m { api } [36mfrom[0m [32m"@/services/api"[0m;
+
+Import map: aliased to relative './components/MyAppointments' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/page.tsx [Client Component Browser]
+    ./app/patient/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/page.tsx [Client Component SSR]
+    ./app/patient/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+
+[2m[26.16ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.13ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[12.44ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 6.90ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 4.21ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 2.32ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[74.65ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.16ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[15.40ms][22m  [2m ↳ [22mSetup compiler
+[2m[ 0.16ms][22m    [2m ↳ [22mPostCSS AST -> Tailwind CSS AST
+[2m[15.03ms][22m    [2m ↳ [22mCreate compiler
+[2m[ 1.36ms][22m  [2m ↳ [22mSetup scanner
+[2m[12.08ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 9.42ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[26.88ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 6.94ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 2.20ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[42.12ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.10ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 7.55ms][22m  [2m ↳ [22mSetup compiler
+[2m[ 0.06ms][22m    [2m ↳ [22mPostCSS AST -> Tailwind CSS AST
+[2m[ 7.48ms][22m    [2m ↳ [22mCreate compiler
+[2m[ 0.82ms][22m  [2m ↳ [22mSetup scanner
+[2m[10.51ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 6.12ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[13.87ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 2.18ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 0.86ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[17.55ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.09ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[10.01ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 6.24ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.09ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.05ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[20.31ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.02ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.17ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 8.51ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 7.59ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 2.88ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 0.98ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[17.76ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.27ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 8.18ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 7.13ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 1.36ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 0.68ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[27.63ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.10ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 9.10ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 6.33ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 6.00ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 5.09ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 0.91ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[67.05ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.13ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[37.83ms][22m  [2m ↳ [22mScan for candidates
+[2m[24.99ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.30ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 3.65ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[106.09ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[  0.21ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 75.14ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 28.24ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[  0.18ms][22m  [2m ↳ [22mBuild utilities
+[2m[  2.17ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+[browser] Each child in a list should have a unique "key" prop.
+
+Check the render method of `HospitalDetails`. See https://react.dev/link/warning-keys for more information. 
+
+[2m[95.43ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.17ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[28.46ms][22m  [2m ↳ [22mScan for candidates
+[2m[54.94ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 6.27ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 5.45ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+[browser] Each child in a list should have a unique "key" prop.
+
+Check the render method of `HospitalDetails`. See https://react.dev/link/warning-keys for more information. 
+
+[2m[239.29ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.03ms][22m  [2m ↳ [22mQuick bail check
+[2m[  4.05ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 85.94ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 98.82ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[  3.05ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 46.66ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[65.03ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.22ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[34.26ms][22m  [2m ↳ [22mScan for candidates
+[2m[21.27ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 3.91ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 5.14ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[31.94ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.18ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[13.42ms][22m  [2m ↳ [22mScan for candidates
+[2m[14.09ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.26ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 3.85ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[59.61ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.21ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[14.36ms][22m  [2m ↳ [22mScan for candidates
+[2m[12.67ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[15.76ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 9.00ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 7.41ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+[browser] Each child in a list should have a unique "key" prop.
+
+Check the render method of `HospitalDetails`. See https://react.dev/link/warning-keys for more information. 
+[browser] Each child in a list should have a unique "key" prop.
+
+Check the render method of `HospitalDetails`. See https://react.dev/link/warning-keys for more information. 
+[browser] Each child in a list should have a unique "key" prop.
+
+Check the render method of `HospitalDetails`. See https://react.dev/link/warning-keys for more information. 
+[browser] Each child in a list should have a unique "key" prop.
+
+Check the render method of `HospitalDetails`. See https://react.dev/link/warning-keys for more information. 
+[browser] Each child in a list should have a unique "key" prop.
+
+Check the render method of `HospitalDetails`. See https://react.dev/link/warning-keys for more information. 
+
+[2m[137.55ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.43ms][22m  [2m ↳ [22mQuick bail check
+[2m[  2.86ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 57.32ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 23.37ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 40.06ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 11.77ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[46.19ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.20ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[19.81ms][22m  [2m ↳ [22mScan for candidates
+[2m[13.26ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 4.29ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 8.46ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[47.11ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.21ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[20.77ms][22m  [2m ↳ [22mScan for candidates
+[2m[24.17ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.28ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.51ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+⨯ ./app/patient/hospitals/[hospitalId]/page.tsx:6:1
+Error: Module not found: Can't resolve '@/components/HospitalDetails'
+  [90m4 |[0m [36mimport[0m { useParams, useSearchParams } [36mfrom[0m [32m"next/navigation"[0m;
+  [90m5 |[0m [36mimport[0m { [33mArrowLeft[0m, [33mLoader2[0m } [36mfrom[0m [32m"lucide-react"[0m;
+[31m[1m>[0m [90m6 |[0m [36mimport[0m [33mHospitalDetails[0m [36mfrom[0m [32m"@/components/HospitalDetails"[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m7 |[0m [36mimport[0m [33mAppointmentSection[0m [36mfrom[0m [32m"@/components/AppointmentSection"[0m;
+  [90m8 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m9 |[0m [36mimport[0m [33mFloatingHelpDesk[0m [36mfrom[0m [32m"@/components/FloatingHelpDesk"[0m;
+
+Import map: aliased to relative './components/HospitalDetails' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Client Component Browser]
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Client Component SSR]
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./app/patient/hospitals/[hospitalId]/page.tsx:6:1
+Error: Module not found: Can't resolve '@/components/HospitalDetails'
+  [90m4 |[0m [36mimport[0m { useParams, useSearchParams } [36mfrom[0m [32m"next/navigation"[0m;
+  [90m5 |[0m [36mimport[0m { [33mArrowLeft[0m, [33mLoader2[0m } [36mfrom[0m [32m"lucide-react"[0m;
+[31m[1m>[0m [90m6 |[0m [36mimport[0m [33mHospitalDetails[0m [36mfrom[0m [32m"@/components/HospitalDetails"[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m7 |[0m [36mimport[0m [33mAppointmentSection[0m [36mfrom[0m [32m"@/components/AppointmentSection"[0m;
+  [90m8 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m9 |[0m [36mimport[0m [33mFloatingHelpDesk[0m [36mfrom[0m [32m"@/components/FloatingHelpDesk"[0m;
+
+Import map: aliased to relative './components/HospitalDetails' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Client Component Browser]
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Client Component SSR]
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./app/patient/hospitals/[hospitalId]/page.tsx:6:1
+Error: Module not found: Can't resolve '@/components/HospitalDetails'
+  [90m4 |[0m [36mimport[0m { useParams, useSearchParams } [36mfrom[0m [32m"next/navigation"[0m;
+  [90m5 |[0m [36mimport[0m { [33mArrowLeft[0m, [33mLoader2[0m } [36mfrom[0m [32m"lucide-react"[0m;
+[31m[1m>[0m [90m6 |[0m [36mimport[0m [33mHospitalDetails[0m [36mfrom[0m [32m"@/components/HospitalDetails"[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m7 |[0m [36mimport[0m [33mAppointmentSection[0m [36mfrom[0m [32m"@/components/AppointmentSection"[0m;
+  [90m8 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m9 |[0m [36mimport[0m [33mFloatingHelpDesk[0m [36mfrom[0m [32m"@/components/FloatingHelpDesk"[0m;
+
+Import map: aliased to relative './components/HospitalDetails' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Client Component Browser]
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Client Component SSR]
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./app/patient/hospitals/[hospitalId]/page.tsx:6:1
+Error: Module not found: Can't resolve '@/components/HospitalDetails'
+  [90m4 |[0m [36mimport[0m { useParams, useSearchParams } [36mfrom[0m [32m"next/navigation"[0m;
+  [90m5 |[0m [36mimport[0m { [33mArrowLeft[0m, [33mLoader2[0m } [36mfrom[0m [32m"lucide-react"[0m;
+[31m[1m>[0m [90m6 |[0m [36mimport[0m [33mHospitalDetails[0m [36mfrom[0m [32m"@/components/HospitalDetails"[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m7 |[0m [36mimport[0m [33mAppointmentSection[0m [36mfrom[0m [32m"@/components/AppointmentSection"[0m;
+  [90m8 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m9 |[0m [36mimport[0m [33mFloatingHelpDesk[0m [36mfrom[0m [32m"@/components/FloatingHelpDesk"[0m;
+
+Import map: aliased to relative './components/HospitalDetails' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Client Component Browser]
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Client Component SSR]
+    ./app/patient/hospitals/[hospitalId]/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+
+[2m[89.50ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.20ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[21.68ms][22m  [2m ↳ [22mScan for candidates
+[2m[22.29ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[29.94ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 9.86ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 5.05ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[31.61ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.10ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[13.87ms][22m  [2m ↳ [22mScan for candidates
+[2m[15.95ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.21ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.37ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[40.91ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.21ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[17.52ms][22m  [2m ↳ [22mScan for candidates
+[2m[20.19ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.20ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 2.65ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[38.56ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.16ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[20.58ms][22m  [2m ↳ [22mScan for candidates
+[2m[16.82ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.19ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 0.70ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[39.46ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.23ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[17.49ms][22m  [2m ↳ [22mScan for candidates
+[2m[19.77ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.30ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.49ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[52.32ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.24ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[22.87ms][22m  [2m ↳ [22mScan for candidates
+[2m[22.67ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.30ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 6.05ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+⨯ ./app/patient/page.tsx:25:1
+Error: Module not found: Can't resolve '@/components/MyAppointments'
+  [90m23 |[0m [36mimport[0m [33mHospitalCard[0m [36mfrom[0m [32m"@/components/HospitalCard"[0m;
+  [90m24 |[0m [36mimport[0m [33mLocationPermission[0m [36mfrom[0m [32m"@/components/LocationPermission"[0m;
+[31m[1m>[0m [90m25 |[0m [36mimport[0m [33mMyAppointments[0m [36mfrom[0m [32m"@/components/MyAppointments"[0m;
+  [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m26 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m27 |[0m [36mimport[0m [33mFloatingHelpDesk[0m [36mfrom[0m [32m"@/components/FloatingHelpDesk"[0m;
+  [90m28 |[0m [36mimport[0m { [33mHospital[0m, [33mAuthResponse[0m, [33mPatientProfile[0m } [36mfrom[0m [32m"@/types"[0m;
+
+Import map: aliased to relative './components/MyAppointments' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/page.tsx [Client Component Browser]
+    ./app/patient/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/page.tsx [Client Component SSR]
+    ./app/patient/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./app/patient/page.tsx:25:1
+Error: Module not found: Can't resolve '@/components/MyAppointments'
+  [90m23 |[0m [36mimport[0m [33mHospitalCard[0m [36mfrom[0m [32m"@/components/HospitalCard"[0m;
+  [90m24 |[0m [36mimport[0m [33mLocationPermission[0m [36mfrom[0m [32m"@/components/LocationPermission"[0m;
+[31m[1m>[0m [90m25 |[0m [36mimport[0m [33mMyAppointments[0m [36mfrom[0m [32m"@/components/MyAppointments"[0m;
+  [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m26 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m27 |[0m [36mimport[0m [33mFloatingHelpDesk[0m [36mfrom[0m [32m"@/components/FloatingHelpDesk"[0m;
+  [90m28 |[0m [36mimport[0m { [33mHospital[0m, [33mAuthResponse[0m, [33mPatientProfile[0m } [36mfrom[0m [32m"@/types"[0m;
+
+Import map: aliased to relative './components/MyAppointments' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/page.tsx [Client Component Browser]
+    ./app/patient/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/page.tsx [Client Component SSR]
+    ./app/patient/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./app/patient/page.tsx:25:1
+Error: Module not found: Can't resolve '@/components/MyAppointments'
+  [90m23 |[0m [36mimport[0m [33mHospitalCard[0m [36mfrom[0m [32m"@/components/HospitalCard"[0m;
+  [90m24 |[0m [36mimport[0m [33mLocationPermission[0m [36mfrom[0m [32m"@/components/LocationPermission"[0m;
+[31m[1m>[0m [90m25 |[0m [36mimport[0m [33mMyAppointments[0m [36mfrom[0m [32m"@/components/MyAppointments"[0m;
+  [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m26 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m27 |[0m [36mimport[0m [33mFloatingHelpDesk[0m [36mfrom[0m [32m"@/components/FloatingHelpDesk"[0m;
+  [90m28 |[0m [36mimport[0m { [33mHospital[0m, [33mAuthResponse[0m, [33mPatientProfile[0m } [36mfrom[0m [32m"@/types"[0m;
+
+Import map: aliased to relative './components/MyAppointments' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/page.tsx [Client Component Browser]
+    ./app/patient/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/page.tsx [Client Component SSR]
+    ./app/patient/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./app/patient/page.tsx:25:1
+Error: Module not found: Can't resolve '@/components/MyAppointments'
+  [90m23 |[0m [36mimport[0m [33mHospitalCard[0m [36mfrom[0m [32m"@/components/HospitalCard"[0m;
+  [90m24 |[0m [36mimport[0m [33mLocationPermission[0m [36mfrom[0m [32m"@/components/LocationPermission"[0m;
+[31m[1m>[0m [90m25 |[0m [36mimport[0m [33mMyAppointments[0m [36mfrom[0m [32m"@/components/MyAppointments"[0m;
+  [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m26 |[0m [36mimport[0m [33mCustomerCare[0m [36mfrom[0m [32m"@/components/CustomerCare"[0m;
+  [90m27 |[0m [36mimport[0m [33mFloatingHelpDesk[0m [36mfrom[0m [32m"@/components/FloatingHelpDesk"[0m;
+  [90m28 |[0m [36mimport[0m { [33mHospital[0m, [33mAuthResponse[0m, [33mPatientProfile[0m } [36mfrom[0m [32m"@/types"[0m;
+
+Import map: aliased to relative './components/MyAppointments' inside of [project]/
+
+
+Import traces:
+  Client Component Browser:
+    ./app/patient/page.tsx [Client Component Browser]
+    ./app/patient/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/patient/page.tsx [Client Component SSR]
+    ./app/patient/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+
+[2m[63.71ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.20ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[18.55ms][22m  [2m ↳ [22mScan for candidates
+[2m[15.44ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[14.97ms][22m  [2m ↳ [22mBuild utilities
+[2m[10.05ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 4.30ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[58.22ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.85ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[16.65ms][22m  [2m ↳ [22mScan for candidates
+[2m[14.40ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[11.84ms][22m  [2m ↳ [22mBuild utilities
+[2m[11.82ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 2.44ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[51.25ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.28ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[19.42ms][22m  [2m ↳ [22mScan for candidates
+[2m[15.89ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[10.59ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 3.03ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 1.85ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[48.27ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.15ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[17.93ms][22m  [2m ↳ [22mScan for candidates
+[2m[14.66ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[10.31ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 3.07ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 2.02ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[69.52ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.35ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[26.18ms][22m  [2m ↳ [22mScan for candidates
+[2m[18.39ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[13.32ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 8.43ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 2.62ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[35.19ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.25ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[16.09ms][22m  [2m ↳ [22mScan for candidates
+[2m[14.27ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.22ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 4.17ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[160.45ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[  0.19ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 55.29ms][22m  [2m ↳ [22mSetup compiler
+[2m[  1.44ms][22m    [2m ↳ [22mPostCSS AST -> Tailwind CSS AST
+[2m[ 53.60ms][22m    [2m ↳ [22mCreate compiler
+[2m[  8.69ms][22m  [2m ↳ [22mSetup scanner
+[2m[ 34.22ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 17.55ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 39.90ms][22m  [2m ↳ [22mBuild utilities
+[2m[  2.93ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[  1.35ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[39.77ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.19ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[15.69ms][22m  [2m ↳ [22mScan for candidates
+[2m[17.95ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 4.11ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.65ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[117.26ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.20ms][22m  [2m ↳ [22mQuick bail check
+[2m[  2.33ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 35.76ms][22m  [2m ↳ [22mScan for candidates
+[2m[  6.35ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 58.62ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 10.40ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[  1.86ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[30.42ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.10ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 9.78ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 9.54ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 4.99ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 3.33ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 2.56ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[26.04ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.13ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 9.46ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 8.44ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.12ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 7.78ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[20.79ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.11ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[10.11ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 7.67ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 2.18ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 0.62ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[29.27ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.17ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[16.27ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 7.11ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 3.29ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 2.28ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[212.84ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.51ms][22m  [2m ↳ [22mQuick bail check
+[2m[  9.65ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 86.04ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 24.87ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 60.97ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 21.39ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[47.40ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.18ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[16.91ms][22m  [2m ↳ [22mScan for candidates
+[2m[19.02ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 2.79ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 8.30ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[50.14ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.17ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[19.70ms][22m  [2m ↳ [22mScan for candidates
+[2m[15.31ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 6.01ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 8.77ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[76.58ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.21ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[47.34ms][22m  [2m ↳ [22mScan for candidates
+[2m[25.13ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 2.70ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.02ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[64.80ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.27ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[24.88ms][22m  [2m ↳ [22mScan for candidates
+[2m[24.99ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 5.44ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 9.00ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[54.03ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.22ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[32.66ms][22m  [2m ↳ [22mScan for candidates
+[2m[17.15ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 2.18ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.64ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[53.18ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.25ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[33.40ms][22m  [2m ↳ [22mScan for candidates
+[2m[17.51ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.31ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.53ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[43.16ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.23ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[19.65ms][22m  [2m ↳ [22mScan for candidates
+[2m[19.06ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 2.40ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.64ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[105.65ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.03ms][22m  [2m ↳ [22mQuick bail check
+[2m[  4.28ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 41.52ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 27.96ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[  6.86ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 22.29ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[82.06ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.15ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[39.80ms][22m  [2m ↳ [22mScan for candidates
+[2m[37.49ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.43ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 4.00ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[40.83ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.17ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[22.23ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 8.75ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 5.03ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 4.47ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[94.22ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.11ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[28.37ms][22m  [2m ↳ [22mScan for candidates
+[2m[54.86ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 5.75ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 4.94ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+⨯ ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  [90m290 |[0m     </main>
+  [90m291 |[0m       </section>
+[31m[1m>[0m [90m292 |[0m     </main>
+  [90m    |[0m     [31m[1m^[0m
+  [90m293 |[0m   </div>;
+  [90m294 |[0m }
+  [90m295 |[0m
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component]
+
+
+
+./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  [90m290 |[0m     </main>
+  [90m291 |[0m       </section>
+[31m[1m>[0m [90m292 |[0m     </main>
+  [90m    |[0m      [31m[1m^^^^^^[0m
+  [90m293 |[0m   </div>;
+  [90m294 |[0m }
+  [90m295 |[0m
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component]
+
+
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+⨯ ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  [90m290 |[0m     </main>
+  [90m291 |[0m       </section>
+[31m[1m>[0m [90m292 |[0m     </main>
+  [90m    |[0m     [31m[1m^[0m
+  [90m293 |[0m   </div>;
+  [90m294 |[0m }
+  [90m295 |[0m
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component]
+
+
+
+./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  [90m290 |[0m     </main>
+  [90m291 |[0m       </section>
+[31m[1m>[0m [90m292 |[0m     </main>
+  [90m    |[0m      [31m[1m^^^^^^[0m
+  [90m293 |[0m   </div>;
+  [90m294 |[0m }
+  [90m295 |[0m
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component]
+
+
+[browser] Uncaught Error: ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component]
+
+
+    at <unknown> (Error: ./app/doctor/page.tsx:292:5)
+    at <unknown> (Error: (./app/doctor/page.tsx:292:5)
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+
+[2m[199.02ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[  0.16ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 64.50ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 69.55ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 39.57ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 16.03ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[  8.97ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[146.79ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[  0.13ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 82.85ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 38.31ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 12.66ms][22m  [2m ↳ [22mBuild utilities
+[2m[  6.70ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[  5.93ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+⨯ ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  [90m290 |[0m     </main>
+  [90m291 |[0m       </section>
+[31m[1m>[0m [90m292 |[0m     </main>
+  [90m    |[0m     [31m[1m^[0m
+  [90m293 |[0m   </div>;
+  [90m294 |[0m }
+  [90m295 |[0m
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component]
+
+
+
+./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  [90m290 |[0m     </main>
+  [90m291 |[0m       </section>
+[31m[1m>[0m [90m292 |[0m     </main>
+  [90m    |[0m      [31m[1m^^^^^^[0m
+  [90m293 |[0m   </div>;
+  [90m294 |[0m }
+  [90m295 |[0m
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component]
+
+
+[browser] Uncaught Error: ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component]
+
+
+    at <unknown> (Error: ./app/doctor/page.tsx:292:5)
+    at <unknown> (Error: (./app/doctor/page.tsx:292:5)
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:5
+Error: Expression expected
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |     ^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+[browser] ./app/doctor/page.tsx:292:6
+Error: Unterminated regexp literal
+  290 |     </main>
+  291 |       </section>
+> 292 |     </main>
+      |      ^^^^^^
+  293 |   </div>;
+  294 | }
+  295 |
+
+Parsing ecmascript source code failed
+
+Import traces:
+  Client Component Browser:
+    ./app/doctor/page.tsx [Client Component Browser]
+    ./app/doctor/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./app/doctor/page.tsx [Client Component SSR]
+    ./app/doctor/page.tsx [Server Component] 
+
+[2m[75.70ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.11ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[56.25ms][22m  [2m ↳ [22mScan for candidates
+[2m[17.82ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.22ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.20ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[54.50ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.38ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[34.32ms][22m  [2m ↳ [22mScan for candidates
+[2m[16.54ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.30ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 2.72ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[71.09ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.16ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[39.67ms][22m  [2m ↳ [22mScan for candidates
+[2m[23.87ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 4.77ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 2.48ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[163.16ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[  0.12ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 68.32ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 37.01ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 27.39ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 25.71ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[  4.40ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[109.30ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[  0.12ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 42.56ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 63.89ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[  0.43ms][22m  [2m ↳ [22mBuild utilities
+[2m[  2.10ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[74.72ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.13ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[43.51ms][22m  [2m ↳ [22mScan for candidates
+[2m[26.23ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.42ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 4.27ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[88.86ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.33ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[31.73ms][22m  [2m ↳ [22mScan for candidates
+[2m[51.95ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.54ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 4.01ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[154.99ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.01ms][22m  [2m ↳ [22mQuick bail check
+[2m[  0.21ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 38.39ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 34.63ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 49.74ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 17.08ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[ 14.74ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[173.15ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[  0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[  0.12ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[ 59.05ms][22m  [2m ↳ [22mScan for candidates
+[2m[ 44.04ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 41.26ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 18.62ms][22m  [2m ↳ [22mTransform Tailwind CSS AST into PostCSS AST
+[2m[  9.72ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[79.50ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.15ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[45.30ms][22m  [2m ↳ [22mScan for candidates
+[2m[25.74ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.29ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 7.89ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[78.53ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.38ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[46.46ms][22m  [2m ↳ [22mScan for candidates
+[2m[26.48ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.44ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 4.61ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+⨯ ReferenceError: Link is not defined
+    at HomePage (app\page.tsx:94:14)
+  92 |           <div className="flex items-center gap-3 text-xs text-slate-500">
+  93 |             <span>Hospital Staff:</span>
+> 94 |             <Link href="/doctor/login" className="text-emerald-700 hover:underline font-medium">Doctor Portal</Link>
+     |              ^
+  95 |             <span>·</span>
+  96 |             <Link href="/admin/login" className="text-violet-700 hover:underline font-medium">Admin Console</Link>
+  97 |           </div> {
+  digest: '191011218'
+}
+⨯ ReferenceError: Link is not defined
+    at HomePage (app\page.tsx:94:14)
+  92 |           <div className="flex items-center gap-3 text-xs text-slate-500">
+  93 |             <span>Hospital Staff:</span>
+> 94 |             <Link href="/doctor/login" className="text-emerald-700 hover:underline font-medium">Doctor Portal</Link>
+     |              ^
+  95 |             <span>·</span>
+  96 |             <Link href="/admin/login" className="text-violet-700 hover:underline font-medium">Admin Console</Link>
+  97 |           </div> {
+  digest: '191011218'
+}
+
+[2m[74.39ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.17ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[34.53ms][22m  [2m ↳ [22mScan for candidates
+[2m[37.38ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 0.56ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 1.65ms][22m  [2m ↳ [22mUpdate PostCSS AST
+
+
+[2m[41.18ms][22m [@tailwindcss/postcss] app\globals.css
+[2m[ 0.00ms][22m  [2m ↳ [22mQuick bail check
+[2m[ 0.14ms][22m  [2m ↳ [22mRegister full rebuild paths
+[2m[25.13ms][22m  [2m ↳ [22mScan for candidates
+[2m[11.37ms][22m  [2m ↳ [22mRegister dependency messages
+[2m[ 1.82ms][22m  [2m ↳ [22mBuild utilities
+[2m[ 2.63ms][22m  [2m ↳ [22mUpdate PostCSS AST
+

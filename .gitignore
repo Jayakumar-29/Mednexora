@@ -1,0 +1,21 @@
+# Local runtimes and environments
+backend/.venv/
+backend/venv/
+backend/.env
+frontend/.env.local
+.node-runtime/
+.tools/
+.tmp/
+__pycache__/
+*.py[cod]
+frontend/node_modules/
+
+# Local database files
+*.db
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Next.js output
+frontend/.next/

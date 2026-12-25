@@ -1,0 +1,38 @@
+[
+  {
+    "Topic": "Purpose",
+    "Guidance": "Adds broad medicine-category information to the 433 health issues in the supplied workbook."
+  },
+  {
+    "Topic": "Important",
+    "Guidance": "This workbook is NOT a prescription, diagnosis, or instruction for patients to start medicines."
+  },
+  {
+    "Topic": "Why no doses?",
+    "Guidance": "Safe doses depend on age, weight, pregnancy, allergies, kidney/liver function, diagnosis, other medicines and product strength."
+  },
+  {
+    "Topic": "Prescription template",
+    "Guidance": "A registered clinician must decide medicine, strength, route, frequency, duration and follow-up."
+  },
+  {
+    "Topic": "Antibiotics",
+    "Guidance": "Antibiotics are not appropriate for every infection. Do not use leftover antibiotics or share them."
+  },
+  {
+    "Topic": "Children / pregnancy",
+    "Guidance": "Children and pregnant/breastfeeding patients need individual assessment; do not apply adult medicine choices or doses."
+  },
+  {
+    "Topic": "Emergency",
+    "Guidance": "For severe breathing difficulty, chest pain, stroke signs, unconsciousness, severe bleeding, prolonged seizure, severe allergic reaction or rapid deterioration, call India emergency number 112."
+  },
+  {
+    "Topic": "Source boundary",
+    "Guidance": "The original 433 issue details are preserved. Added medicine guidance is broad educational context, not content claimed to be in the source."
+  },
+  {
+    "Topic": "Review",
+    "Guidance": "Have a qualified Indian medical practitioner/pharmacist review this content before patient-facing use in MedNexora."
+  }
+]

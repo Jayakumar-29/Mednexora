@@ -1,0 +1,2762 @@
+{
+  "total": 100,
+  "strict_correct": 30,
+  "strict_accuracy_pct": 30.0,
+  "lenient_correct": 32,
+  "lenient_accuracy_pct": 32.0,
+  "wrong_count": 70,
+  "wrong_answers": [
+    {
+      "id": 1,
+      "query": "My chest feels heavy and squeezes whenever I walk up the stairs",
+      "expected_dept": "Cardiology",
+      "predicted_dept": "Obstetrics & Gynecology",
+      "ml_classifier_dept": "Cardiology",
+      "matched_condition": "Heavy menstrual bleeding",
+      "top_3_matches": [
+        "Heavy menstrual bleeding",
+        "Chest pain",
+        "Hand-foot-and-mouth disease"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 5,
+      "query": "I get lightheaded whenever I stand up quickly and my pulse feels super slow",
+      "expected_dept": "Cardiology",
+      "predicted_dept": "Pediatrics",
+      "ml_classifier_dept": "Pulmonology",
+      "matched_condition": "Hand-foot-and-mouth disease",
+      "top_3_matches": [
+        "Hand-foot-and-mouth disease",
+        "Numbness and tingling",
+        "Croup"
+      ],
+      "confidence": 0.64,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 6,
+      "query": "My legs cramp badly after walking just one block and my toes stay icy cold",
+      "expected_dept": "Cardiology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Muscle cramp",
+      "top_3_matches": [
+        "Muscle cramp",
+        "Common cold",
+        "Restless legs syndrome"
+      ],
+      "confidence": 0.69,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 7,
+      "query": "I cannot catch my breath at night unless I prop myself up on three pillows",
+      "expected_dept": "Pulmonology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Leg cramps at night",
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Bad breath"
+      ],
+      "confidence": 0.76,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 9,
+      "query": "Been coughing up thick greenish mucus for two weeks straight with chest rattling",
+      "expected_dept": "Pulmonology",
+      "predicted_dept": "Cardiology",
+      "ml_classifier_dept": "Cardiology",
+      "matched_condition": "Chest pain",
+      "top_3_matches": [
+        "Chest pain",
+        "Angina",
+        "Heart attack"
+      ],
+      "confidence": 0.69,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 10,
+      "query": "Coughed up streaks of dark red blood after a really dry hacking spell",
+      "expected_dept": "Pulmonology",
+      "predicted_dept": "Dentistry",
+      "ml_classifier_dept": "Hematology & Immunology",
+      "matched_condition": "Dry mouth",
+      "top_3_matches": [
+        "Dry mouth",
+        "Dry eye",
+        "Red eye"
+      ],
+      "confidence": 0.66,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 11,
+      "query": "Sudden sharp stabbing feeling in my side ribs whenever I take a deep breath",
+      "expected_dept": "Pulmonology",
+      "predicted_dept": "Dentistry",
+      "ml_classifier_dept": "Dentistry",
+      "matched_condition": "Bad breath",
+      "top_3_matches": [
+        "Bad breath",
+        "Bad breath",
+        "Deep vein thrombosis"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 12,
+      "query": "My husband says I stop breathing and choke loudly in my sleep",
+      "expected_dept": "Pulmonology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Emergency & Trauma",
+      "matched_condition": "Sleep difficulty",
+      "top_3_matches": [
+        "Sleep difficulty",
+        "Sleep deprivation",
+        "Caffeine-related sleep disturbance"
+      ],
+      "confidence": 0.66,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 13,
+      "query": "Sour burning juice keeps coming up into my throat right after dinner",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Emergency & Trauma",
+      "ml_classifier_dept": "ENT",
+      "matched_condition": "Chemical burn",
+      "top_3_matches": [
+        "Chemical burn",
+        "Sore throat",
+        "Minor burn"
+      ],
+      "confidence": 0.69,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 14,
+      "query": "My upper belly hurts right below my ribs and feels bloated after greasy meals",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "matched_condition": "Painful urination after sexual contact",
+      "top_3_matches": [
+        "Painful urination after sexual contact",
+        "Hand-foot-and-mouth disease",
+        "Numbness and tingling"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 16,
+      "query": "Hard painful bowel movements only once every five days with bright red blood on tissue",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Ophthalmology",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Red eye",
+      "top_3_matches": [
+        "Red eye",
+        "Painful urination",
+        "Inflammatory bowel disease"
+      ],
+      "confidence": 0.66,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 17,
+      "query": "Yellow tint in the whites of my eyes and my urine looks dark like strong tea",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Nephrology & Urology",
+      "ml_classifier_dept": "Ophthalmology",
+      "matched_condition": "Blood in urine",
+      "top_3_matches": [
+        "Blood in urine",
+        "Protein in urine",
+        "Watery eyes"
+      ],
+      "confidence": 0.71,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 19,
+      "query": "Throwing up everything I drink since last night and cannot even keep water down",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Leg cramps at night",
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Numbness and tingling"
+      ],
+      "confidence": 0.71,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 20,
+      "query": "Throbbing pain on one side of my temple and bright lights make me want to throw up",
+      "expected_dept": "Neurology & Psychiatry",
+      "predicted_dept": "Obstetrics & Gynecology",
+      "ml_classifier_dept": "Obstetrics & Gynecology",
+      "matched_condition": "Pelvic pain",
+      "top_3_matches": [
+        "Pelvic pain",
+        "Pelvic pain",
+        "Chest pain"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 21,
+      "query": "The room feels like it is spinning around me when I turn my head on the pillow",
+      "expected_dept": "Neurology & Psychiatry",
+      "predicted_dept": "Dermatology",
+      "ml_classifier_dept": "Pulmonology",
+      "matched_condition": "Head lice",
+      "top_3_matches": [
+        "Head lice",
+        "Croup",
+        "Whooping cough"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 23,
+      "query": "My hands shake uncontrollably when I try to hold a spoon or cup of tea",
+      "expected_dept": "Neurology & Psychiatry",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Pulmonology",
+      "matched_condition": "Loss of appetite",
+      "top_3_matches": [
+        "Loss of appetite",
+        "Croup",
+        "Asthma"
+      ],
+      "confidence": 0.61,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 27,
+      "query": "My right knee clicks, swells up after walking, and feels stiff every morning",
+      "expected_dept": "Orthopedics",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Painful urination after sexual contact",
+      "top_3_matches": [
+        "Painful urination after sexual contact",
+        "Hand-foot-and-mouth disease",
+        "Numbness and tingling"
+      ],
+      "confidence": 0.66,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 28,
+      "query": "Twisted my ankle playing cricket and now it is swollen purple and cannot bear weight",
+      "expected_dept": "Orthopedics",
+      "predicted_dept": "Cardiology",
+      "ml_classifier_dept": "Cardiology",
+      "matched_condition": "Swollen feet / ankle oedema",
+      "top_3_matches": [
+        "Swollen feet / ankle oedema",
+        "Swollen lymph nodes",
+        "Unintentional weight loss"
+      ],
+      "confidence": 0.81,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 30,
+      "query": "I fell on my outstretched wrist and now the wrist looks crooked and throbs",
+      "expected_dept": "Orthopedics",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "ENT",
+      "matched_condition": "Numbness and tingling",
+      "top_3_matches": [
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease",
+        "Sore throat"
+      ],
+      "confidence": 0.64,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 32,
+      "query": "Pain under my heel every morning on the very first few steps out of bed",
+      "expected_dept": "Orthopedics",
+      "predicted_dept": "Obstetrics & Gynecology",
+      "ml_classifier_dept": "Obstetrics & Gynecology",
+      "matched_condition": "Pelvic pain",
+      "top_3_matches": [
+        "Pelvic pain",
+        "Pelvic pain",
+        "Chest pain"
+      ],
+      "confidence": 0.69,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 33,
+      "query": "Itchy raised red welts popped up all over my arms after eating shellfish",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "matched_condition": "Painful urination after sexual contact",
+      "top_3_matches": [
+        "Painful urination after sexual contact",
+        "Red eye",
+        "HIV infection"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 34,
+      "query": "Thick silvery scaly patches on both elbows and knees that flake off",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "Pulmonology",
+      "matched_condition": "Numbness and tingling",
+      "top_3_matches": [
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease",
+        "Chronic bronchitis"
+      ],
+      "confidence": 0.64,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 35,
+      "query": "Lots of red pimples filled with pus on my cheeks and jawline that leave scars",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Ophthalmology",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Red eye",
+      "top_3_matches": [
+        "Red eye",
+        "Hand-foot-and-mouth disease",
+        "Numbness and tingling"
+      ],
+      "confidence": 0.67,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 36,
+      "query": "My scalp is flaking nonstop and I am losing clumps of hair in the shower",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Endocrinology",
+      "ml_classifier_dept": "Dermatology",
+      "matched_condition": "Excessive hair growth",
+      "top_3_matches": [
+        "Excessive hair growth",
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease"
+      ],
+      "confidence": 0.66,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 37,
+      "query": "Ring-shaped itchy rash in my groin fold that keeps spreading outward",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Pediatrics",
+      "ml_classifier_dept": "Pediatrics",
+      "matched_condition": "Nappy rash",
+      "top_3_matches": [
+        "Nappy rash",
+        "Ear infection in children",
+        "Dehydration in children"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 38,
+      "query": "Blisters forming in a narrow band on one side of my ribs that burn badly",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Emergency & Trauma",
+      "ml_classifier_dept": "Emergency & Trauma",
+      "matched_condition": "Chemical burn",
+      "top_3_matches": [
+        "Chemical burn",
+        "Minor burn",
+        "Contraception side effects"
+      ],
+      "confidence": 0.78,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 41,
+      "query": "Headlights at night look super blurry with bright halos around streetlights",
+      "expected_dept": "Ophthalmology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Leg cramps at night",
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Stress fracture"
+      ],
+      "confidence": 0.75,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 43,
+      "query": "Hard to read small phone text unless I hold it far away from my face",
+      "expected_dept": "Ophthalmology",
+      "predicted_dept": "Pulmonology",
+      "ml_classifier_dept": "Pulmonology",
+      "matched_condition": "Asthma",
+      "top_3_matches": [
+        "Asthma",
+        "COPD",
+        "Croup"
+      ],
+      "confidence": 0.58,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 45,
+      "query": "Constant ringing high-pitched buzz in both ears that drives me crazy at night",
+      "expected_dept": "ENT",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Leg cramps at night",
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "High blood pressure"
+      ],
+      "confidence": 0.75,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 47,
+      "query": "Stuffy forehead pressure and thick yellow nose drip for over ten days",
+      "expected_dept": "ENT",
+      "predicted_dept": "Gastroenterology",
+      "ml_classifier_dept": "Gastroenterology",
+      "matched_condition": "Yellow skin / jaundice",
+      "top_3_matches": [
+        "Yellow skin / jaundice",
+        "Low blood pressure",
+        "High blood pressure"
+      ],
+      "confidence": 0.7,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 49,
+      "query": "My 3 year old son has a barking seal-like cough and noisy breathing at night",
+      "expected_dept": "Pediatrics",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Leg cramps at night",
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Whooping cough"
+      ],
+      "confidence": 0.75,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 50,
+      "query": "My 6 month old baby keeps pulling at her ear, crying nonstop, and feels warm",
+      "expected_dept": "Pediatrics",
+      "predicted_dept": "ENT",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Swimmer's ear",
+      "top_3_matches": [
+        "Swimmer's ear",
+        "Ear infection in children",
+        "Middle ear infection"
+      ],
+      "confidence": 0.65,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 51,
+      "query": "My little daughter got red itchy water-filled spots on her belly and forehead",
+      "expected_dept": "Pediatrics",
+      "predicted_dept": "Ophthalmology",
+      "ml_classifier_dept": "Dermatology",
+      "matched_condition": "Red eye",
+      "top_3_matches": [
+        "Red eye",
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease"
+      ],
+      "confidence": 0.67,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 52,
+      "query": "My baby has stubborn red raw diaper rash with little red dots around the creases",
+      "expected_dept": "Pediatrics",
+      "predicted_dept": "Ophthalmology",
+      "ml_classifier_dept": "Dermatology",
+      "matched_condition": "Red eye",
+      "top_3_matches": [
+        "Red eye",
+        "Nappy rash",
+        "Brittle nails"
+      ],
+      "confidence": 0.67,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 53,
+      "query": "My 7 year old wet the bed almost every night this month and drinks lots of water",
+      "expected_dept": "Pediatrics",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Leg cramps at night",
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Numbness and tingling"
+      ],
+      "confidence": 0.7,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 54,
+      "query": "Missed my period by two weeks and feeling nauseous every morning when I wake up",
+      "expected_dept": "Obstetrics & Gynecology",
+      "predicted_dept": "Pediatrics",
+      "ml_classifier_dept": "Pulmonology",
+      "matched_condition": "Hand-foot-and-mouth disease",
+      "top_3_matches": [
+        "Hand-foot-and-mouth disease",
+        "Numbness and tingling",
+        "Easy bleeding"
+      ],
+      "confidence": 0.64,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 56,
+      "query": "Sudden hot flashes making me sweat drenched at night and missed periods at age 49",
+      "expected_dept": "Obstetrics & Gynecology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Leg cramps at night",
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Irregular periods",
+        "Heavy menstrual bleeding"
+      ],
+      "confidence": 0.8,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 57,
+      "query": "Thick white cottage-cheese discharge down there with awful itching",
+      "expected_dept": "Obstetrics & Gynecology",
+      "predicted_dept": "Dermatology",
+      "ml_classifier_dept": "Dermatology",
+      "matched_condition": "Fungal skin infection",
+      "top_3_matches": [
+        "Fungal skin infection",
+        "Generalised itching",
+        "Atopic dermatitis"
+      ],
+      "confidence": 0.73,
+      "clinically_plausible_alias": true
+    },
+    {
+      "id": 58,
+      "query": "Irregular monthly cycles for months with extra chin hair and weight gain",
+      "expected_dept": "Obstetrics & Gynecology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Dermatology",
+      "matched_condition": "Unintentional weight gain",
+      "top_3_matches": [
+        "Unintentional weight gain",
+        "Irregular periods",
+        "Excessive hair growth"
+      ],
+      "confidence": 0.77,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 59,
+      "query": "Always thirsty, running to pee every hour even at night, and losing weight unexpectedly",
+      "expected_dept": "Endocrinology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Leg cramps at night",
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Unintentional weight loss"
+      ],
+      "confidence": 0.76,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 60,
+      "query": "Feeling freezing cold all the time, gaining weight, puffy face, and exhausted all day",
+      "expected_dept": "Endocrinology",
+      "predicted_dept": "ENT",
+      "ml_classifier_dept": "Endocrinology",
+      "matched_condition": "Common cold",
+      "top_3_matches": [
+        "Common cold",
+        "Cold injury / frostbite",
+        "Unintentional weight gain"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 61,
+      "query": "Heart racing, sweaty palms, trembling fingers, and losing weight despite eating extra",
+      "expected_dept": "Endocrinology",
+      "predicted_dept": "Cardiology",
+      "ml_classifier_dept": "Cardiology",
+      "matched_condition": "Heart failure",
+      "top_3_matches": [
+        "Heart failure",
+        "Heart attack",
+        "Heart murmur"
+      ],
+      "confidence": 0.69,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 62,
+      "query": "Noticeable round lump at the front of my neck that moves when I swallow water",
+      "expected_dept": "Endocrinology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "ENT",
+      "matched_condition": "Neck pain",
+      "top_3_matches": [
+        "Neck pain",
+        "Testicular lump",
+        "Leg cramps at night"
+      ],
+      "confidence": 0.67,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 63,
+      "query": "Shaking, cold sweat, and dizzy hungry weakness when I delay lunch by two hours",
+      "expected_dept": "Endocrinology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Weakness",
+      "top_3_matches": [
+        "Weakness",
+        "Developmental delay",
+        "Common cold"
+      ],
+      "confidence": 0.85,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 66,
+      "query": "Waking up four times a night to pee with a very weak dribbling stream at age 62",
+      "expected_dept": "Urology & Andrology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Leg cramps at night",
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Age-related macular degeneration"
+      ],
+      "confidence": 0.75,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 67,
+      "query": "Sudden excruciating swelling in one testicle that started an hour ago",
+      "expected_dept": "Urology & Andrology",
+      "predicted_dept": "Nephrology & Urology",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Blood in urine",
+      "top_3_matches": [
+        "Blood in urine",
+        "Protein in urine",
+        "Foreign body in ear"
+      ],
+      "confidence": 0.62,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 70,
+      "query": "My gums bleed easily every time I brush and feel puffy and tender",
+      "expected_dept": "Dentistry",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "Hematology & Immunology",
+      "matched_condition": "Numbness and tingling",
+      "top_3_matches": [
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease",
+        "Easy bleeding"
+      ],
+      "confidence": 0.64,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 72,
+      "query": "Painful small white sores inside my cheek that sting when eating spicy food",
+      "expected_dept": "Dentistry",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "matched_condition": "Painful urination after sexual contact",
+      "top_3_matches": [
+        "Painful urination after sexual contact",
+        "Food allergy",
+        "Food intolerance"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 73,
+      "query": "Clicking painful jaw hinge near my ear whenever I chew tough food",
+      "expected_dept": "Dentistry",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "matched_condition": "Painful urination after sexual contact",
+      "top_3_matches": [
+        "Painful urination after sexual contact",
+        "Food allergy",
+        "Food intolerance"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 74,
+      "query": "High fever jumping up and down with violent shivering chills and body aches",
+      "expected_dept": "Infectious Diseases",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Infectious Diseases",
+      "matched_condition": "Fever",
+      "top_3_matches": [
+        "Fever",
+        "Mild body aches",
+        "Influenza"
+      ],
+      "confidence": 0.99,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 75,
+      "query": "Splitting pain behind my eyes, high fever, aching bones, and tiny red dots on arms",
+      "expected_dept": "Infectious Diseases",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Ophthalmology",
+      "matched_condition": "Fever",
+      "top_3_matches": [
+        "Fever",
+        "Red eye",
+        "Watery eyes"
+      ],
+      "confidence": 0.85,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 76,
+      "query": "Lingering evening fever for three weeks with night sweats and losing appetite",
+      "expected_dept": "Infectious Diseases",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "General Medicine",
+      "matched_condition": "Night sweats",
+      "top_3_matches": [
+        "Night sweats",
+        "Fever",
+        "Loss of appetite"
+      ],
+      "confidence": 0.99,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 77,
+      "query": "Swollen painful glands along the side of my neck and stomach cramps with prolonged fever",
+      "expected_dept": "Infectious Diseases",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Fever",
+      "top_3_matches": [
+        "Fever",
+        "Neck pain",
+        "Leg cramps at night"
+      ],
+      "confidence": 0.84,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 78,
+      "query": "Body rash, fever, and pink eyes right after my neighbor had measles",
+      "expected_dept": "Infectious Diseases",
+      "predicted_dept": "Pediatrics",
+      "ml_classifier_dept": "Ophthalmology",
+      "matched_condition": "Measles",
+      "top_3_matches": [
+        "Measles",
+        "Fever",
+        "Watery eyes"
+      ],
+      "confidence": 0.89,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 79,
+      "query": "Looking super pale, breathless on slight effort, dizzy, and brittle spoon-shaped nails",
+      "expected_dept": "Hematology & Immunology",
+      "predicted_dept": "Dermatology",
+      "ml_classifier_dept": "Dermatology",
+      "matched_condition": "Brittle nails",
+      "top_3_matches": [
+        "Brittle nails",
+        "Pale skin",
+        "Hand-foot-and-mouth disease"
+      ],
+      "confidence": 0.81,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 80,
+      "query": "Getting dark purple bruises all over my thighs without bumping into anything",
+      "expected_dept": "Hematology & Immunology",
+      "predicted_dept": "Emergency & Trauma",
+      "ml_classifier_dept": "Emergency & Trauma",
+      "matched_condition": "Bruise / contusion",
+      "top_3_matches": [
+        "Bruise / contusion",
+        "Minor cut",
+        "Minor burn"
+      ],
+      "confidence": 0.59,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 81,
+      "query": "Frequent nosebleeds that take forever to stop along with bleeding gums",
+      "expected_dept": "Hematology & Immunology",
+      "predicted_dept": "ENT",
+      "ml_classifier_dept": "Hematology & Immunology",
+      "matched_condition": "Nosebleed",
+      "top_3_matches": [
+        "Nosebleed",
+        "Easy bleeding",
+        "Frequent urination"
+      ],
+      "confidence": 0.77,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 82,
+      "query": "Painful swollen lumps in my armpits and neck that have stayed big for a month",
+      "expected_dept": "Hematology & Immunology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Neck pain",
+      "top_3_matches": [
+        "Neck pain",
+        "Swollen lymph nodes",
+        "Swollen feet / ankle oedema"
+      ],
+      "confidence": 0.7,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 83,
+      "query": "Tingling feet, sore red tongue, and extreme tiredness while following a vegan diet",
+      "expected_dept": "Hematology & Immunology",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "Neurology & Psychiatry",
+      "matched_condition": "Numbness and tingling",
+      "top_3_matches": [
+        "Numbness and tingling",
+        "Swollen feet / ankle oedema",
+        "Red eye"
+      ],
+      "confidence": 0.78,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 84,
+      "query": "Was just bitten on the leg by a stray street dog and the skin is bleeding",
+      "expected_dept": "Emergency & Trauma",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Leg cramps at night",
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Dog bite wound",
+        "Pale skin"
+      ],
+      "confidence": 0.69,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 85,
+      "query": "Lips and tongue are swelling rapidly and throat feels tight after taking new medicine",
+      "expected_dept": "Emergency & Trauma",
+      "predicted_dept": "ENT",
+      "ml_classifier_dept": "ENT",
+      "matched_condition": "Sore throat",
+      "top_3_matches": [
+        "Sore throat",
+        "Painful urination after sexual contact",
+        "Hand-foot-and-mouth disease"
+      ],
+      "confidence": 0.69,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 86,
+      "query": "Accidentally spilled boiling cooking oil on my forearm causing blistered peeled skin",
+      "expected_dept": "Emergency & Trauma",
+      "predicted_dept": "Dermatology",
+      "ml_classifier_dept": "Dermatology",
+      "matched_condition": "Boil",
+      "top_3_matches": [
+        "Boil",
+        "Skin abscess",
+        "Fungal skin infection"
+      ],
+      "confidence": 0.81,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 87,
+      "query": "Fainting and dizzy after working outdoors in midday sun with dry hot skin",
+      "expected_dept": "Emergency & Trauma",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "General Medicine",
+      "matched_condition": "Fainting",
+      "top_3_matches": [
+        "Fainting",
+        "Pale skin",
+        "Dry mouth"
+      ],
+      "confidence": 0.87,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 89,
+      "query": "Hard painless lump inside my breast that does not move and slightly dimpled skin",
+      "expected_dept": "Oncology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "General Medicine",
+      "matched_condition": "Pale skin",
+      "top_3_matches": [
+        "Pale skin",
+        "Breast cancer",
+        "Testicular lump"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 90,
+      "query": "Unexplained 10 kg weight loss over two months with persistent dull pain and fatigue",
+      "expected_dept": "Oncology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Oncology",
+      "matched_condition": "Fatigue",
+      "top_3_matches": [
+        "Fatigue",
+        "Unintentional weight loss",
+        "Unexplained bruising"
+      ],
+      "confidence": 0.85,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 91,
+      "query": "Dark mole on my shoulder started changing shape, turning black, and bleeding",
+      "expected_dept": "Oncology",
+      "predicted_dept": "Hematology & Immunology",
+      "ml_classifier_dept": "Hematology & Immunology",
+      "matched_condition": "Easy bleeding",
+      "top_3_matches": [
+        "Easy bleeding",
+        "Postmenopausal bleeding",
+        "Heavy menstrual bleeding"
+      ],
+      "confidence": 0.68,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 92,
+      "query": "Firm swollen painless lymph gland above my collarbone getting bigger each week",
+      "expected_dept": "Oncology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "General Medicine",
+      "matched_condition": "Swollen lymph nodes",
+      "top_3_matches": [
+        "Swollen lymph nodes",
+        "Swollen feet / ankle oedema",
+        "Lymphoma"
+      ],
+      "confidence": 0.81,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 94,
+      "query": "Cloudy yellowish drip from the tip of penis with painful urination since two days",
+      "expected_dept": "Reproductive & Sexual Health",
+      "predicted_dept": "Nephrology & Urology",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "matched_condition": "Painful urination",
+      "top_3_matches": [
+        "Painful urination",
+        "Urinary tract infection",
+        "Bladder infection"
+      ],
+      "confidence": 0.99,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 96,
+      "query": "Wide awake staring at the ceiling until 4 AM almost every single night for months",
+      "expected_dept": "Sleep & Lifestyle Medicine",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Leg cramps at night",
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Osteoarthritis"
+      ],
+      "confidence": 0.76,
+      "clinically_plausible_alias": false
+    },
+    {
+      "id": 100,
+      "query": "Sore stiff neck muscles from sleeping awkwardly in an uncomfortable pillow position",
+      "expected_dept": "General Medicine",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "matched_condition": "Neck pain",
+      "top_3_matches": [
+        "Neck pain",
+        "Sore throat",
+        "Canker sore"
+      ],
+      "confidence": 0.7,
+      "clinically_plausible_alias": true
+    }
+  ],
+  "all_results": [
+    {
+      "id": 1,
+      "query": "My chest feels heavy and squeezes whenever I walk up the stairs",
+      "expected_dept": "Cardiology",
+      "predicted_dept": "Obstetrics & Gynecology",
+      "ml_classifier_dept": "Cardiology",
+      "strict_correct": false,
+      "ml_strict_correct": true,
+      "lenient_correct": false,
+      "matched_condition": "Heavy menstrual bleeding",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Heavy menstrual bleeding",
+        "Chest pain",
+        "Hand-foot-and-mouth disease"
+      ]
+    },
+    {
+      "id": 2,
+      "query": "My heart keeps skipping beats and fluttering really fast while sitting still",
+      "expected_dept": "Cardiology",
+      "predicted_dept": "Cardiology",
+      "ml_classifier_dept": "Cardiology",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Heart failure",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Heart failure",
+        "Heart attack",
+        "Heart murmur"
+      ]
+    },
+    {
+      "id": 3,
+      "query": "Both my ankles look puffy and my blood pressure machine keeps flashing high numbers",
+      "expected_dept": "Cardiology",
+      "predicted_dept": "Cardiology",
+      "ml_classifier_dept": "Cardiology",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "High blood pressure",
+      "confidence": 0.9,
+      "top_3_matches": [
+        "High blood pressure",
+        "Low blood pressure",
+        "Blood in urine"
+      ]
+    },
+    {
+      "id": 4,
+      "query": "Sharp pain in the middle of my chest that spreads to my left shoulder blade",
+      "expected_dept": "Cardiology",
+      "predicted_dept": "Cardiology",
+      "ml_classifier_dept": "Cardiology",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Chest pain",
+      "confidence": 0.77,
+      "top_3_matches": [
+        "Chest pain",
+        "Middle ear infection",
+        "Pelvic pain"
+      ]
+    },
+    {
+      "id": 5,
+      "query": "I get lightheaded whenever I stand up quickly and my pulse feels super slow",
+      "expected_dept": "Cardiology",
+      "predicted_dept": "Pediatrics",
+      "ml_classifier_dept": "Pulmonology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Hand-foot-and-mouth disease",
+      "confidence": 0.64,
+      "top_3_matches": [
+        "Hand-foot-and-mouth disease",
+        "Numbness and tingling",
+        "Croup"
+      ]
+    },
+    {
+      "id": 6,
+      "query": "My legs cramp badly after walking just one block and my toes stay icy cold",
+      "expected_dept": "Cardiology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Muscle cramp",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Muscle cramp",
+        "Common cold",
+        "Restless legs syndrome"
+      ]
+    },
+    {
+      "id": 7,
+      "query": "I cannot catch my breath at night unless I prop myself up on three pillows",
+      "expected_dept": "Pulmonology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Leg cramps at night",
+      "confidence": 0.76,
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Bad breath"
+      ]
+    },
+    {
+      "id": 8,
+      "query": "Every time it gets dusty I start wheezing and whistling when I breathe out",
+      "expected_dept": "Pulmonology",
+      "predicted_dept": "Pulmonology",
+      "ml_classifier_dept": "Pulmonology",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Acute bronchitis",
+      "confidence": 0.71,
+      "top_3_matches": [
+        "Acute bronchitis",
+        "Chronic bronchitis",
+        "Asthma"
+      ]
+    },
+    {
+      "id": 9,
+      "query": "Been coughing up thick greenish mucus for two weeks straight with chest rattling",
+      "expected_dept": "Pulmonology",
+      "predicted_dept": "Cardiology",
+      "ml_classifier_dept": "Cardiology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Chest pain",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Chest pain",
+        "Angina",
+        "Heart attack"
+      ]
+    },
+    {
+      "id": 10,
+      "query": "Coughed up streaks of dark red blood after a really dry hacking spell",
+      "expected_dept": "Pulmonology",
+      "predicted_dept": "Dentistry",
+      "ml_classifier_dept": "Hematology & Immunology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Dry mouth",
+      "confidence": 0.66,
+      "top_3_matches": [
+        "Dry mouth",
+        "Dry eye",
+        "Red eye"
+      ]
+    },
+    {
+      "id": 11,
+      "query": "Sudden sharp stabbing feeling in my side ribs whenever I take a deep breath",
+      "expected_dept": "Pulmonology",
+      "predicted_dept": "Dentistry",
+      "ml_classifier_dept": "Dentistry",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Bad breath",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Bad breath",
+        "Bad breath",
+        "Deep vein thrombosis"
+      ]
+    },
+    {
+      "id": 12,
+      "query": "My husband says I stop breathing and choke loudly in my sleep",
+      "expected_dept": "Pulmonology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Emergency & Trauma",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Sleep difficulty",
+      "confidence": 0.66,
+      "top_3_matches": [
+        "Sleep difficulty",
+        "Sleep deprivation",
+        "Caffeine-related sleep disturbance"
+      ]
+    },
+    {
+      "id": 13,
+      "query": "Sour burning juice keeps coming up into my throat right after dinner",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Emergency & Trauma",
+      "ml_classifier_dept": "ENT",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Chemical burn",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Chemical burn",
+        "Sore throat",
+        "Minor burn"
+      ]
+    },
+    {
+      "id": 14,
+      "query": "My upper belly hurts right below my ribs and feels bloated after greasy meals",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Painful urination after sexual contact",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Painful urination after sexual contact",
+        "Hand-foot-and-mouth disease",
+        "Numbness and tingling"
+      ]
+    },
+    {
+      "id": 15,
+      "query": "I have been passing loose watery stools seven times today and my tummy twists",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Gastroenterology",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "strict_correct": true,
+      "ml_strict_correct": false,
+      "lenient_correct": true,
+      "matched_condition": "Chronic diarrhoea",
+      "confidence": 0.81,
+      "top_3_matches": [
+        "Chronic diarrhoea",
+        "Acute diarrhoea",
+        "Watery eyes"
+      ]
+    },
+    {
+      "id": 16,
+      "query": "Hard painful bowel movements only once every five days with bright red blood on tissue",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Ophthalmology",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Red eye",
+      "confidence": 0.66,
+      "top_3_matches": [
+        "Red eye",
+        "Painful urination",
+        "Inflammatory bowel disease"
+      ]
+    },
+    {
+      "id": 17,
+      "query": "Yellow tint in the whites of my eyes and my urine looks dark like strong tea",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Nephrology & Urology",
+      "ml_classifier_dept": "Ophthalmology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Blood in urine",
+      "confidence": 0.71,
+      "top_3_matches": [
+        "Blood in urine",
+        "Protein in urine",
+        "Watery eyes"
+      ]
+    },
+    {
+      "id": 18,
+      "query": "Gnawing stomach ache around my belly button that wakes me up around 2 AM",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Gastroenterology",
+      "ml_classifier_dept": "Gastroenterology",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Peptic ulcer",
+      "confidence": 0.73,
+      "top_3_matches": [
+        "Peptic ulcer",
+        "Abdominal pain",
+        "Indigestion"
+      ]
+    },
+    {
+      "id": 19,
+      "query": "Throwing up everything I drink since last night and cannot even keep water down",
+      "expected_dept": "Gastroenterology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Leg cramps at night",
+      "confidence": 0.71,
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Numbness and tingling"
+      ]
+    },
+    {
+      "id": 20,
+      "query": "Throbbing pain on one side of my temple and bright lights make me want to throw up",
+      "expected_dept": "Neurology & Psychiatry",
+      "predicted_dept": "Obstetrics & Gynecology",
+      "ml_classifier_dept": "Obstetrics & Gynecology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Pelvic pain",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Pelvic pain",
+        "Pelvic pain",
+        "Chest pain"
+      ]
+    },
+    {
+      "id": 21,
+      "query": "The room feels like it is spinning around me when I turn my head on the pillow",
+      "expected_dept": "Neurology & Psychiatry",
+      "predicted_dept": "Dermatology",
+      "ml_classifier_dept": "Pulmonology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Head lice",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Head lice",
+        "Croup",
+        "Whooping cough"
+      ]
+    },
+    {
+      "id": 22,
+      "query": "Pins and needles numbness running down my fingers every night",
+      "expected_dept": "Neurology & Psychiatry",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "Neurology & Psychiatry",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Numbness and tingling",
+      "confidence": 0.8,
+      "top_3_matches": [
+        "Numbness and tingling",
+        "Night sweats",
+        "Leg cramps at night"
+      ]
+    },
+    {
+      "id": 23,
+      "query": "My hands shake uncontrollably when I try to hold a spoon or cup of tea",
+      "expected_dept": "Neurology & Psychiatry",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Pulmonology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Loss of appetite",
+      "confidence": 0.61,
+      "top_3_matches": [
+        "Loss of appetite",
+        "Croup",
+        "Asthma"
+      ]
+    },
+    {
+      "id": 24,
+      "query": "I feel overwhelming dread, racing thoughts, and cannot sit still for weeks now",
+      "expected_dept": "Neurology & Psychiatry",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": true,
+      "ml_strict_correct": false,
+      "lenient_correct": true,
+      "matched_condition": "Numbness and tingling",
+      "confidence": 0.65,
+      "top_3_matches": [
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease",
+        "Leg cramps at night"
+      ]
+    },
+    {
+      "id": 25,
+      "query": "Everything feels hopeless, I cry easily, and cannot make myself get out of bed",
+      "expected_dept": "Neurology & Psychiatry",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "Cardiology",
+      "strict_correct": true,
+      "ml_strict_correct": false,
+      "lenient_correct": true,
+      "matched_condition": "Numbness and tingling",
+      "confidence": 0.65,
+      "top_3_matches": [
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease",
+        "Loss of appetite"
+      ]
+    },
+    {
+      "id": 26,
+      "query": "Sudden blackout where my sister saw my arms and legs jerking for two minutes",
+      "expected_dept": "Neurology & Psychiatry",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "Neurology & Psychiatry",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Restless legs syndrome",
+      "confidence": 0.7,
+      "top_3_matches": [
+        "Restless legs syndrome",
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease"
+      ]
+    },
+    {
+      "id": 27,
+      "query": "My right knee clicks, swells up after walking, and feels stiff every morning",
+      "expected_dept": "Orthopedics",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": true,
+      "lenient_correct": false,
+      "matched_condition": "Painful urination after sexual contact",
+      "confidence": 0.66,
+      "top_3_matches": [
+        "Painful urination after sexual contact",
+        "Hand-foot-and-mouth disease",
+        "Numbness and tingling"
+      ]
+    },
+    {
+      "id": 28,
+      "query": "Twisted my ankle playing cricket and now it is swollen purple and cannot bear weight",
+      "expected_dept": "Orthopedics",
+      "predicted_dept": "Cardiology",
+      "ml_classifier_dept": "Cardiology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Swollen feet / ankle oedema",
+      "confidence": 0.81,
+      "top_3_matches": [
+        "Swollen feet / ankle oedema",
+        "Swollen lymph nodes",
+        "Unintentional weight loss"
+      ]
+    },
+    {
+      "id": 29,
+      "query": "Lower back pain shooting like an electric shock down my left thigh to my foot",
+      "expected_dept": "Orthopedics",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Chronic back pain",
+      "confidence": 0.82,
+      "top_3_matches": [
+        "Chronic back pain",
+        "Muscle strain",
+        "Neck pain"
+      ]
+    },
+    {
+      "id": 30,
+      "query": "I fell on my outstretched wrist and now the wrist looks crooked and throbs",
+      "expected_dept": "Orthopedics",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "ENT",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Numbness and tingling",
+      "confidence": 0.64,
+      "top_3_matches": [
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease",
+        "Sore throat"
+      ]
+    },
+    {
+      "id": 31,
+      "query": "Cannot raise my arm to comb my hair because my shoulder joint feels locked and painful",
+      "expected_dept": "Orthopedics",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Dermatology",
+      "strict_correct": true,
+      "ml_strict_correct": false,
+      "lenient_correct": true,
+      "matched_condition": "Joint dislocation",
+      "confidence": 0.67,
+      "top_3_matches": [
+        "Joint dislocation",
+        "Jaw joint disorder (TMJ)",
+        "Lupus-related joint pain"
+      ]
+    },
+    {
+      "id": 32,
+      "query": "Pain under my heel every morning on the very first few steps out of bed",
+      "expected_dept": "Orthopedics",
+      "predicted_dept": "Obstetrics & Gynecology",
+      "ml_classifier_dept": "Obstetrics & Gynecology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Pelvic pain",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Pelvic pain",
+        "Pelvic pain",
+        "Chest pain"
+      ]
+    },
+    {
+      "id": 33,
+      "query": "Itchy raised red welts popped up all over my arms after eating shellfish",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Painful urination after sexual contact",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Painful urination after sexual contact",
+        "Red eye",
+        "HIV infection"
+      ]
+    },
+    {
+      "id": 34,
+      "query": "Thick silvery scaly patches on both elbows and knees that flake off",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "Pulmonology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Numbness and tingling",
+      "confidence": 0.64,
+      "top_3_matches": [
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease",
+        "Chronic bronchitis"
+      ]
+    },
+    {
+      "id": 35,
+      "query": "Lots of red pimples filled with pus on my cheeks and jawline that leave scars",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Ophthalmology",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Red eye",
+      "confidence": 0.67,
+      "top_3_matches": [
+        "Red eye",
+        "Hand-foot-and-mouth disease",
+        "Numbness and tingling"
+      ]
+    },
+    {
+      "id": 36,
+      "query": "My scalp is flaking nonstop and I am losing clumps of hair in the shower",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Endocrinology",
+      "ml_classifier_dept": "Dermatology",
+      "strict_correct": false,
+      "ml_strict_correct": true,
+      "lenient_correct": false,
+      "matched_condition": "Excessive hair growth",
+      "confidence": 0.66,
+      "top_3_matches": [
+        "Excessive hair growth",
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease"
+      ]
+    },
+    {
+      "id": 37,
+      "query": "Ring-shaped itchy rash in my groin fold that keeps spreading outward",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Pediatrics",
+      "ml_classifier_dept": "Pediatrics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Nappy rash",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Nappy rash",
+        "Ear infection in children",
+        "Dehydration in children"
+      ]
+    },
+    {
+      "id": 38,
+      "query": "Blisters forming in a narrow band on one side of my ribs that burn badly",
+      "expected_dept": "Dermatology",
+      "predicted_dept": "Emergency & Trauma",
+      "ml_classifier_dept": "Emergency & Trauma",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Chemical burn",
+      "confidence": 0.78,
+      "top_3_matches": [
+        "Chemical burn",
+        "Minor burn",
+        "Contraception side effects"
+      ]
+    },
+    {
+      "id": 39,
+      "query": "Both eyes feel gritty, watery, and stuck shut with yellowish crust when I wake up",
+      "expected_dept": "Ophthalmology",
+      "predicted_dept": "Ophthalmology",
+      "ml_classifier_dept": "Ophthalmology",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Watery eyes",
+      "confidence": 0.8,
+      "top_3_matches": [
+        "Watery eyes",
+        "Hand-foot-and-mouth disease",
+        "Numbness and tingling"
+      ]
+    },
+    {
+      "id": 40,
+      "query": "Sudden curtain-like shadow blocking part of my vision with flashing sparks",
+      "expected_dept": "Ophthalmology",
+      "predicted_dept": "Ophthalmology",
+      "ml_classifier_dept": "Ophthalmology",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Cataract",
+      "confidence": 0.62,
+      "top_3_matches": [
+        "Cataract",
+        "Dry eye",
+        "Glaucoma"
+      ]
+    },
+    {
+      "id": 41,
+      "query": "Headlights at night look super blurry with bright halos around streetlights",
+      "expected_dept": "Ophthalmology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Leg cramps at night",
+      "confidence": 0.75,
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Stress fracture"
+      ]
+    },
+    {
+      "id": 42,
+      "query": "Painful swollen red bump right on the edge of my upper eyelid",
+      "expected_dept": "Ophthalmology",
+      "predicted_dept": "Ophthalmology",
+      "ml_classifier_dept": "Ophthalmology",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Red eye",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Red eye",
+        "Swollen lymph nodes",
+        "Swollen feet / ankle oedema"
+      ]
+    },
+    {
+      "id": 43,
+      "query": "Hard to read small phone text unless I hold it far away from my face",
+      "expected_dept": "Ophthalmology",
+      "predicted_dept": "Pulmonology",
+      "ml_classifier_dept": "Pulmonology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Asthma",
+      "confidence": 0.58,
+      "top_3_matches": [
+        "Asthma",
+        "COPD",
+        "Croup"
+      ]
+    },
+    {
+      "id": 44,
+      "query": "Muffled hearing and throbbing ache deep inside my left ear after swimming",
+      "expected_dept": "ENT",
+      "predicted_dept": "ENT",
+      "ml_classifier_dept": "ENT",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Swimmer's ear",
+      "confidence": 0.7,
+      "top_3_matches": [
+        "Swimmer's ear",
+        "Middle ear infection",
+        "Hearing loss"
+      ]
+    },
+    {
+      "id": 45,
+      "query": "Constant ringing high-pitched buzz in both ears that drives me crazy at night",
+      "expected_dept": "ENT",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Leg cramps at night",
+      "confidence": 0.75,
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "High blood pressure"
+      ]
+    },
+    {
+      "id": 46,
+      "query": "Scratchy swollen throat, hurt to swallow saliva, and white spots on my tonsils",
+      "expected_dept": "ENT",
+      "predicted_dept": "ENT",
+      "ml_classifier_dept": "ENT",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Sore throat",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Sore throat",
+        "Swollen feet / ankle oedema",
+        "Swollen lymph nodes"
+      ]
+    },
+    {
+      "id": 47,
+      "query": "Stuffy forehead pressure and thick yellow nose drip for over ten days",
+      "expected_dept": "ENT",
+      "predicted_dept": "Gastroenterology",
+      "ml_classifier_dept": "Gastroenterology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Yellow skin / jaundice",
+      "confidence": 0.7,
+      "top_3_matches": [
+        "Yellow skin / jaundice",
+        "Low blood pressure",
+        "High blood pressure"
+      ]
+    },
+    {
+      "id": 48,
+      "query": "My voice has turned completely hoarse and whispery for three weeks",
+      "expected_dept": "ENT",
+      "predicted_dept": "ENT",
+      "ml_classifier_dept": "ENT",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Hoarse voice",
+      "confidence": 0.82,
+      "top_3_matches": [
+        "Hoarse voice",
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease"
+      ]
+    },
+    {
+      "id": 49,
+      "query": "My 3 year old son has a barking seal-like cough and noisy breathing at night",
+      "expected_dept": "Pediatrics",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Leg cramps at night",
+      "confidence": 0.75,
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Whooping cough"
+      ]
+    },
+    {
+      "id": 50,
+      "query": "My 6 month old baby keeps pulling at her ear, crying nonstop, and feels warm",
+      "expected_dept": "Pediatrics",
+      "predicted_dept": "ENT",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Swimmer's ear",
+      "confidence": 0.65,
+      "top_3_matches": [
+        "Swimmer's ear",
+        "Ear infection in children",
+        "Middle ear infection"
+      ]
+    },
+    {
+      "id": 51,
+      "query": "My little daughter got red itchy water-filled spots on her belly and forehead",
+      "expected_dept": "Pediatrics",
+      "predicted_dept": "Ophthalmology",
+      "ml_classifier_dept": "Dermatology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Red eye",
+      "confidence": 0.67,
+      "top_3_matches": [
+        "Red eye",
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease"
+      ]
+    },
+    {
+      "id": 52,
+      "query": "My baby has stubborn red raw diaper rash with little red dots around the creases",
+      "expected_dept": "Pediatrics",
+      "predicted_dept": "Ophthalmology",
+      "ml_classifier_dept": "Dermatology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Red eye",
+      "confidence": 0.67,
+      "top_3_matches": [
+        "Red eye",
+        "Nappy rash",
+        "Brittle nails"
+      ]
+    },
+    {
+      "id": 53,
+      "query": "My 7 year old wet the bed almost every night this month and drinks lots of water",
+      "expected_dept": "Pediatrics",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Leg cramps at night",
+      "confidence": 0.7,
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Numbness and tingling"
+      ]
+    },
+    {
+      "id": 54,
+      "query": "Missed my period by two weeks and feeling nauseous every morning when I wake up",
+      "expected_dept": "Obstetrics & Gynecology",
+      "predicted_dept": "Pediatrics",
+      "ml_classifier_dept": "Pulmonology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Hand-foot-and-mouth disease",
+      "confidence": 0.64,
+      "top_3_matches": [
+        "Hand-foot-and-mouth disease",
+        "Numbness and tingling",
+        "Easy bleeding"
+      ]
+    },
+    {
+      "id": 55,
+      "query": "Heavy period bleeding soaking through pads every hour with terrible lower belly cramps",
+      "expected_dept": "Obstetrics & Gynecology",
+      "predicted_dept": "Obstetrics & Gynecology",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": true,
+      "ml_strict_correct": false,
+      "lenient_correct": true,
+      "matched_condition": "Heavy menstrual bleeding",
+      "confidence": 0.78,
+      "top_3_matches": [
+        "Heavy menstrual bleeding",
+        "Leg cramps at night",
+        "Menstrual cramps"
+      ]
+    },
+    {
+      "id": 56,
+      "query": "Sudden hot flashes making me sweat drenched at night and missed periods at age 49",
+      "expected_dept": "Obstetrics & Gynecology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Leg cramps at night",
+      "confidence": 0.8,
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Irregular periods",
+        "Heavy menstrual bleeding"
+      ]
+    },
+    {
+      "id": 57,
+      "query": "Thick white cottage-cheese discharge down there with awful itching",
+      "expected_dept": "Obstetrics & Gynecology",
+      "predicted_dept": "Dermatology",
+      "ml_classifier_dept": "Dermatology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": true,
+      "matched_condition": "Fungal skin infection",
+      "confidence": 0.73,
+      "top_3_matches": [
+        "Fungal skin infection",
+        "Generalised itching",
+        "Atopic dermatitis"
+      ]
+    },
+    {
+      "id": 58,
+      "query": "Irregular monthly cycles for months with extra chin hair and weight gain",
+      "expected_dept": "Obstetrics & Gynecology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Dermatology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Unintentional weight gain",
+      "confidence": 0.77,
+      "top_3_matches": [
+        "Unintentional weight gain",
+        "Irregular periods",
+        "Excessive hair growth"
+      ]
+    },
+    {
+      "id": 59,
+      "query": "Always thirsty, running to pee every hour even at night, and losing weight unexpectedly",
+      "expected_dept": "Endocrinology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Leg cramps at night",
+      "confidence": 0.76,
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Unintentional weight loss"
+      ]
+    },
+    {
+      "id": 60,
+      "query": "Feeling freezing cold all the time, gaining weight, puffy face, and exhausted all day",
+      "expected_dept": "Endocrinology",
+      "predicted_dept": "ENT",
+      "ml_classifier_dept": "Endocrinology",
+      "strict_correct": false,
+      "ml_strict_correct": true,
+      "lenient_correct": false,
+      "matched_condition": "Common cold",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Common cold",
+        "Cold injury / frostbite",
+        "Unintentional weight gain"
+      ]
+    },
+    {
+      "id": 61,
+      "query": "Heart racing, sweaty palms, trembling fingers, and losing weight despite eating extra",
+      "expected_dept": "Endocrinology",
+      "predicted_dept": "Cardiology",
+      "ml_classifier_dept": "Cardiology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Heart failure",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Heart failure",
+        "Heart attack",
+        "Heart murmur"
+      ]
+    },
+    {
+      "id": 62,
+      "query": "Noticeable round lump at the front of my neck that moves when I swallow water",
+      "expected_dept": "Endocrinology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "ENT",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Neck pain",
+      "confidence": 0.67,
+      "top_3_matches": [
+        "Neck pain",
+        "Testicular lump",
+        "Leg cramps at night"
+      ]
+    },
+    {
+      "id": 63,
+      "query": "Shaking, cold sweat, and dizzy hungry weakness when I delay lunch by two hours",
+      "expected_dept": "Endocrinology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Weakness",
+      "confidence": 0.85,
+      "top_3_matches": [
+        "Weakness",
+        "Developmental delay",
+        "Common cold"
+      ]
+    },
+    {
+      "id": 64,
+      "query": "Severe cramping pain starting in my right flank moving toward my groin with pink urine",
+      "expected_dept": "Nephrology & Urology",
+      "predicted_dept": "Nephrology & Urology",
+      "ml_classifier_dept": "Nephrology & Urology",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Protein in urine",
+      "confidence": 0.75,
+      "top_3_matches": [
+        "Protein in urine",
+        "Blood in urine",
+        "Testicular pain"
+      ]
+    },
+    {
+      "id": 65,
+      "query": "Stinging burning feeling every time I pee and constantly feeling like my bladder is full",
+      "expected_dept": "Nephrology & Urology",
+      "predicted_dept": "Nephrology & Urology",
+      "ml_classifier_dept": "Emergency & Trauma",
+      "strict_correct": true,
+      "ml_strict_correct": false,
+      "lenient_correct": true,
+      "matched_condition": "Painful urination",
+      "confidence": 0.79,
+      "top_3_matches": [
+        "Painful urination",
+        "Urinary tract infection",
+        "Chemical burn"
+      ]
+    },
+    {
+      "id": 66,
+      "query": "Waking up four times a night to pee with a very weak dribbling stream at age 62",
+      "expected_dept": "Urology & Andrology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Leg cramps at night",
+      "confidence": 0.75,
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Age-related macular degeneration"
+      ]
+    },
+    {
+      "id": 67,
+      "query": "Sudden excruciating swelling in one testicle that started an hour ago",
+      "expected_dept": "Urology & Andrology",
+      "predicted_dept": "Nephrology & Urology",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Blood in urine",
+      "confidence": 0.62,
+      "top_3_matches": [
+        "Blood in urine",
+        "Protein in urine",
+        "Foreign body in ear"
+      ]
+    },
+    {
+      "id": 68,
+      "query": "Foamy bubbly urine every morning and puffiness around my eyelids",
+      "expected_dept": "Nephrology & Urology",
+      "predicted_dept": "Nephrology & Urology",
+      "ml_classifier_dept": "Nephrology & Urology",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Protein in urine",
+      "confidence": 0.7,
+      "top_3_matches": [
+        "Protein in urine",
+        "Blood in urine",
+        "Numbness and tingling"
+      ]
+    },
+    {
+      "id": 69,
+      "query": "Zinging sharp toothache when drinking ice water or eating sweets on a back molar",
+      "expected_dept": "Dentistry",
+      "predicted_dept": "Dentistry",
+      "ml_classifier_dept": "Dentistry",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Toothache",
+      "confidence": 0.91,
+      "top_3_matches": [
+        "Toothache",
+        "Chronic back pain",
+        "Wisdom tooth pain"
+      ]
+    },
+    {
+      "id": 70,
+      "query": "My gums bleed easily every time I brush and feel puffy and tender",
+      "expected_dept": "Dentistry",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "Hematology & Immunology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Numbness and tingling",
+      "confidence": 0.64,
+      "top_3_matches": [
+        "Numbness and tingling",
+        "Hand-foot-and-mouth disease",
+        "Easy bleeding"
+      ]
+    },
+    {
+      "id": 71,
+      "query": "Swollen cheek from an aching wisdom tooth at the far back of my lower jaw",
+      "expected_dept": "Dentistry",
+      "predicted_dept": "Dentistry",
+      "ml_classifier_dept": "Dentistry",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Wisdom tooth pain",
+      "confidence": 0.82,
+      "top_3_matches": [
+        "Wisdom tooth pain",
+        "Tooth sensitivity",
+        "Cracked tooth"
+      ]
+    },
+    {
+      "id": 72,
+      "query": "Painful small white sores inside my cheek that sting when eating spicy food",
+      "expected_dept": "Dentistry",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Painful urination after sexual contact",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Painful urination after sexual contact",
+        "Food allergy",
+        "Food intolerance"
+      ]
+    },
+    {
+      "id": 73,
+      "query": "Clicking painful jaw hinge near my ear whenever I chew tough food",
+      "expected_dept": "Dentistry",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Painful urination after sexual contact",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Painful urination after sexual contact",
+        "Food allergy",
+        "Food intolerance"
+      ]
+    },
+    {
+      "id": 74,
+      "query": "High fever jumping up and down with violent shivering chills and body aches",
+      "expected_dept": "Infectious Diseases",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Infectious Diseases",
+      "strict_correct": false,
+      "ml_strict_correct": true,
+      "lenient_correct": false,
+      "matched_condition": "Fever",
+      "confidence": 0.99,
+      "top_3_matches": [
+        "Fever",
+        "Mild body aches",
+        "Influenza"
+      ]
+    },
+    {
+      "id": 75,
+      "query": "Splitting pain behind my eyes, high fever, aching bones, and tiny red dots on arms",
+      "expected_dept": "Infectious Diseases",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Ophthalmology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Fever",
+      "confidence": 0.85,
+      "top_3_matches": [
+        "Fever",
+        "Red eye",
+        "Watery eyes"
+      ]
+    },
+    {
+      "id": 76,
+      "query": "Lingering evening fever for three weeks with night sweats and losing appetite",
+      "expected_dept": "Infectious Diseases",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "General Medicine",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Night sweats",
+      "confidence": 0.99,
+      "top_3_matches": [
+        "Night sweats",
+        "Fever",
+        "Loss of appetite"
+      ]
+    },
+    {
+      "id": 77,
+      "query": "Swollen painful glands along the side of my neck and stomach cramps with prolonged fever",
+      "expected_dept": "Infectious Diseases",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Fever",
+      "confidence": 0.84,
+      "top_3_matches": [
+        "Fever",
+        "Neck pain",
+        "Leg cramps at night"
+      ]
+    },
+    {
+      "id": 78,
+      "query": "Body rash, fever, and pink eyes right after my neighbor had measles",
+      "expected_dept": "Infectious Diseases",
+      "predicted_dept": "Pediatrics",
+      "ml_classifier_dept": "Ophthalmology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Measles",
+      "confidence": 0.89,
+      "top_3_matches": [
+        "Measles",
+        "Fever",
+        "Watery eyes"
+      ]
+    },
+    {
+      "id": 79,
+      "query": "Looking super pale, breathless on slight effort, dizzy, and brittle spoon-shaped nails",
+      "expected_dept": "Hematology & Immunology",
+      "predicted_dept": "Dermatology",
+      "ml_classifier_dept": "Dermatology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Brittle nails",
+      "confidence": 0.81,
+      "top_3_matches": [
+        "Brittle nails",
+        "Pale skin",
+        "Hand-foot-and-mouth disease"
+      ]
+    },
+    {
+      "id": 80,
+      "query": "Getting dark purple bruises all over my thighs without bumping into anything",
+      "expected_dept": "Hematology & Immunology",
+      "predicted_dept": "Emergency & Trauma",
+      "ml_classifier_dept": "Emergency & Trauma",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Bruise / contusion",
+      "confidence": 0.59,
+      "top_3_matches": [
+        "Bruise / contusion",
+        "Minor cut",
+        "Minor burn"
+      ]
+    },
+    {
+      "id": 81,
+      "query": "Frequent nosebleeds that take forever to stop along with bleeding gums",
+      "expected_dept": "Hematology & Immunology",
+      "predicted_dept": "ENT",
+      "ml_classifier_dept": "Hematology & Immunology",
+      "strict_correct": false,
+      "ml_strict_correct": true,
+      "lenient_correct": false,
+      "matched_condition": "Nosebleed",
+      "confidence": 0.77,
+      "top_3_matches": [
+        "Nosebleed",
+        "Easy bleeding",
+        "Frequent urination"
+      ]
+    },
+    {
+      "id": 82,
+      "query": "Painful swollen lumps in my armpits and neck that have stayed big for a month",
+      "expected_dept": "Hematology & Immunology",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Neck pain",
+      "confidence": 0.7,
+      "top_3_matches": [
+        "Neck pain",
+        "Swollen lymph nodes",
+        "Swollen feet / ankle oedema"
+      ]
+    },
+    {
+      "id": 83,
+      "query": "Tingling feet, sore red tongue, and extreme tiredness while following a vegan diet",
+      "expected_dept": "Hematology & Immunology",
+      "predicted_dept": "Neurology & Psychiatry",
+      "ml_classifier_dept": "Neurology & Psychiatry",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Numbness and tingling",
+      "confidence": 0.78,
+      "top_3_matches": [
+        "Numbness and tingling",
+        "Swollen feet / ankle oedema",
+        "Red eye"
+      ]
+    },
+    {
+      "id": 84,
+      "query": "Was just bitten on the leg by a stray street dog and the skin is bleeding",
+      "expected_dept": "Emergency & Trauma",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Leg cramps at night",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Dog bite wound",
+        "Pale skin"
+      ]
+    },
+    {
+      "id": 85,
+      "query": "Lips and tongue are swelling rapidly and throat feels tight after taking new medicine",
+      "expected_dept": "Emergency & Trauma",
+      "predicted_dept": "ENT",
+      "ml_classifier_dept": "ENT",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Sore throat",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Sore throat",
+        "Painful urination after sexual contact",
+        "Hand-foot-and-mouth disease"
+      ]
+    },
+    {
+      "id": 86,
+      "query": "Accidentally spilled boiling cooking oil on my forearm causing blistered peeled skin",
+      "expected_dept": "Emergency & Trauma",
+      "predicted_dept": "Dermatology",
+      "ml_classifier_dept": "Dermatology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Boil",
+      "confidence": 0.81,
+      "top_3_matches": [
+        "Boil",
+        "Skin abscess",
+        "Fungal skin infection"
+      ]
+    },
+    {
+      "id": 87,
+      "query": "Fainting and dizzy after working outdoors in midday sun with dry hot skin",
+      "expected_dept": "Emergency & Trauma",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "General Medicine",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Fainting",
+      "confidence": 0.87,
+      "top_3_matches": [
+        "Fainting",
+        "Pale skin",
+        "Dry mouth"
+      ]
+    },
+    {
+      "id": 88,
+      "query": "Deep cut on my palm from broken glass that keeps squirting bright red blood",
+      "expected_dept": "Emergency & Trauma",
+      "predicted_dept": "Emergency & Trauma",
+      "ml_classifier_dept": "Emergency & Trauma",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Minor cut",
+      "confidence": 0.74,
+      "top_3_matches": [
+        "Minor cut",
+        "Abrasion / scrape",
+        "Broken filling"
+      ]
+    },
+    {
+      "id": 89,
+      "query": "Hard painless lump inside my breast that does not move and slightly dimpled skin",
+      "expected_dept": "Oncology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "General Medicine",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Pale skin",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Pale skin",
+        "Breast cancer",
+        "Testicular lump"
+      ]
+    },
+    {
+      "id": 90,
+      "query": "Unexplained 10 kg weight loss over two months with persistent dull pain and fatigue",
+      "expected_dept": "Oncology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "Oncology",
+      "strict_correct": false,
+      "ml_strict_correct": true,
+      "lenient_correct": false,
+      "matched_condition": "Fatigue",
+      "confidence": 0.85,
+      "top_3_matches": [
+        "Fatigue",
+        "Unintentional weight loss",
+        "Unexplained bruising"
+      ]
+    },
+    {
+      "id": 91,
+      "query": "Dark mole on my shoulder started changing shape, turning black, and bleeding",
+      "expected_dept": "Oncology",
+      "predicted_dept": "Hematology & Immunology",
+      "ml_classifier_dept": "Hematology & Immunology",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Easy bleeding",
+      "confidence": 0.68,
+      "top_3_matches": [
+        "Easy bleeding",
+        "Postmenopausal bleeding",
+        "Heavy menstrual bleeding"
+      ]
+    },
+    {
+      "id": 92,
+      "query": "Firm swollen painless lymph gland above my collarbone getting bigger each week",
+      "expected_dept": "Oncology",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "General Medicine",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Swollen lymph nodes",
+      "confidence": 0.81,
+      "top_3_matches": [
+        "Swollen lymph nodes",
+        "Swollen feet / ankle oedema",
+        "Lymphoma"
+      ]
+    },
+    {
+      "id": 93,
+      "query": "Painless ulcer sore on private parts with swollen groin glands after unprotected sex",
+      "expected_dept": "Reproductive & Sexual Health",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Genital ulcer",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Genital ulcer",
+        "Painful urination after sexual contact",
+        "Peptic ulcer"
+      ]
+    },
+    {
+      "id": 94,
+      "query": "Cloudy yellowish drip from the tip of penis with painful urination since two days",
+      "expected_dept": "Reproductive & Sexual Health",
+      "predicted_dept": "Nephrology & Urology",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "strict_correct": false,
+      "ml_strict_correct": true,
+      "lenient_correct": false,
+      "matched_condition": "Painful urination",
+      "confidence": 0.99,
+      "top_3_matches": [
+        "Painful urination",
+        "Urinary tract infection",
+        "Bladder infection"
+      ]
+    },
+    {
+      "id": 95,
+      "query": "Small clusters of painful fluid blisters around genital skin that tingle before appearing",
+      "expected_dept": "Reproductive & Sexual Health",
+      "predicted_dept": "Reproductive & Sexual Health",
+      "ml_classifier_dept": "Reproductive & Sexual Health",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Genital warts",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Genital warts",
+        "Genital herpes",
+        "Genital ulcer"
+      ]
+    },
+    {
+      "id": 96,
+      "query": "Wide awake staring at the ceiling until 4 AM almost every single night for months",
+      "expected_dept": "Sleep & Lifestyle Medicine",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": false,
+      "matched_condition": "Leg cramps at night",
+      "confidence": 0.76,
+      "top_3_matches": [
+        "Leg cramps at night",
+        "Night sweats",
+        "Osteoarthritis"
+      ]
+    },
+    {
+      "id": 97,
+      "query": "Overwhelming irresistible daytime sleep attacks where I nod off mid conversation",
+      "expected_dept": "Sleep & Lifestyle Medicine",
+      "predicted_dept": "Sleep & Lifestyle Medicine",
+      "ml_classifier_dept": "Sleep & Lifestyle Medicine",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Sleep deprivation",
+      "confidence": 0.69,
+      "top_3_matches": [
+        "Sleep deprivation",
+        "Gaming / screen-related sleep disruption",
+        "Obstructive sleep apnoea"
+      ]
+    },
+    {
+      "id": 98,
+      "query": "Feeling run down, mild feverish ache, blocked nose, and sneezing since yesterday",
+      "expected_dept": "General Medicine",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "ENT",
+      "strict_correct": true,
+      "ml_strict_correct": false,
+      "lenient_correct": true,
+      "matched_condition": "Fever",
+      "confidence": 0.75,
+      "top_3_matches": [
+        "Fever",
+        "Mild body aches",
+        "Mild headache"
+      ]
+    },
+    {
+      "id": 99,
+      "query": "Tired all week with mild generalized body soreness and loss of appetite",
+      "expected_dept": "General Medicine",
+      "predicted_dept": "General Medicine",
+      "ml_classifier_dept": "General Medicine",
+      "strict_correct": true,
+      "ml_strict_correct": true,
+      "lenient_correct": true,
+      "matched_condition": "Loss of appetite",
+      "confidence": 0.99,
+      "top_3_matches": [
+        "Loss of appetite",
+        "Mild body aches",
+        "Mild nausea"
+      ]
+    },
+    {
+      "id": 100,
+      "query": "Sore stiff neck muscles from sleeping awkwardly in an uncomfortable pillow position",
+      "expected_dept": "General Medicine",
+      "predicted_dept": "Orthopedics",
+      "ml_classifier_dept": "Orthopedics",
+      "strict_correct": false,
+      "ml_strict_correct": false,
+      "lenient_correct": true,
+      "matched_condition": "Neck pain",
+      "confidence": 0.7,
+      "top_3_matches": [
+        "Neck pain",
+        "Sore throat",
+        "Canker sore"
+      ]
+    }
+  ]
+}

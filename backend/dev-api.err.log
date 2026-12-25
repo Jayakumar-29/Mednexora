@@ -1,0 +1,18 @@
+INFO:     Will watch for changes in these directories: ['C:\\Users\\JAYA KUMAR\\OneDrive\\Projects\\Mednexora\\backend']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [8948] using WatchFiles
+Could not connect to PostgreSQL ((psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/21/e3q8)). Falling back to SQLite database at sqlite:///./mednexora_dev.db for local development.
+INFO:     Started server process [44856]
+INFO:     Waiting for application startup.
+2026-10-07 12:20:57,818 [INFO] mednexora: Initializing MedNexora Database and seed data...
+2026-10-07 12:20:57,930 [INFO] app.database.init_db: Database already populated with 8 hospitals and core users.
+2026-10-07 12:20:57,936 [INFO] mednexora: MedNexora Core Engine started successfully.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'app\api\hospitals.py'. Reloading...
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\fastapi\telemetry\_api.py:240: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+  return function(**arguments)

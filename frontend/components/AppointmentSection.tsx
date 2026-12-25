@@ -1,0 +1,18 @@
+"use client";
+import { useEffect, useState } from "react";
+import { AppointmentSlot, DoctorAvailability, DoctorSummary } from "@/types";
+import { api } from "@/services/api";
+import DoctorCard from "./DoctorCard";
+import AppointmentCalendar from "./AppointmentCalendar";
+import TimeSlotSelector from "./TimeSlotSelector";
+import AIRecommendedSlot from "./AIRecommendedSlot";
+
+export default function AppointmentSection({ hospitalId, department, requirement }: { hospitalId: number; department?: string; requirement?: string }) {
+  const [doctors, setDoctors] = useState<DoctorSummary[]>([]); const [selectedDoctor, setSelectedDoctor] = useState<DoctorSummary>();
+  const [availability, setAvailability] = useState<DoctorAvailability[]>([]); const [selectedDate, setSelectedDate] = useState<string>(); const [slots, setSlots] = useState<AppointmentSlot[]>([]); const [recommended, setRecommended] = useState<{slot: AppointmentSlot; estimated_wait_minutes: number}>(); const [notice, setNotice] = useState<string>();
+  useEffect(() => { api.getHospitalDoctors(hospitalId, department).then(setDoctors).catch(() => setNotice("Doctor information is unavailable right now.")); }, [hospitalId, department]);
+  const chooseDoctor = async (doctor: DoctorSummary) => { setSelectedDoctor(doctor); setSelectedDate(undefined); setSlots([]); setNotice(undefined); const [days, rec] = await Promise.all([api.getDoctorAvailability(doctor.id), api.recommendAppointment(doctor.id, hospitalId, requirement).catch(() => null)]); setAvailability(days); if (rec) setRecommended(rec); };
+  const chooseDate = async (date: string) => { if (!selectedDoctor) return; setSelectedDate(date); setSlots(await api.getDoctorSlots(selectedDoctor.id, date)); };
+  const book = async (slot: AppointmentSlot) => { if (!selectedDoctor) return; try { const appointment = await api.createAppointment({ hospital_id: hospitalId, doctor_id: selectedDoctor.id, slot_id: slot.id, department: department || selectedDoctor.specialization, requirement }); setNotice(`Appointment confirmed · ${appointment.appointment_code} · Token ${appointment.token}`); setSlots((items) => items.map((item) => item.id === slot.id ? {...item, booked_count: item.booked_count + 1, remaining_capacity: Math.max(0, item.remaining_capacity - 1), status: item.remaining_capacity <= 1 ? "BOOKED" : item.status} : item)); } catch (error) { setNotice(error instanceof Error ? error.message : "Could not confirm the appointment."); } };
+  return <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7"><p className="text-xs font-bold tracking-wider text-sky-700">BOOK AN APPOINTMENT</p><h2 className="mt-1 text-xl font-extrabold text-slate-900">Choose a relevant doctor and an available time</h2><p className="mt-1 text-xs text-slate-500">Scheduling uses live availability. Recommendations are deterministic development assistance, with final confirmation validated by the database.</p>{notice && <p className="mt-4 rounded-xl bg-sky-50 p-3 text-xs text-sky-900">{notice}</p>}<div className="mt-5 grid gap-3 md:grid-cols-2">{doctors.map((doctor) => <DoctorCard key={doctor.id} doctor={doctor} selected={doctor.id === selectedDoctor?.id} onSelect={chooseDoctor} />)}</div>{selectedDoctor && <div className="mt-7 space-y-5 border-t pt-6"><h3 className="font-bold text-slate-900">Select appointment date</h3><AppointmentCalendar availability={availability} value={selectedDate} onChange={chooseDate} />{recommended && <AIRecommendedSlot slot={recommended.slot} wait={recommended.estimated_wait_minutes} onBook={() => book(recommended.slot)} />}{selectedDate && <><h3 className="font-bold text-slate-900">Available time slots</h3><TimeSlotSelector slots={slots} onSelect={book} /></>}</div>}</section>;
+}

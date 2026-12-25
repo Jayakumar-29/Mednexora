@@ -1,0 +1,18 @@
+Could not connect to PostgreSQL ((psycopg2.OperationalError) connection to server at "localhost" (::1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+
+(Background on this error at: https://sqlalche.me/e/21/e3q8)). Falling back to SQLite database at sqlite:///./mednexora_dev.db for local development.
+INFO:     Started server process [27900]
+INFO:     Waiting for application startup.
+2026-10-06 20:41:19,439 [INFO] mednexora: Initializing MedNexora Database and seed data...
+2026-10-06 20:41:19,479 [INFO] app.database.init_db: Database already initialized and seeded.
+2026-10-06 20:41:19,542 [INFO] mednexora: MedNexora Core Engine started successfully.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+2026-10-06 20:41:37,055 [INFO] mednexora.otp: Local mock OTP generated for +919993011168.
+2026-10-06 20:48:46,524 [INFO] mednexora.otp: Local mock OTP generated for +919993011169.
+2026-10-06 20:49:50,610 [INFO] mednexora.otp: Local mock OTP generated for +919993011169.
+2026-10-06 20:53:56,757 [INFO] mednexora.otp: Local mock OTP generated for +919993011169.
+2026-10-06 21:02:39,516 [WARNING] app.services.openstreetmap_service: All OpenStreetMap hospital directory endpoints failed: https://overpass-api.de/api/interpreter: OpenStreetMap could not be reached. Please try again. | https://overpass.private.coffee/api/interpreter: OpenStreetMap could not be reached. Please try again.

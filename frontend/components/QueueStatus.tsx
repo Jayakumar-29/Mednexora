@@ -1,0 +1,1 @@
+export function QueueStatus({ token, ahead, wait }: { token?: string; ahead: number; wait: number }) { return <p className="text-xs text-slate-600">Token {token || "pending"} · {ahead} ahead · about {wait} minutes</p>; }
