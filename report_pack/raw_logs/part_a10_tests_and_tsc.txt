@@ -1,0 +1,267 @@
+﻿=== BACKEND UNIT TESTS (python -m unittest discover -s tests -v) ===
+.venv\Scripts\python.exe : test_433_prescription_engine_training_and_guidance 
+(test_digital_prescriptions_and_ocr.TestDigitalPrescriptionsAndOCR.test_433_prescription_engine_training_and_guidance) 
+... ok
+At line:1 char:387
++ ... on backend; .venv\Scripts\python.exe -m unittest discover -s tests -v ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_433_prescr...uidance) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_doctor_portal_uploads_prescription_visible_to_patient (test_digital_prescriptions_and_ocr.TestDigitalPrescriptions
+AndOCR.test_doctor_portal_uploads_prescription_visible_to_patient) ... ok
+test_nexoralens_real_image_winrt_ocr_and_conversion (test_digital_prescriptions_and_ocr.TestDigitalPrescriptionsAndOCR.
+test_nexoralens_real_image_winrt_ocr_and_conversion) ... Error during OpenAI Vision API execution: [Errno 11001] 
+getaddrinfo failed
+ok
+test_29_indian_languages_registered 
+(test_hospital_ai_assistant.TestHospitalAIAssistant.test_29_indian_languages_registered) ... ok
+test_help_chat_also_uses_grounded_assistant 
+(test_hospital_ai_assistant.TestHospitalAIAssistant.test_help_chat_also_uses_grounded_assistant) ... 
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2512.23it/s]
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+OpenAI ChatGPT request failed, falling back to grounded engine: [Errno 11001] getaddrinfo failed
+ok
+test_hospital_pov_questions_return_full_db_grounded_guidance 
+(test_hospital_ai_assistant.TestHospitalAIAssistant.test_hospital_pov_questions_return_full_db_grounded_guidance) ... 
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+OpenAI ChatGPT request failed, falling back to grounded engine: [Errno 11001] getaddrinfo failed
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+OpenAI ChatGPT request failed, falling back to grounded engine: [Errno 11001] getaddrinfo failed
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+OpenAI ChatGPT request failed, falling back to grounded engine: [Errno 11001] getaddrinfo failed
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+OpenAI ChatGPT request failed, falling back to grounded engine: [Errno 11001] getaddrinfo failed
+ok
+test_multilingual_response_includes_language_and_english_key_points (test_hospital_ai_assistant.TestHospitalAIAssistant
+.test_multilingual_response_includes_language_and_english_key_points) ... C:\Users\JAYA 
+KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: UserWarning: X 
+does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+OpenAI ChatGPT request failed, falling back to grounded engine: [Errno 11001] getaddrinfo failed
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+OpenAI ChatGPT request failed, falling back to grounded engine: [Errno 11001] getaddrinfo failed
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+OpenAI ChatGPT request failed, falling back to grounded engine: [Errno 11001] getaddrinfo failed
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+OpenAI ChatGPT request failed, falling back to grounded engine: [Errno 11001] getaddrinfo failed
+ok
+test_translate_ui_endpoint_preserves_order_and_confirms_language 
+(test_hospital_ai_assistant.TestHospitalAIAssistant.test_translate_ui_endpoint_preserves_order_and_confirms_language) 
+... OpenAI UI batch translation fallback triggered for ta: [Errno 11001] getaddrinfo failed
+ok
+test_waiting_time_avg_time_and_patients_ahead_accuracy 
+(test_hospital_ai_assistant.TestHospitalAIAssistant.test_waiting_time_avg_time_and_patients_ahead_accuracy) ... 
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+ok
+test_143_hospital_image_dataset_loaded_and_distinct 
+(test_hospital_dataset_and_ratings.TestHospitalDatasetAndRatings.test_143_hospital_image_dataset_loaded_and_distinct) 
+... ok
+test_api_hospitals_have_dataset_images_and_random_ratings (test_hospital_dataset_and_ratings.TestHospitalDatasetAndRati
+ngs.test_api_hospitals_have_dataset_images_and_random_ratings) ... ok
+test_clinical_engine_returns_different_hospitals_per_health_issue (test_hospital_dataset_and_ratings.TestHospitalDatase
+tAndRatings.test_clinical_engine_returns_different_hospitals_per_health_issue) ... ok
+test_local_hospital_image_preferred_when_present 
+(test_hospital_dataset_and_ratings.TestHospitalDatasetAndRatings.test_local_hospital_image_preferred_when_present) ... 
+ok
+test_ratings_are_always_randomised_and_not_sequential (test_hospital_dataset_and_ratings.TestHospitalDatasetAndRatings.
+test_ratings_are_always_randomised_and_not_sequential) ... ok
+test_scenario_01_standard_queue_progression 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_01_standard_queue_progression) ... 
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+ok
+test_scenario_02_doctor_lateness 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_02_doctor_lateness) ... ok
+test_scenario_03_consultation_overrun 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_03_consultation_overrun) ... ok
+test_scenario_04_fast_consultation 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_04_fast_consultation) ... ok
+test_scenario_05_emergency_patient_arrival 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_05_emergency_patient_arrival) ... ok
+test_scenario_06_patient_no_show 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_06_patient_no_show) ... C:\Users\JAYA 
+KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: UserWarning: X 
+does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+ok
+test_scenario_07_patient_cancellation 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_07_patient_cancellation) ... ok
+test_scenario_08_doctor_break (test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_08_doctor_break) 
+... ok
+test_scenario_09_availability_change_and_conflict 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_09_availability_change_and_conflict) ... 
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+ok
+test_scenario_10_varying_appointment_type_durations 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_10_varying_appointment_type_durations) ... ok
+test_scenario_11_emergency_duty_interruption 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_11_emergency_duty_interruption) ... ok
+test_scenario_12_recovery_after_emergency 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_12_recovery_after_emergency) ... ok
+test_scenario_13_zero_queue_wait 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_13_zero_queue_wait) ... C:\Users\JAYA 
+KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: UserWarning: X 
+does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+ok
+test_scenario_14_linear_regression_evaluation 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_14_linear_regression_evaluation) ... ok
+test_scenario_15_random_forest_evaluation 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_15_random_forest_evaluation) ... ok
+test_scenario_16_gradient_boosting_evaluation 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_16_gradient_boosting_evaluation) ... ok
+test_scenario_17_lstm_sequence_evaluation 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_17_lstm_sequence_evaluation) ... ok
+test_scenario_18_gru_sequence_evaluation 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_18_gru_sequence_evaluation) ... ok
+test_scenario_19_llm_intent_parsing_and_grounded_explainer 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_19_llm_intent_parsing_and_grounded_explainer) 
+... C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\JAYA KUMAR\OneDrive\Projects\Mednexora\backend\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: 
+UserWarning: X does not have valid feature names, but GradientBoostingRegressor was fitted with feature names
+  warnings.warn(
+ok
+test_scenario_20_safety_triage_interception 
+(test_waiting_time_system.TestMedNexoraWaitingTimeSystem.test_scenario_20_safety_triage_interception) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 53.509s
+
+OK
+
+=== FRONTEND TYPESCRIPT CHECK (npx tsc --noEmit) ===
+
+EXIT_CODES: backend=0 frontend=0

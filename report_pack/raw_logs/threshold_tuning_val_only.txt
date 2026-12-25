@@ -1,0 +1,32 @@
+﻿5-Fold Stratified CV on Training Corpus (n=596): raw acc = 61.91%
+CV Val max_prob quantiles (incorrect): [0.15040531 0.19328222 0.27505663 0.38921641]
+CV Val max_prob quantiles (correct):   [0.27627653 0.41049105 0.59934616 0.74853188]
+CV Val max_sim quantiles (all):        [0.43214794 0.51389351 0.63684545 0.75252953]
+
+Dev Vague Distractors (disjoint from test):
+  p=0.400, max_sim=0.487 | 'Not feeling great overall today'
+  p=0.348, max_sim=0.457 | 'Just feel strange and a bit off'
+  p=0.371, max_sim=0.602 | 'I feel weird without any specific symptom'
+  p=0.576, max_sim=0.415 | 'Hard to describe what feels wrong right now'
+  p=0.587, max_sim=0.509 | 'General odd feeling since this morning'
+  p=0.291, max_sim=0.605 | 'Something seems wrong but no clear pain'
+  p<0.22 OR sim<0.35 -> vague_caught=  0.0%, cv_correct_kept= 95.1%, cv_wrong_flagged= 33.9%
+  p<0.22 OR sim<0.40 -> vague_caught=  0.0%, cv_correct_kept= 94.6%, cv_wrong_flagged= 35.2%
+  p<0.22 OR sim<0.44 -> vague_caught= 16.7%, cv_correct_kept= 93.5%, cv_wrong_flagged= 37.0%
+  p<0.22 OR sim<0.48 -> vague_caught= 33.3%, cv_correct_kept= 93.2%, cv_wrong_flagged= 40.1%
+  p<0.22 OR sim<0.52 -> vague_caught= 66.7%, cv_correct_kept= 90.2%, cv_wrong_flagged= 41.4%
+  p<0.25 OR sim<0.35 -> vague_caught=  0.0%, cv_correct_kept= 93.2%, cv_wrong_flagged= 45.4%
+  p<0.25 OR sim<0.40 -> vague_caught=  0.0%, cv_correct_kept= 93.0%, cv_wrong_flagged= 46.3%
+  p<0.25 OR sim<0.44 -> vague_caught= 16.7%, cv_correct_kept= 91.9%, cv_wrong_flagged= 48.0%
+  p<0.25 OR sim<0.48 -> vague_caught= 33.3%, cv_correct_kept= 91.6%, cv_wrong_flagged= 49.8%
+  p<0.25 OR sim<0.52 -> vague_caught= 66.7%, cv_correct_kept= 88.9%, cv_wrong_flagged= 50.7%
+  p<0.28 OR sim<0.35 -> vague_caught=  0.0%, cv_correct_kept= 89.7%, cv_wrong_flagged= 53.3%
+  p<0.28 OR sim<0.40 -> vague_caught=  0.0%, cv_correct_kept= 89.4%, cv_wrong_flagged= 54.2%
+  p<0.28 OR sim<0.44 -> vague_caught= 16.7%, cv_correct_kept= 88.9%, cv_wrong_flagged= 55.5%
+  p<0.28 OR sim<0.48 -> vague_caught= 33.3%, cv_correct_kept= 88.6%, cv_wrong_flagged= 56.4%
+  p<0.28 OR sim<0.52 -> vague_caught= 66.7%, cv_correct_kept= 86.2%, cv_wrong_flagged= 57.3%
+  p<0.30 OR sim<0.35 -> vague_caught= 16.7%, cv_correct_kept= 88.1%, cv_wrong_flagged= 58.6%
+  p<0.30 OR sim<0.40 -> vague_caught= 16.7%, cv_correct_kept= 87.8%, cv_wrong_flagged= 59.0%
+  p<0.30 OR sim<0.44 -> vague_caught= 33.3%, cv_correct_kept= 87.3%, cv_wrong_flagged= 59.5%
+  p<0.30 OR sim<0.48 -> vague_caught= 50.0%, cv_correct_kept= 87.0%, cv_wrong_flagged= 60.4%
+  p<0.30 OR sim<0.52 -> vague_caught= 83.3%, cv_correct_kept= 84.6%, cv_wrong_flagged= 61.2%

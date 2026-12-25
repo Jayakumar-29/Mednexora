@@ -716,11 +716,11 @@ export default function EmergencyAssistancePage() {
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${
                                 h.verified_by_mednexora
-                                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                  ? "bg-sky-50 text-sky-800 border-sky-200"
                                   : "bg-amber-50 text-amber-800 border-amber-200"
                               }`}
                             >
-                              {h.verified_by_mednexora ? "VERIFIED PARTNER" : "UNVERIFIED / EXTERNAL"}
+                              {h.verified_by_mednexora ? "DEMO DIRECTORY LISTING" : "UNVERIFIED / EXTERNAL"}
                             </span>
                           </div>
                           <p className="text-xs text-slate-500">{h.address}</p>

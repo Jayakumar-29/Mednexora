@@ -1,0 +1,17 @@
+﻿====================================================================================
+REQUIREMENT 2 BEFORE/AFTER: GBR LIVE PREDICTOR & VALIDATION-TUNED WEIGHTS
+====================================================================================
+Validation-set (n=465) optimal convex weights (Baseline, GBR, LSTM):
+  w_base=0.0000, w_gbr=0.9121, w_lstm=0.0879
+  Schedule Baseline (val)             : MAE=10.3588 RMSE=13.5157 R2=0.0655
+  Old Hybrid 0.45/0.35/0.20 (val)     : MAE=7.0298 RMSE=9.2431 R2=0.5629
+  Val-Tuned Hybrid (val)              : MAE=4.6114 RMSE=6.6689 R2=0.7725
+  Gradient Boosting alone (val)       : MAE=4.5707 RMSE=6.7347 R2=0.7680
+
+Holdout Test Set (n=466, NEVER seen during weight selection):
+Configuration                                      |     MAE |    RMSE |      R^2
+----------------------------------------------------------------------------------
+Schedule Baseline alone (fallback only)            | 11.0170 | 14.1873 |  -0.0610
+BEFORE: Deployed Hybrid (0.45/0.35/0.20 + bounds)  |  7.6408 |  9.7681 |   0.4970
+Val-Tuned Hybrid (weights picked on val_df)        |  5.1034 |  6.9450 |   0.7458
+AFTER: Live Gradient Boosting (Baseline fallback)  |  4.9743 |  6.8749 |   0.7509

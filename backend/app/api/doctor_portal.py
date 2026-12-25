@@ -21,6 +21,11 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 from app.ai.appointment_engine.queue_manager import QueueManager
+from app.ai.appointment_engine.slot_allocator import (
+    _release_slot_atomically,
+    cancel_slot_and_appointment_atomically,
+    reschedule_slot_and_appointment_atomically,
+)
 from app.ai.appointment_engine.slot_optimizer import SlotOptimizer
 from app.ai.prescription_engine import MEDICINE_KNOWLEDGE_CATALOG
 from app.ai.waiting_time.features import FeatureEngineeringService
@@ -812,18 +817,23 @@ def perform_doctor_appointment_action(
         patient_notif_msg = f"Dr. {current_doctor.full_name} confirmed your consultation for {apt.scheduled_at.strftime('%d %b %Y %I:%M %p')}."
         db.add(AppointmentHistory(appointment_id=apt.id, status="CONFIRMED", note=payload.reason or "Accepted by doctor"))
 
-    elif act == "REJECT":
-        if apt.status == AppointmentStatus.COMPLETED.value:
-            raise HTTPException(status_code=400, detail="Cannot reject a completed consultation.")
-        apt.status = AppointmentStatus.CANCELLED.value
-        if apt.slot:
-            apt.slot.status = SlotStatus.AVAILABLE.value
-            apt.slot.booked_count = max(0, apt.slot.booked_count - 1)
-        reason_text = payload.reason or "Doctor unavailable for this slot"
-        patient_notif_title = f"Appointment Declined ({apt.appointment_code})"
-        patient_notif_msg = f"Dr. {current_doctor.full_name} could not accommodate this slot. Reason: {reason_text}. Please pick another slot."
-        db.add(AppointmentHistory(appointment_id=apt.id, status="CANCELLED", note=f"Rejected: {reason_text}"))
-        recalc_event = "PATIENT_CANCELLED"
+    elif act in ("REJECT", "CANCEL"):
+        reason_text = payload.reason or (
+            "Doctor unavailable for this slot" if act == "REJECT" else "Schedule adjustment"
+        )
+        ok, msg, code, updated_apt = cancel_slot_and_appointment_atomically(
+            db,
+            appointment_id=apt.id,
+            next_status=AppointmentStatus.CANCELLED.value,
+            reason=reason_text,
+            doctor_id=current_doctor.id,
+            actor_user_id=current_doctor.user_id,
+            actor_role="doctor",
+            run_queue_events=True,
+        )
+        if not ok or updated_apt is None:
+            raise HTTPException(status_code=code if code >= 400 else 400, detail=msg)
+        return {"success": True, "action": act, "message": msg, "recalculated_count": 0}
 
     elif act in ("ARRIVED", "WAITING"):
         recalc_event = "PATIENT_CHECKED_IN"
@@ -839,16 +849,6 @@ def perform_doctor_appointment_action(
         recalc_event = "CONSULTATION_COMPLETED"
         patient_notif_title = f"Consultation Completed ({apt.appointment_code})"
         patient_notif_msg = f"Your consultation with Dr. {current_doctor.full_name} is completed. View prescriptions and submit feedback."
-
-    elif act == "CANCEL":
-        apt.status = AppointmentStatus.CANCELLED.value
-        if apt.slot:
-            apt.slot.status = SlotStatus.AVAILABLE.value
-            apt.slot.booked_count = max(0, apt.slot.booked_count - 1)
-        patient_notif_title = f"Appointment Cancelled ({apt.appointment_code})"
-        patient_notif_msg = f"Appointment cancelled by Dr. {current_doctor.full_name}. Reason: {payload.reason or 'Schedule adjustment'}."
-        db.add(AppointmentHistory(appointment_id=apt.id, status="CANCELLED", note=payload.reason or "Cancelled by doctor"))
-        recalc_event = "PATIENT_CANCELLED"
 
     elif act == "NO_SHOW":
         recalc_event = "PATIENT_NO_SHOW"
@@ -950,21 +950,28 @@ def doctor_reschedule_appointment(
     if overlap:
         raise HTTPException(status_code=409, detail="Patient already has another appointment at that exact time.")
 
-    if apt.slot:
-        apt.slot.status = SlotStatus.AVAILABLE.value
-        apt.slot.booked_count = max(0, apt.slot.booked_count - 1)
-
     matching_slot = db.query(AppointmentSlot).filter(
         AppointmentSlot.doctor_id == current_doctor.id,
         AppointmentSlot.slot_date == payload.target_date,
         AppointmentSlot.start_time == payload.start_time,
     ).first()
     if matching_slot:
-        if matching_slot.booked_count >= matching_slot.capacity and matching_slot.id != apt.slot_id:
-            raise HTTPException(status_code=409, detail="Selected slot is already fully booked.")
-        matching_slot.status = SlotStatus.BOOKED.value
-        matching_slot.booked_count += 1
-        apt.slot_id = matching_slot.id
+        ok, msg, code, _ = reschedule_slot_and_appointment_atomically(
+            db,
+            appointment_id=apt.id,
+            new_slot_id=matching_slot.id,
+            reason=payload.reason,
+            doctor_id=current_doctor.id,
+            actor_user_id=current_doctor.user_id,
+            actor_role="doctor",
+            run_queue_events=True,
+        )
+        if not ok:
+            raise HTTPException(status_code=code if code >= 400 else 409, detail=msg)
+        return {"success": True, "message": "Appointment rescheduled and patient notified."}
+
+    if apt.slot_id is not None:
+        _release_slot_atomically(db, slot_id=apt.slot_id)
 
     apt.scheduled_at = new_start
     apt.scheduled_end = new_end

@@ -78,21 +78,27 @@ export default function HospitalCard({
         />
 
         {hasRating && (
-          <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg shadow-sm border border-slate-200/60 flex items-center gap-1.5 text-xs font-bold text-slate-800">
+          <div
+            title="Simulated directory rating for demonstration only — not live verified hospital reviews"
+            className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg shadow-sm border border-slate-200/60 flex items-center gap-1.5 text-xs font-bold text-slate-800"
+          >
             <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
             <span>{hospital.rating!.toFixed(2)}</span>
-            <span className="text-[10px] text-slate-400 font-normal">/ 5.0 directory score</span>
+            <span className="text-[10px] text-slate-500 font-semibold">/ 5.0 (Demo data)</span>
             {hospital.review_count != null && (
               <span className="text-[10px] text-slate-400 font-normal">
-                ({hospital.review_count})
+                ({hospital.review_count} demo)
               </span>
             )}
           </div>
         )}
 
         {hasEmergencyStatus && (
-          <div className="absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-md shadow-sm tracking-wide">
-            24/7 EMERGENCY
+          <div
+            title="Seeded demo indicator — confirm live emergency capacity directly with hospital"
+            className="absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-md shadow-sm tracking-wide"
+          >
+            EMERGENCY (DEMO DATA)
           </div>
         )}
 
@@ -116,17 +122,17 @@ export default function HospitalCard({
             </h3>
             {hospital.verified_by_mednexora ? (
               <span
-                title="MedNexora Verified Healthcare Center"
-                className="inline-flex items-center gap-1 shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200"
+                title="Public directory demo listing — real hospitals listed are not formal partners"
+                className="inline-flex items-center gap-1 shrink-0 rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-800 border border-sky-200"
               >
-                <ShieldCheck className="h-3 w-3" /> VERIFIED
+                <ShieldCheck className="h-3 w-3" /> DEMO LISTING
               </span>
             ) : hospital.source === "mednexora" ? (
               <span
-                title={hospital.verification_note || "Preliminary directory listing – verify before production use"}
+                title={hospital.verification_note || "Preliminary demo directory listing"}
                 className="inline-flex items-center gap-1 shrink-0 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200"
               >
-                {hospital.verification_status || "PRELIMINARY"}
+                DEMO · {hospital.verification_status || "PRELIMINARY"}
               </span>
             ) : null}
           </div>
@@ -217,9 +223,12 @@ export default function HospitalCard({
 
         {/* Footer Actions */}
         <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-xs text-slate-500 flex items-center gap-1 font-medium">
+          <span
+            title="Simulated demo capacity for directory preview"
+            className="text-xs text-slate-500 flex items-center gap-1 font-medium"
+          >
             <Bed className="w-3.5 h-3.5 text-slate-400" />
-            {hasBeds ? `${hospital.total_beds} Beds` : "Active Inpatient"}
+            {hasBeds ? `${hospital.total_beds} Beds (Demo data)` : "Demo Directory"}
           </span>
 
           <div className="flex items-center gap-1.5">

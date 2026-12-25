@@ -371,6 +371,10 @@ export interface SearchHospitalsResponse {
     urgency: string;
   }>;
   is_emergency?: boolean;
+  needs_follow_up?: boolean;
+  follow_up_question?: string | null;
+  crisis_alert?: boolean;
+  crisis_helpline?: string | null;
   navigation_disclaimer?: string;
   total_results: number;
   hospitals: Hospital[];

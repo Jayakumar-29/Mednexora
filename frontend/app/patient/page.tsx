@@ -133,6 +133,9 @@ function PatientDashboardContent() {
   const [suggestedTreatments, setSuggestedTreatments] = useState<string[]>([]);
   const [relatedIssues, setRelatedIssues] = useState<Array<{ issue_no: number; health_issue: string; category: string; department: string; urgency: string }>>([]);
   const [isEmergencyResult, setIsEmergencyResult] = useState<boolean>(false);
+  const [followUpQuestion, setFollowUpQuestion] = useState<string | null>(null);
+  const [crisisAlert, setCrisisAlert] = useState<boolean>(false);
+  const [crisisHelpline, setCrisisHelpline] = useState<string | null>(null);
 
   // Voice Assistant State
   const [isListening, setIsListening] = useState(false);
@@ -261,6 +264,9 @@ function PatientDashboardContent() {
       setSuggestedTreatments(result.suggested_treatments || []);
       setRelatedIssues(result.related_issues || []);
       setIsEmergencyResult(result.is_emergency || false);
+      setFollowUpQuestion(result.follow_up_question || null);
+      setCrisisAlert(Boolean(result.crisis_alert));
+      setCrisisHelpline(result.crisis_helpline || null);
       setAiExplanation(result.explanation || "Clinical classification identified from trained 433 Health Issues engine.");
       setDiscoveryNotice(
         `${result.navigation_disclaimer || ""}`.trim() || null
@@ -713,11 +719,19 @@ function PatientDashboardContent() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
+                  {crisisAlert && (
+                    <a
+                      href="tel:14416"
+                      className="px-3.5 py-1.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition flex items-center gap-1 shadow-md"
+                    >
+                      <PhoneCall className="w-3.5 h-3.5" /> Tele-MANAS 14416
+                    </a>
+                  )}
                   <a
-                    href="tel:108"
+                    href="tel:112"
                     className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition flex items-center gap-1 shadow-md shadow-rose-900/20"
                   >
-                    <PhoneCall className="w-3.5 h-3.5" /> Call 108
+                    <PhoneCall className="w-3.5 h-3.5" /> Call 112
                   </a>
                   <button
                     onClick={() => router.push("/emergency")}
@@ -729,8 +743,28 @@ function PatientDashboardContent() {
               </div>
             )}
 
+            {/* Low-Confidence Follow-Up Clarification Banner */}
+            {followUpQuestion && !isEmergencyResult && (
+              <div className="bg-amber-50 border-b border-amber-200 p-4 px-6 flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <h4 className="text-xs font-extrabold text-amber-950 uppercase tracking-wide">
+                    Clarifying Follow-Up Needed (General Medicine Suggested)
+                  </h4>
+                  <p className="text-xs text-amber-900 font-medium mt-0.5 leading-relaxed">
+                    {followUpQuestion}
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Body: Natural Language ChatGPT-Style Explanation & Medical Knowledge Cards */}
             <div className="p-6 space-y-5">
+              {crisisAlert && (
+                <div className="rounded-2xl border-2 border-indigo-300 bg-indigo-50 p-4 text-xs font-bold text-indigo-950">
+                  Immediate Mental Health &amp; Crisis Support: {crisisHelpline || "Tele-MANAS 14416 & Emergency 112"} (24x7 confidential helpline).
+                </div>
+              )}
               <p className="text-sm text-slate-700 leading-relaxed font-medium bg-slate-50 p-4 rounded-2xl border border-slate-200">
                 {aiExplanation || "Specialty and clinical navigation identified from verified medical reference datasets."}
               </p>

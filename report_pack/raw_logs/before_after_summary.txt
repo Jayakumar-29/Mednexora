@@ -1,0 +1,60 @@
+================================================================================
+MEDNEXORA BEFORE vs. AFTER EMPIRICAL SUMMARY (ZERO INVENTED NUMBERS)
+Baseline Git Commit (Before): bff5e87
+================================================================================
+
+1. CONCURRENT SINGLE-SLOT BOOKING (SQLite Active Fallback Engine, capacity=1)
+--------------------------------------------------------------------------------
+BEFORE (20 threads x 1 run per path, raw log: eval_4_5_raw.txt):
+  - UnifiedAppointmentEngine.book_appointment (SELECT ... FOR UPDATE ignored on SQLite):
+      7 / 20 threads succeeded -> 7 duplicate Appointment rows (ids 1..7), booked_count=1
+  - AppointmentScheduler.confirm_booking (unprotected read-then-write):
+      14 / 20 threads succeeded -> 14 duplicate Appointment rows (ids 8..21), booked_count=1
+
+AFTER (Shared slot_allocator.reserve_slot_and_book_atomically using atomic conditional
+       UPDATE booked_count < capacity, 20 threads x 10 runs per path, raw log: after_booking_10x20_raw.txt):
+  - UnifiedAppointmentEngine.book_appointment (Path A):
+      10 / 10 runs had strictly 1 / 20 booking succeed (19/20 rejected, db_appointments=1, booked_count=1, status=BOOKED)
+  - AppointmentScheduler.confirm_booking (Path B):
+      10 / 10 runs had strictly 1 / 20 booking succeed (19/20 rejected, db_appointments=1, booked_count=1, status=BOOKED)
+
+2. WAITING-TIME PREDICTION (Holdout Test Set n=466, raw logs: eval_1_2_raw.txt, after_wait_time_raw.txt)
+--------------------------------------------------------------------------------
+BEFORE (Deployed Hybrid 0.45*Baseline + 0.35*GBR + 0.20*LSTM w/ bounds):
+  - MAE = 7.6408 min | RMSE = 9.7681 min | R^2 = 0.4970
+  (Schedule Baseline alone: MAE = 11.0170 min | RMSE = 14.1873 min | R^2 = -0.0610)
+
+VALIDATION-SET WEIGHT SEARCH (val_df n=465 ONLY, test_df untouched):
+  - Optimal convex weights: w_base=0.0000, w_gbr=0.9121, w_lstm=0.0879
+  - On val_df (n=465):  MAE = 4.6114 | RMSE = 6.6689 | R^2 = 0.7725 (GBR alone val MAE = 4.5707, R^2 = 0.7680)
+  - On test_df (n=466): MAE = 5.1034 | RMSE = 6.9450 | R^2 = 0.7458
+
+AFTER (Deployed Live Gradient Boosting in HybridWaitingTimeEngine, Schedule Baseline as fallback only):
+  - On test_df (n=466): MAE = 4.9743 min | RMSE = 6.8749 min | R^2 = 0.7509
+  (Net test-set improvement vs BEFORE deployed engine: -2.6665 min MAE, +0.2539 R^2)
+
+3. SYMPTOM TRIAGE ON 100 EVERYDAY QUERIES (0 test-leakage verified, raw logs: eval_3_raw.txt, after_triage_emergency_raw.txt)
+--------------------------------------------------------------------------------
+BEFORE (TF-IDF + LinearSVC on CSV templates):
+  - Strict Accuracy:  30 / 100 (30.00%) | Wrong Answers: 70
+  - Lenient Accuracy: 32 / 100 (32.00%)
+
+AFTER (paraphrase-multilingual-MiniLM-L12-v2 384-d embeddings + LogisticRegression on 161 disjoint
+       everyday/multilingual examples + 433 clean CSV condition titles + Low-Confidence General Medicine /
+       Follow-up Guardrail + Pre-Classifier Red-Flag Screen):
+  - Strict Accuracy:  71 / 100 (71.00%) | Wrong Answers: 29 (-41 errors)
+  - Pure ML Accuracy: 71 / 100 (71.00%)
+  - Lenient Accuracy: 73 / 100 (73.00%)
+  - Vague-query guardrail test: 2/5 triggered low-confidence follow-up question + General Medicine routing
+  - Unseen Indian-language probe: 5/6 exact specialty+emergency routing (1 low-confidence GenMed fallback)
+
+4. PRE-CLASSIFIER EMERGENCY RED-FLAG SCREEN (25 Unseen Emergencies + 15 Controls, raw log: after_triage_emergency_raw.txt)
+--------------------------------------------------------------------------------
+BEFORE (post-classifier legacy keyword list):
+  - Missed Emergencies: 20 / 25 (Detected: 5 / 25, Recall = 20.0%)
+
+AFTER (pre-classifier detect_red_flag_emergency across chest pain, breathlessness, stroke signs,
+       heavy bleeding, unconsciousness / seizures):
+  - Missed Emergencies: 1 / 25 (Detected: 24 / 25, Recall = 96.0%)
+  - Remaining Missed Case: E11 ("Right side of my father's face is drooping and his speech turned slurred")
+  - False Positives on 15 Non-Emergency Controls: 0 / 15

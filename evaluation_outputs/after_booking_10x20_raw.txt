@@ -1,0 +1,31 @@
+﻿====================================================================================
+REQUIREMENT 1 AFTER-FIX: 10 x 20-THREAD SIMULTANEOUS BOOKING ON SHARED ATOMIC UPDATE
+====================================================================================
+
+--- Path A: UnifiedAppointmentEngine.book_appointment (10 runs x 20 simultaneous threads) ---
+  Run 01/10 (slot=01): elapsed= 536.4ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 02/10 (slot=02): elapsed= 317.1ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 03/10 (slot=03): elapsed= 294.9ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 04/10 (slot=04): elapsed= 327.0ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 05/10 (slot=05): elapsed= 367.6ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 06/10 (slot=06): elapsed= 447.7ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 07/10 (slot=07): elapsed= 454.8ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 08/10 (slot=08): elapsed= 450.9ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 09/10 (slot=09): elapsed= 454.8ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 10/10 (slot=10): elapsed= 718.6ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+
+--- Path B: AppointmentScheduler.confirm_booking (10 runs x 20 simultaneous threads) ---
+  Run 01/10 (slot=11): elapsed= 360.2ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 02/10 (slot=12): elapsed= 249.4ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 03/10 (slot=13): elapsed= 259.5ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 04/10 (slot=14): elapsed= 261.7ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 05/10 (slot=15): elapsed= 245.9ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 06/10 (slot=16): elapsed= 247.3ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 07/10 (slot=17): elapsed= 258.8ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 08/10 (slot=18): elapsed= 264.0ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 09/10 (slot=19): elapsed= 277.9ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+  Run 10/10 (slot=20): elapsed= 279.8ms | succeeded=1/20 | rejected=19/20 | db_appointments=1 | booked_count=1 | status=BOOKED
+
+Summary:
+  Path A (UnifiedAppointmentEngine): 10/10 strict single-booking invariant = True
+  Path B (AppointmentScheduler):     10/10 strict single-booking invariant = True

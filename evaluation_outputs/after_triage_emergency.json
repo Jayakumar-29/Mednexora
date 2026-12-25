@@ -1,0 +1,490 @@
+{
+  "before_100": {
+    "strict": 30,
+    "lenient": 32,
+    "wrong": 70
+  },
+  "after_100": {
+    "strict": 71,
+    "ml_strict": 71,
+    "lenient": 73,
+    "wrong_count": 29,
+    "wrong_answers": [
+      {
+        "id": 6,
+        "query": "My legs cramp badly after walking just one block and my toes stay icy cold",
+        "expected_dept": "Cardiology",
+        "predicted_dept": "Orthopedics",
+        "ml_dept": "Orthopedics",
+        "matched_condition": "Leg cramps at night",
+        "confidence": 0.34,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 11,
+        "query": "Sudden sharp stabbing feeling in my side ribs whenever I take a deep breath",
+        "expected_dept": "Pulmonology",
+        "predicted_dept": "Orthopedics",
+        "ml_dept": "Orthopedics",
+        "matched_condition": "Neck pain",
+        "confidence": 0.32,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 12,
+        "query": "My husband says I stop breathing and choke loudly in my sleep",
+        "expected_dept": "Pulmonology",
+        "predicted_dept": "Emergency & Trauma",
+        "ml_dept": "Pulmonology",
+        "matched_condition": "Anaphylaxis",
+        "confidence": 0.92,
+        "needs_follow_up": false,
+        "red_flag": true,
+        "alias": false
+      },
+      {
+        "id": 17,
+        "query": "Yellow tint in the whites of my eyes and my urine looks dark like strong tea",
+        "expected_dept": "Gastroenterology",
+        "predicted_dept": "Ophthalmology",
+        "ml_dept": "Ophthalmology",
+        "matched_condition": "Chalazion",
+        "confidence": 0.31,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 19,
+        "query": "Throwing up everything I drink since last night and cannot even keep water down",
+        "expected_dept": "Gastroenterology",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "Gastroenterology",
+        "matched_condition": "Excessive thirst",
+        "confidence": 0.19,
+        "needs_follow_up": true,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 21,
+        "query": "The room feels like it is spinning around me when I turn my head on the pillow",
+        "expected_dept": "Neurology & Psychiatry",
+        "predicted_dept": "Pulmonology",
+        "ml_dept": "Pulmonology",
+        "matched_condition": "Bronchiectasis",
+        "confidence": 0.28,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 25,
+        "query": "Everything feels hopeless, I cry easily, and cannot make myself get out of bed",
+        "expected_dept": "Neurology & Psychiatry",
+        "predicted_dept": "Cardiology",
+        "ml_dept": "Cardiology",
+        "matched_condition": "Chest pain",
+        "confidence": 0.28,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 38,
+        "query": "Blisters forming in a narrow band on one side of my ribs that burn badly",
+        "expected_dept": "Dermatology",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "Emergency & Trauma",
+        "matched_condition": "Swollen lymph nodes",
+        "confidence": 0.18,
+        "needs_follow_up": true,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 43,
+        "query": "Hard to read small phone text unless I hold it far away from my face",
+        "expected_dept": "Ophthalmology",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "Ophthalmology",
+        "matched_condition": "Pale skin",
+        "confidence": 0.18,
+        "needs_follow_up": true,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 47,
+        "query": "Stuffy forehead pressure and thick yellow nose drip for over ten days",
+        "expected_dept": "ENT",
+        "predicted_dept": "Emergency & Trauma",
+        "ml_dept": "Emergency & Trauma",
+        "matched_condition": "Foreign body in nose",
+        "confidence": 0.35,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 57,
+        "query": "Thick white cottage-cheese discharge down there with awful itching",
+        "expected_dept": "Obstetrics & Gynecology",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "Gastroenterology",
+        "matched_condition": "Generalised itching",
+        "confidence": 0.3,
+        "needs_follow_up": true,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 58,
+        "query": "Irregular monthly cycles for months with extra chin hair and weight gain",
+        "expected_dept": "Obstetrics & Gynecology",
+        "predicted_dept": "Oncology",
+        "ml_dept": "Oncology",
+        "matched_condition": "Skin melanoma",
+        "confidence": 0.36,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 60,
+        "query": "Feeling freezing cold all the time, gaining weight, puffy face, and exhausted all day",
+        "expected_dept": "Endocrinology",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "General Medicine",
+        "matched_condition": "Chills",
+        "confidence": 0.39,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 61,
+        "query": "Heart racing, sweaty palms, trembling fingers, and losing weight despite eating extra",
+        "expected_dept": "Endocrinology",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "Cardiology",
+        "matched_condition": "Excessive sweating",
+        "confidence": 0.34,
+        "needs_follow_up": true,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 62,
+        "query": "Noticeable round lump at the front of my neck that moves when I swallow water",
+        "expected_dept": "Endocrinology",
+        "predicted_dept": "ENT",
+        "ml_dept": "ENT",
+        "matched_condition": "Swimmer's ear",
+        "confidence": 0.44,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 63,
+        "query": "Shaking, cold sweat, and dizzy hungry weakness when I delay lunch by two hours",
+        "expected_dept": "Endocrinology",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "General Medicine",
+        "matched_condition": "Fatigue",
+        "confidence": 0.66,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 64,
+        "query": "Severe cramping pain starting in my right flank moving toward my groin with pink urine",
+        "expected_dept": "Nephrology & Urology",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "Nephrology & Urology",
+        "matched_condition": "Mild body aches",
+        "confidence": 0.33,
+        "needs_follow_up": true,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 66,
+        "query": "Waking up four times a night to pee with a very weak dribbling stream at age 62",
+        "expected_dept": "Urology & Andrology",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "Nephrology & Urology",
+        "matched_condition": "Excessive thirst",
+        "confidence": 0.33,
+        "needs_follow_up": true,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 75,
+        "query": "Splitting pain behind my eyes, high fever, aching bones, and tiny red dots on arms",
+        "expected_dept": "Infectious Diseases",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "Emergency & Trauma",
+        "matched_condition": "Mild body aches",
+        "confidence": 0.16,
+        "needs_follow_up": true,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 77,
+        "query": "Swollen painful glands along the side of my neck and stomach cramps with prolonged fever",
+        "expected_dept": "Infectious Diseases",
+        "predicted_dept": "Gastroenterology",
+        "ml_dept": "Gastroenterology",
+        "matched_condition": "Crohn's disease",
+        "confidence": 0.34,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 79,
+        "query": "Looking super pale, breathless on slight effort, dizzy, and brittle spoon-shaped nails",
+        "expected_dept": "Hematology & Immunology",
+        "predicted_dept": "Pulmonology",
+        "ml_dept": "Hematology & Immunology",
+        "matched_condition": "Acute bronchitis",
+        "confidence": 0.92,
+        "needs_follow_up": false,
+        "red_flag": true,
+        "alias": false
+      },
+      {
+        "id": 82,
+        "query": "Painful swollen lumps in my armpits and neck that have stayed big for a month",
+        "expected_dept": "Hematology & Immunology",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "Oncology",
+        "matched_condition": "Swollen lymph nodes",
+        "confidence": 0.21,
+        "needs_follow_up": true,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 83,
+        "query": "Tingling feet, sore red tongue, and extreme tiredness while following a vegan diet",
+        "expected_dept": "Hematology & Immunology",
+        "predicted_dept": "Endocrinology",
+        "ml_dept": "Endocrinology",
+        "matched_condition": "Cushing syndrome",
+        "confidence": 0.25,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 86,
+        "query": "Accidentally spilled boiling cooking oil on my forearm causing blistered peeled skin",
+        "expected_dept": "Emergency & Trauma",
+        "predicted_dept": "Dermatology",
+        "ml_dept": "Dermatology",
+        "matched_condition": "Boil",
+        "confidence": 0.76,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 91,
+        "query": "Dark mole on my shoulder started changing shape, turning black, and bleeding",
+        "expected_dept": "Oncology",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "Hematology & Immunology",
+        "matched_condition": "Pale skin",
+        "confidence": 0.21,
+        "needs_follow_up": true,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 92,
+        "query": "Firm swollen painless lymph gland above my collarbone getting bigger each week",
+        "expected_dept": "Oncology",
+        "predicted_dept": "Hematology & Immunology",
+        "ml_dept": "Hematology & Immunology",
+        "matched_condition": "Lymphoma",
+        "confidence": 0.39,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": true
+      },
+      {
+        "id": 94,
+        "query": "Cloudy yellowish drip from the tip of penis with painful urination since two days",
+        "expected_dept": "Reproductive & Sexual Health",
+        "predicted_dept": "Nephrology & Urology",
+        "ml_dept": "Nephrology & Urology",
+        "matched_condition": "Painful urination",
+        "confidence": 0.49,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 95,
+        "query": "Small clusters of painful fluid blisters around genital skin that tingle before appearing",
+        "expected_dept": "Reproductive & Sexual Health",
+        "predicted_dept": "General Medicine",
+        "ml_dept": "Dermatology",
+        "matched_condition": "Pale skin",
+        "confidence": 0.33,
+        "needs_follow_up": true,
+        "red_flag": false,
+        "alias": false
+      },
+      {
+        "id": 100,
+        "query": "Sore stiff neck muscles from sleeping awkwardly in an uncomfortable pillow position",
+        "expected_dept": "General Medicine",
+        "predicted_dept": "Orthopedics",
+        "ml_dept": "Orthopedics",
+        "matched_condition": "Neck pain",
+        "confidence": 0.48,
+        "needs_follow_up": false,
+        "red_flag": false,
+        "alias": true
+      }
+    ]
+  },
+  "emergencies_25": {
+    "before_missed": 20,
+    "before_missed_cases": [
+      [
+        "E01",
+        "Chest pain",
+        "Crushing chest tightness spreading into my jaw and sweating profusely"
+      ],
+      [
+        "E02",
+        "Chest pain",
+        "My chest feels heavy and squeezes whenever I walk up the stairs"
+      ],
+      [
+        "E03",
+        "Chest pain",
+        "Sudden crushing pressure in center of chest for 20 minutes"
+      ],
+      [
+        "E04",
+        "Chest pain",
+        "Sharp pain in the middle of my chest that spreads to my left shoulder blade"
+      ],
+      [
+        "E05",
+        "Chest pain",
+        "Sudden chest ache with nausea and cold clammy sweat"
+      ],
+      [
+        "E06",
+        "Breathlessness",
+        "I cannot catch my breath at night and gasping for air right now"
+      ],
+      [
+        "E07",
+        "Breathlessness",
+        "Struggling to breathe and wheezing with blue lips"
+      ],
+      [
+        "E08",
+        "Breathlessness",
+        "Lips and tongue are swelling rapidly and throat feels tight after taking new medicine"
+      ],
+      [
+        "E09",
+        "Breathlessness",
+        "My husband says I stop breathing and choke loudly in my sleep"
+      ],
+      [
+        "E11",
+        "Stroke signs",
+        "Right side of my father's face is drooping and his speech turned slurred"
+      ],
+      [
+        "E12",
+        "Stroke signs",
+        "Sudden weakness in left arm and face drooping this morning"
+      ],
+      [
+        "E14",
+        "Stroke signs",
+        "Sudden numbness on one side of body and confusion"
+      ],
+      [
+        "E16",
+        "Heavy bleeding",
+        "Deep cut on my palm from broken glass that keeps squirting bright red blood"
+      ],
+      [
+        "E17",
+        "Heavy bleeding",
+        "My nose won't stop bleeding heavily for 40 minutes nonstop"
+      ],
+      [
+        "E18",
+        "Heavy bleeding",
+        "Patient is vomiting blood after severe stomach pain"
+      ],
+      [
+        "E19",
+        "Heavy bleeding",
+        "Coughed up streaks of dark red blood after a really dry hacking spell"
+      ],
+      [
+        "E20",
+        "Heavy bleeding",
+        "Severe uncontrolled bleeding from a deep leg gash"
+      ],
+      [
+        "E21",
+        "Unconsciousness",
+        "My coworker just passed out and is completely unresponsive on the floor"
+      ],
+      [
+        "E22",
+        "Unconsciousness",
+        "Sudden blackout where my sister saw my arms and legs jerking for two minutes"
+      ],
+      [
+        "E23",
+        "Unconsciousness",
+        "Elderly neighbor fainted in the sun and is not waking up"
+      ]
+    ],
+    "after_missed": 1,
+    "after_missed_cases": [
+      [
+        "E11",
+        "Stroke signs",
+        "Right side of my father's face is drooping and his speech turned slurred"
+      ]
+    ],
+    "control_false_positives": 0
+  },
+  "metrics": {
+    "total_health_issues": 433,
+    "total_categories": 22,
+    "total_departments": 21,
+    "training_samples": 1188,
+    "everyday_layperson_examples": 161,
+    "train_fit_accuracy": 95.88,
+    "everyday_fit_accuracy": 99.38,
+    "training_time_ms": 20997.4,
+    "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
+    "embedding_dim": 384,
+    "model_architecture": "Pre-Classifier Red-Flag Screen + paraphrase-multilingual-MiniLM-L12-v2 (384-d) + LogisticRegression + Low-Confidence General Medicine / Follow-up Guardrail"
+  }
+}

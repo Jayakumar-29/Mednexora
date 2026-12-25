@@ -5,13 +5,14 @@ from sqlalchemy.orm import Session
 
 from app.models.appointment import (
     Appointment, AppointmentSlot, SlotStatus, AppointmentStatus, AppointmentType,
-    AppointmentHistory, DoctorAvailability, DoctorStatus
+    AppointmentHistory, BookingSource, DoctorAvailability, DoctorStatus
 )
 from app.models.user import Doctor, Patient
 from app.models.hospital import Hospital
 from app.ai.appointment_engine.slot_optimizer import SlotOptimizer
 from app.ai.appointment_engine.conflict_detector import ConflictDetector
 from app.ai.appointment_engine.queue_manager import QueueManager
+from app.ai.appointment_engine.slot_allocator import reserve_slot_and_book_atomically
 from app.ai.appointment_engine.wait_time import WaitTimePredictor
 from app.ai.appointment_engine.appointment_recommender import AppointmentRecommender
 
@@ -99,97 +100,24 @@ class AppointmentScheduler:
         requirement: Optional[str] = None
     ) -> Tuple[bool, str, Optional[Appointment]]:
         """
-        Transactional booking: validates slot, locks status to BOOKED,
-        generates token, and assigns queue entry.
+        Transactional booking delegating to the shared atomic conditional
+        UPDATE slot allocator (booked_count < capacity).
         """
-        SlotOptimizer.release_expired_holds(db)
-
-        # 1. Conflict detection
-        valid, conflict_msg = ConflictDetector.validate_booking(db, slot_id, patient_id)
-        if not valid:
-            return False, conflict_msg, None
-
-        slot = db.query(AppointmentSlot).filter(AppointmentSlot.id == slot_id).first()
-        if not slot:
-            return False, "Slot not found.", None
-
-        doctor = db.query(Doctor).filter(Doctor.id == slot.doctor_id).first()
-        patient = db.query(Patient).filter(Patient.id == patient_id).first()
-        hospital = db.query(Hospital).filter(Hospital.id == slot.hospital_id).first()
-
-        if not doctor or not patient or not hospital:
-            return False, "Doctor or patient profile missing.", None
-        if not doctor.active or not doctor.approved_for_booking or not doctor.user.is_active:
-            return False, "This doctor is not currently approved for booking.", None
-        if not hospital.verified_by_mednexora or hospital.verification_status != "VERIFIED" or not hospital.approved_for_listing or not hospital.active:
-            return False, "This hospital is not currently eligible for MedNexora booking.", None
-
-        # 2. Mark slot as booked
-        slot.status = SlotStatus.BOOKED.value
-        slot.booked_count += 1
-        slot.held_by_patient_id = None
-        slot.held_until = None
-
-        # 3. Create appointment record
-        apt_code = f"MED-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
-        app_type = appointment_type or AppointmentType.GENERAL.value
-        scheduled_end = slot.starts_at + timedelta(minutes=slot.duration_minutes)
-
-        appointment = Appointment(
-            appointment_code=apt_code,
+        ok, msg, _code, apt = reserve_slot_and_book_atomically(
+            db,
             patient_id=patient_id,
-            hospital_id=slot.hospital_id,
-            doctor_id=slot.doctor_id,
-            slot_id=slot.id,
-            department=doctor.specialization or "General Medicine",
-            appointment_type=app_type,
-            requirement=requirement or symptoms,
+            slot_id=slot_id,
+            appointment_type=appointment_type,
+            booking_source=BookingSource.ONLINE.value,
             symptoms=symptoms,
-            status=AppointmentStatus.CONFIRMED.value,
-            scheduled_at=slot.starts_at,
-            scheduled_end=scheduled_end,
-            priority_level="NORMAL",
-            booking_source="ONLINE",
-            created_by_user_id=patient.user_id,
+            requirement=requirement,
             created_by_role="patient",
-            created_at=datetime.now(timezone.utc)
+            priority_level="NORMAL",
+            auto_check_in=False,
+            allow_emergency_override=False,
+            run_queue_events=False,
         )
-        db.add(appointment)
-        db.flush()
-
-        # 4. Assign queue token and position
-        QueueManager.assign_queue_position(db, appointment)
-
-        # 5. Add status history
-        db.add(AppointmentHistory(
-            appointment_id=appointment.id,
-            status="CONFIRMED",
-            note=f"Booked via AI Appointment Engine ({app_type})",
-            changed_by_user_id=patient.user_id,
-            changed_by_role="patient",
-        ))
-
-        # Notify the attending doctor via existing Notification mechanism
-        if doctor.user_id:
-            from app.models.appointment import Notification
-            pat_label = patient.full_name or "Patient"
-            db.add(Notification(
-                user_id=doctor.user_id,
-                title=f"New Appointment Booked ({apt_code})",
-                message=(
-                    f"{pat_label} booked a {app_type} slot for "
-                    f"{slot.starts_at.strftime('%d %b %Y %I:%M %p')}. "
-                    f"{f'Symptoms: {symptoms}' if symptoms else ''}"
-                ).strip(),
-                category="APPOINTMENT_REQUEST",
-                priority="HIGH",
-                related_entity_type="Appointment",
-                related_entity_id=appointment.id,
-            ))
-
-        db.commit()
-        db.refresh(appointment)
-        return True, "Appointment confirmed successfully.", appointment
+        return ok, msg, apt
 
     @classmethod
     def get_admin_ai_metrics(cls, db: Session) -> Dict[str, Any]:

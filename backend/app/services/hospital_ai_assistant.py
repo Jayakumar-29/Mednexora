@@ -72,11 +72,13 @@ class HospitalAIAssistant:
         ctx = context or {}
         lang_meta = resolve_language(ctx.get("language"), message)
 
-        # 1. Clinical safety & emergency check
+        # 1. Clinical safety & emergency check (including pre-classifier red-flag & self-harm crisis)
         safety_emg, safety_symptom = ClinicalSafetyInterceptor.evaluate(message)
         msg_lower = message.lower()
         keyword_emg = any(term in msg_lower for term in _EMERGENCY_KEYWORDS)
-        is_emergency = bool(safety_emg or keyword_emg)
+        from app.ai.clinical_engine import detect_red_flag_emergency
+        red_flag_hit = detect_red_flag_emergency(message)
+        is_emergency = bool(safety_emg or keyword_emg or red_flag_hit)
 
         # 2. Gather live DB facts (hospitals, doctors, free slots, patient appointments/waits, clinical engine)
         live_facts = cls._gather_live_context(
@@ -788,13 +790,26 @@ class HospitalAIAssistant:
             initial_care = clinical.get("initial_care") or clinical.get("general_management") or "Rest, stay hydrated, and arrange a doctor evaluation."
             usual_tx = clinical.get("usual_treatment") or ", ".join(clinical.get("suggested_treatments") or ["Clinical Consultation", "Vital Signs & Lab Workup"])
             red_flags = clinical.get("when_to_seek_care") or "Seek urgent emergency care for chest pain, breathing trouble, high persistent fever, confusion, or severe bleeding."
+            follow_up_q = clinical.get("follow_up_question")
+            is_crisis = bool(clinical.get("crisis_alert"))
+            crisis_helpline = clinical.get("crisis_helpline") or "Tele-MANAS 14416 & Emergency 112"
+
+            if is_crisis:
+                sections.append(
+                    "### IMMEDIATE MENTAL HEALTH & CRISIS SUPPORT\n"
+                    f"- **24x7 Helplines:** **{crisis_helpline}**\n"
+                    "- Please call **Tele-MANAS 14416** (toll-free mental health support across India) or **Emergency 112** immediately, or reach the nearest hospital emergency desk.\n"
+                    f"- **Recommended Department:** **{dept}**"
+                )
+                key_points.insert(0, "CRISIS SUPPORT: Call Tele-MANAS 14416 or Emergency 112 immediately.")
 
             sections.append(
                 f"### Clinical Care & Hospital Navigation Guidance\n"
                 f"- **Matched Health Focus:** {matched_cond}\n"
                 f"- **Recommended Hospital Department:** **{dept}**\n"
                 f"- **Triage Urgency:** {urgency}\n"
-                f"- **Possible Causes:** {causes}\n"
+                + (f"- **Clarifying Follow-Up Needed:** {follow_up_q}\n" if follow_up_q else "")
+                + f"- **Possible Causes:** {causes}\n"
                 f"- **Safe Initial Care While Waiting for Your Visit:** {initial_care}\n"
                 f"- **What the Hospital Typically Evaluates / Treats:** {usual_tx}\n"
                 f"- **Emergency Warning Signs (Seek Immediate Care If Present):** {red_flags}\n\n"

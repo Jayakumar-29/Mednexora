@@ -138,7 +138,7 @@ export default function LocationMap({
               </h3>
               {selectedHospital.emergency_available && (
                 <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-600 text-white">
-                  24/7 EMERGENCY
+                  EMERGENCY (DEMO DATA)
                 </span>
               )}
             </div>
@@ -160,7 +160,7 @@ export default function LocationMap({
               )}
               {selectedHospital.total_beds && (
                 <span className="flex items-center gap-1">
-                  <Bed className="w-3.5 h-3.5" /> {selectedHospital.total_beds} Beds
+                  <Bed className="w-3.5 h-3.5" /> {selectedHospital.total_beds} Beds (Demo)
                 </span>
               )}
               {selectedHospital.phone && (

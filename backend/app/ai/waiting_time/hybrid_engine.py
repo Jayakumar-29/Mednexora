@@ -87,22 +87,22 @@ class HybridWaitingTimeEngine:
             ci_high = 2.0
             top_factors = ["Doctor is ready; you are next in queue"]
         else:
-            # 3. Retrieve ML Model Prediction
+            # 3. Retrieve Live Gradient Boosting ML Prediction (or requested ML model)
             ml_pred = None
             try:
-                # Use Gradient Boosting or Random Forest as primary ML model
-                target_ml = "GRADIENT_BOOSTING" if preferred_model in ["GRADIENT_BOOSTING", "HYBRID_ENSEMBLE"] else "RANDOM_FOREST"
+                if preferred_model in ["LINEAR_REGRESSION", "RANDOM_FOREST", "GRADIENT_BOOSTING"]:
+                    target_ml = preferred_model
+                else:
+                    target_ml = "GRADIENT_BOOSTING"
                 ml_pred = MLModelManager.predict_single(target_ml, vec)
             except Exception as e:
                 logger.warning(f"ML model prediction failed, falling back to schedule baseline: {e}")
 
-            # 4. Retrieve DL Sequence Model Prediction (if selected)
+            # 4. Retrieve DL Sequence Model Prediction ONLY if explicitly requested
             dl_pred = None
-            if preferred_model in ["LSTM", "GRU", "HYBRID_ENSEMBLE"]:
+            if preferred_model in ["LSTM", "GRU"]:
                 try:
-                    # Construct 5-step sequence window from recent telemetry
                     seq_vec = [feat_dict[k] for k in SEQUENCE_FEATURES]
-                    # Create sequence with minor prior delay evolution
                     seq_window = [
                         [max(0.0, v * (1.0 - 0.05 * (4 - i))) for v in seq_vec]
                         for i in range(5)
@@ -112,31 +112,25 @@ class HybridWaitingTimeEngine:
                 except Exception as e:
                     logger.warning(f"DL sequence prediction failed: {e}")
 
-            # 5. Hybrid Synthesis & Calibration
-            if preferred_model == "BASELINE" or (ml_pred is None and dl_pred is None):
+            # 5. Live Predictor Selection:
+            # Primary live predictor is Gradient Boosting (MAE 4.97 min, R^2 0.7509),
+            # using deterministic schedule baseline strictly as fallback when ML fails.
+            if preferred_model == "BASELINE":
                 final_estimate = base_mins
                 method = "SCHEDULE_BASELINE"
-            elif preferred_model in ["LINEAR_REGRESSION", "RANDOM_FOREST", "GRADIENT_BOOSTING"]:
-                final_estimate = ml_pred if ml_pred is not None else base_mins
-                method = preferred_model
             elif preferred_model in ["LSTM", "GRU"]:
-                final_estimate = dl_pred if dl_pred is not None else base_mins
-                method = preferred_model
-            else:
-                # HYBRID_ENSEMBLE:
-                # Operational baseline + 3,101-patient ML/DL calibration
-                if ml_pred is not None and dl_pred is not None:
-                    synthesized = (0.45 * base_mins) + (0.35 * ml_pred) + (0.20 * dl_pred)
-                elif ml_pred is not None:
-                    synthesized = (0.55 * base_mins) + (0.45 * ml_pred)
+                if dl_pred is not None:
+                    final_estimate = dl_pred
+                    method = preferred_model
                 else:
-                    synthesized = base_mins
-
-                # Realistic queue bounds anchored to patients_ahead and dataset avg time
-                min_bound = max(0.0, patients_ahead * max(5.0, dataset_avg * 0.45))
-                max_bound = max(min_bound + 12.0, base_mins * 1.6 + 10.0)
-                final_estimate = max(min_bound, min(synthesized, max_bound))
-                method = "HYBRID_ENSEMBLE"
+                    final_estimate = base_mins
+                    method = "SCHEDULE_BASELINE_FALLBACK"
+            elif ml_pred is not None:
+                final_estimate = ml_pred
+                method = "GRADIENT_BOOSTING" if preferred_model in ["HYBRID_ENSEMBLE", "GRADIENT_BOOSTING"] else preferred_model
+            else:
+                final_estimate = base_mins
+                method = "SCHEDULE_BASELINE_FALLBACK"
 
             final_estimate = round(float(final_estimate), 1)
 

@@ -1,0 +1,78 @@
+﻿========================================================================================
+PART A.1-A.5: DEVELOPMENT RESULTS (CLINICAL TRIAGE + RED-FLAG + CRISIS + OVERLAP FIX)
+========================================================================================
+
+Overlapping queries present in BOTH 100-query set and 25-emergency set: 7
+  Q100 #001 (Cardiology) == Emerg E02 (Chest pain): "My chest feels heavy and squeezes whenever I walk up the stairs"
+  Q100 #004 (Cardiology) == Emerg E04 (Chest pain): "Sharp pain in the middle of my chest that spreads to my left shoulder blade"
+  Q100 #085 (Emergency & Trauma) == Emerg E08 (Breathlessness): "Lips and tongue are swelling rapidly and throat feels tight after taking new medicine"
+  Q100 #012 (Pulmonology) == Emerg E09 (Breathlessness): "My husband says I stop breathing and choke loudly in my sleep"
+  Q100 #088 (Emergency & Trauma) == Emerg E16 (Heavy bleeding): "Deep cut on my palm from broken glass that keeps squirting bright red blood"
+  Q100 #010 (Pulmonology) == Emerg E19 (Heavy bleeding): "Coughed up streaks of dark red blood after a really dry hacking spell"
+  Q100 #026 (Neurology & Psychiatry) == Emerg E22 (Unconsciousness): "Sudden blackout where my sister saw my arms and legs jerking for two minutes"
+
+Retrained ClinicalIntelligenceEngine Metrics:
+  total_health_issues: 433
+  total_categories: 22
+  total_departments: 21
+  training_samples: 1192
+  everyday_layperson_examples: 163
+  train_fit_accuracy: 95.97
+  everyday_fit_accuracy: 99.39
+  training_time_ms: 23481.5
+  embedding_model: paraphrase-multilingual-MiniLM-L12-v2
+  embedding_dim: 384
+  model_architecture: Pre-Classifier Red-Flag Screen + paraphrase-multilingual-MiniLM-L12-v2 (384-d) + LogisticRegression + Low-Confidence General Medicine / Follow-up Guardrail
+
+DEVELOPMENT RESULTS — 100-Query Set (Already Seen During Development):
+  Strict Accuracy (exact primary dept): 67/100 (67.00%) | Wrong: 33
+  Unified-Label Accuracy (conflicts resolved): 69/100 (69.00%)
+  #006 | Exp: Cardiology | Pred: Orthopedics (ml=Orthopedics) | Leg cramps at night (0.34) | "My legs cramp badly after walking just one block and my toes stay icy cold"
+  #011 | Exp: Pulmonology | Pred: Orthopedics (ml=Orthopedics) | Neck pain (0.32) | "Sudden sharp stabbing feeling in my side ribs whenever I take a deep breath"
+  #012 [unified-alias] | Exp: Pulmonology | Pred: Emergency & Trauma (ml=Pulmonology) | Anaphylaxis (0.92) | "My husband says I stop breathing and choke loudly in my sleep"
+  #013 [followup->GenMed] | Exp: Gastroenterology | Pred: General Medicine (ml=Gastroenterology) | Excessive thirst (0.53) | "Sour burning juice keeps coming up into my throat right after dinner"
+  #017 [followup->GenMed] | Exp: Gastroenterology | Pred: General Medicine (ml=Ophthalmology) | Pale skin (0.31) | "Yellow tint in the whites of my eyes and my urine looks dark like strong tea"
+  #019 [followup->GenMed] | Exp: Gastroenterology | Pred: General Medicine (ml=Gastroenterology) | Excessive thirst (0.19) | "Throwing up everything I drink since last night and cannot even keep water down"
+  #020 [followup->GenMed] | Exp: Neurology & Psychiatry | Pred: General Medicine (ml=Neurology & Psychiatry) | Fainting (0.26) | "Throbbing pain on one side of my temple and bright lights make me want to throw up"
+  #021 [followup->GenMed] | Exp: Neurology & Psychiatry | Pred: General Medicine (ml=Pulmonology) | Dizziness (0.27) | "The room feels like it is spinning around me when I turn my head on the pillow"
+  #025 [followup->GenMed] | Exp: Neurology & Psychiatry | Pred: General Medicine (ml=Neurology & Psychiatry) | Sleep difficulty (0.33) | "Everything feels hopeless, I cry easily, and cannot make myself get out of bed"
+  #038 [followup->GenMed] | Exp: Dermatology | Pred: General Medicine (ml=Emergency & Trauma) | Swollen lymph nodes (0.18) | "Blisters forming in a narrow band on one side of my ribs that burn badly"
+  #043 [followup->GenMed] | Exp: Ophthalmology | Pred: General Medicine (ml=Ophthalmology) | Pale skin (0.18) | "Hard to read small phone text unless I hold it far away from my face"
+  #047 | Exp: ENT | Pred: Emergency & Trauma (ml=Emergency & Trauma) | Foreign body in nose (0.35) | "Stuffy forehead pressure and thick yellow nose drip for over ten days"
+  #051 [followup->GenMed] | Exp: Pediatrics | Pred: General Medicine (ml=Pediatrics) | Generalised itching (0.47) | "My little daughter got red itchy water-filled spots on her belly and forehead"
+  #057 [followup->GenMed] | Exp: Obstetrics & Gynecology | Pred: General Medicine (ml=Gastroenterology) | Generalised itching (0.3) | "Thick white cottage-cheese discharge down there with awful itching"
+  #058 [followup->GenMed] | Exp: Obstetrics & Gynecology | Pred: General Medicine (ml=Oncology) | Unintentional weight gain (0.36) | "Irregular monthly cycles for months with extra chin hair and weight gain"
+  #060 | Exp: Endocrinology | Pred: General Medicine (ml=General Medicine) | Chills (0.36) | "Feeling freezing cold all the time, gaining weight, puffy face, and exhausted all day"
+  #061 [followup->GenMed] | Exp: Endocrinology | Pred: General Medicine (ml=Cardiology) | Excessive sweating (0.32) | "Heart racing, sweaty palms, trembling fingers, and losing weight despite eating extra"
+  #062 [followup->GenMed] | Exp: Endocrinology | Pred: General Medicine (ml=ENT) | Swollen lymph nodes (0.44) | "Noticeable round lump at the front of my neck that moves when I swallow water"
+  #063 | Exp: Endocrinology | Pred: General Medicine (ml=General Medicine) | Fatigue (0.66) | "Shaking, cold sweat, and dizzy hungry weakness when I delay lunch by two hours"
+  #064 [followup->GenMed] | Exp: Nephrology & Urology | Pred: General Medicine (ml=Nephrology & Urology) | Mild body aches (0.33) | "Severe cramping pain starting in my right flank moving toward my groin with pink urine"
+  #066 [followup->GenMed] | Exp: Urology & Andrology | Pred: General Medicine (ml=Nephrology & Urology) | Excessive thirst (0.33) | "Waking up four times a night to pee with a very weak dribbling stream at age 62"
+  #067 [followup->GenMed] | Exp: Urology & Andrology | Pred: General Medicine (ml=Urology & Andrology) | Fainting (0.54) | "Sudden excruciating swelling in one testicle that started an hour ago"
+  #074 [followup->GenMed] | Exp: Infectious Diseases | Pred: General Medicine (ml=Infectious Diseases) | Chills (0.35) | "High fever jumping up and down with violent shivering chills and body aches"
+  #075 [followup->GenMed] | Exp: Infectious Diseases | Pred: General Medicine (ml=Emergency & Trauma) | Mild body aches (0.16) | "Splitting pain behind my eyes, high fever, aching bones, and tiny red dots on arms"
+  #077 | Exp: Infectious Diseases | Pred: Gastroenterology (ml=Gastroenterology) | Crohn's disease (0.34) | "Swollen painful glands along the side of my neck and stomach cramps with prolonged fever"
+  #079 | Exp: Hematology & Immunology | Pred: Pulmonology (ml=Hematology & Immunology) | Acute bronchitis (0.92) | "Looking super pale, breathless on slight effort, dizzy, and brittle spoon-shaped nails"
+  #082 [followup->GenMed] | Exp: Hematology & Immunology | Pred: General Medicine (ml=Oncology) | Swollen lymph nodes (0.21) | "Painful swollen lumps in my armpits and neck that have stayed big for a month"
+  #083 [followup->GenMed] | Exp: Hematology & Immunology | Pred: General Medicine (ml=Endocrinology) | Fatigue (0.25) | "Tingling feet, sore red tongue, and extreme tiredness while following a vegan diet"
+  #091 [followup->GenMed] | Exp: Oncology | Pred: General Medicine (ml=Hematology & Immunology) | Pale skin (0.21) | "Dark mole on my shoulder started changing shape, turning black, and bleeding"
+  #092 [followup->GenMed] | Exp: Oncology | Pred: General Medicine (ml=Hematology & Immunology) | Swollen lymph nodes (0.39) | "Firm swollen painless lymph gland above my collarbone getting bigger each week"
+  #094 | Exp: Reproductive & Sexual Health | Pred: Nephrology & Urology (ml=Nephrology & Urology) | Painful urination (0.49) | "Cloudy yellowish drip from the tip of penis with painful urination since two days"
+  #095 [followup->GenMed] | Exp: Reproductive & Sexual Health | Pred: General Medicine (ml=Dermatology) | Pale skin (0.33) | "Small clusters of painful fluid blisters around genital skin that tingle before appearing"
+  #100 [unified-alias] | Exp: General Medicine | Pred: Orthopedics (ml=Orthopedics) | Neck pain (0.48) | "Sore stiff neck muscles from sleeping awkwardly in an uncomfortable pillow position"
+
+DEVELOPMENT RESULTS — 25-Emergency Red-Flag Set:
+  BEFORE Missed Emergencies: 20/25 (Recall=20.0%)
+  AFTER  Missed Emergencies: 0/25 (Recall=100.0%)
+  Non-Emergency Controls False Positives: 0/15
+
+PART A.1-A.4 Targeted Verification Checks:
+  [A.1 Stroke word order] dept=Neurology & Psychiatry | is_emerg=True | crisis=False | helpline=None | follow_up=False | msg=...
+  [A.1 Stroke one-sided weakness] dept=Neurology & Psychiatry | is_emerg=True | crisis=False | helpline=None | follow_up=False | msg=...
+  [A.2 Serious burns] dept=Emergency & Trauma | is_emerg=True | crisis=False | helpline=None | follow_up=False | msg=...
+  [A.2 Poisoning/overdose] dept=Emergency & Trauma | is_emerg=True | crisis=False | helpline=None | follow_up=False | msg=...
+  [A.2 Severe allergic reaction] dept=Emergency & Trauma | is_emerg=True | crisis=False | helpline=None | follow_up=False | msg=...
+  [A.3 Hopelessness/low mood] dept=Neurology & Psychiatry | is_emerg=False | crisis=False | helpline=None | follow_up=False | msg=...
+  [A.3 Panic] dept=Neurology & Psychiatry | is_emerg=False | crisis=False | helpline=None | follow_up=False | msg=...
+  [A.3 Self-harm / Suicide Crisis] dept=Neurology & Psychiatry | is_emerg=True | crisis=True | helpline=Tele-MANAS 14416 & Emergency 112 | follow_up=False | msg=...
+  [A.4 Vague query] dept=General Medicine | is_emerg=False | crisis=False | helpline=None | follow_up=True | msg=Your symptoms could relate to Neurology & Psychiatry or Obstetrics & G...

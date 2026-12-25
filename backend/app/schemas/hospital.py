@@ -156,6 +156,10 @@ class HospitalSearchResponse(BaseModel):
     suggested_treatments: List[str] = []
     related_issues: List[Dict[str, Any]] = []
     is_emergency: bool = False
+    needs_follow_up: bool = False
+    follow_up_question: Optional[str] = None
+    crisis_alert: bool = False
+    crisis_helpline: Optional[str] = None
     navigation_disclaimer: str
     total_results: int
     hospitals: List[HospitalOut]

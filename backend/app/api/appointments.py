@@ -20,6 +20,7 @@ from app.schemas.appointment import (
 )
 from app.ai.appointment_engine.scheduler import AppointmentScheduler
 from app.ai.appointment_engine.appointment_recommender import AppointmentRecommender
+from app.ai.appointment_engine.slot_allocator import cancel_slot_and_appointment_atomically
 from app.ai.appointment_engine.wait_time import WaitTimePredictor
 from app.ai.appointment_engine.slot_optimizer import SlotOptimizer
 from app.ai.waiting_time.features import FeatureEngineeringService
@@ -351,41 +352,20 @@ def cancel_appointment(
     patient: Patient = Depends(get_current_patient),
     db: Session = Depends(get_db)
 ):
-    """Cancels an appointment and frees up the slot for other patients."""
-    apt = db.query(Appointment).filter(
-        Appointment.id == appointment_id,
-        Appointment.patient_id == patient.id
-    ).first()
-
-    if not apt:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Appointment not found.")
-
-    if apt.status in [AppointmentStatus.COMPLETED.value, AppointmentStatus.CANCELLED.value]:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Cannot cancel appointment with status {apt.status}.")
-
-    apt.status = AppointmentStatus.CANCELLED.value
-    if apt.slot:
-        apt.slot.status = SlotStatus.AVAILABLE.value
-        apt.slot.booked_count = max(0, apt.slot.booked_count - 1)
-
-    if apt.queue_entry:
-        apt.queue_entry.queue_status = "CANCELLED"
-
-    if apt.doctor and apt.doctor.user_id:
-        from app.models.appointment import Notification
-        pat_label = patient.full_name or "Patient"
-        db.add(Notification(
-            user_id=apt.doctor.user_id,
-            title=f"Appointment Cancelled ({apt.appointment_code})",
-            message=f"{pat_label} cancelled their appointment scheduled for {apt.scheduled_at.strftime('%d %b %Y %I:%M %p')}.",
-            category="APPOINTMENT_CANCELLED",
-            priority="NORMAL",
-            related_entity_type="Appointment",
-            related_entity_id=apt.id,
-        ))
-
-    db.commit()
-    return {"success": True, "message": "Appointment cancelled successfully."}
+    """Cancels an appointment and atomically frees the slot via shared allocator."""
+    ok, msg, code, _apt = cancel_slot_and_appointment_atomically(
+        db,
+        appointment_id=appointment_id,
+        next_status=AppointmentStatus.CANCELLED.value,
+        reason="Cancelled by patient",
+        patient_id=patient.id,
+        actor_user_id=patient.user_id,
+        actor_role="patient",
+        run_queue_events=True,
+    )
+    if not ok:
+        raise HTTPException(status_code=code if code >= 400 else status.HTTP_400_BAD_REQUEST, detail=msg)
+    return {"success": True, "message": msg}
 
 
 @router.get("/doctor/{doctor_id}/slots", response_model=List[SlotOut])

@@ -3,6 +3,11 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from app.models.appointment import Appointment, AppointmentHistory, AppointmentQueue, AppointmentSlot, AppointmentStatus, SlotStatus
 from app.models.user import Patient
+from app.ai.appointment_engine.slot_allocator import (
+    cancel_slot_and_appointment_atomically,
+    reschedule_slot_and_appointment_atomically,
+    reserve_slot_and_book_atomically,
+)
 from app.services.slot_service import SlotService
 from app.services.waiting_time_service import WaitingTimeService
 
@@ -28,61 +33,52 @@ class AppointmentService:
 
     @classmethod
     def create(cls, db: Session, patient: Patient, hospital_id: int, doctor_id: int, slot_id: int, department: str, requirement: str | None):
-        slot = db.query(AppointmentSlot).filter(AppointmentSlot.id == slot_id, AppointmentSlot.doctor_id == doctor_id).with_for_update().first()
-        if not slot or not slot.doctor.user.is_active or slot.availability.status not in ("ACTIVE", "EMERGENCY_DUTY"):
-            raise HTTPException(status_code=400, detail="This doctor is unavailable for the selected slot.")
-        if slot.status != SlotStatus.AVAILABLE.value or SlotService.remaining(slot) < 1:
-            raise HTTPException(status_code=409, detail="This slot is no longer available. Please choose another time.")
-        if slot.doctor.hospital_id != hospital_id:
-            raise HTTPException(status_code=400, detail="Selected doctor does not belong to this hospital.")
-        appointment = Appointment(
-            appointment_code=cls._code(), patient_id=patient.id, hospital_id=hospital_id,
-            doctor_id=doctor_id, slot_id=slot.id, department=department, requirement=requirement,
-            scheduled_at=slot.starts_at,
+        ok, msg, code, apt = reserve_slot_and_book_atomically(
+            db,
+            patient_id=patient.id,
+            slot_id=slot_id,
+            hospital_id=hospital_id,
+            doctor_id=doctor_id,
+            requirement=requirement,
+            symptoms=requirement,
+            booking_source="ONLINE",
+            created_by_user_id=patient.user_id,
+            created_by_role="patient",
+            run_queue_events=False,
         )
-        slot.booked_count += 1
-        if SlotService.remaining(slot) == 0:
-            slot.status = SlotStatus.BOOKED.value
-        db.add(appointment)
-        db.flush()
-        position = db.query(Appointment).filter(
-            Appointment.doctor_id == doctor_id, Appointment.status == AppointmentStatus.CONFIRMED.value,
-            Appointment.scheduled_at <= slot.starts_at,
-        ).count()
-        queue = AppointmentQueue(appointment_id=appointment.id, token=f"A-{position:02d}", queue_position=position, estimated_wait_minutes=max(position - 1, 0) * 15)
-        db.add(queue)
-        db.add(AppointmentHistory(appointment_id=appointment.id, status=AppointmentStatus.CONFIRMED.value, note="Appointment confirmed after slot validation."))
-        db.commit(); db.refresh(appointment)
-        return cls._serialize(db, appointment)
+        if not ok or apt is None:
+            raise HTTPException(status_code=code if code >= 400 else 409, detail=msg)
+        return cls._serialize(db, apt)
 
     @classmethod
     def cancel(cls, db: Session, patient: Patient, appointment_id: int):
-        appointment = db.query(Appointment).filter(Appointment.id == appointment_id, Appointment.patient_id == patient.id).first()
-        if not appointment:
-            raise HTTPException(status_code=404, detail="Appointment not found.")
-        if appointment.status != AppointmentStatus.CONFIRMED.value:
-            raise HTTPException(status_code=400, detail="Only confirmed appointments can be cancelled.")
-        appointment.status = AppointmentStatus.CANCELLED.value
-        if appointment.slot:
-            appointment.slot.booked_count = max(0, appointment.slot.booked_count - 1)
-            appointment.slot.status = SlotStatus.AVAILABLE.value
-        db.add(AppointmentHistory(appointment_id=appointment.id, status=AppointmentStatus.CANCELLED.value, note="Cancelled by patient; slot released."))
-        db.commit(); db.refresh(appointment)
-        return cls._serialize(db, appointment)
+        ok, msg, code, apt = cancel_slot_and_appointment_atomically(
+            db,
+            appointment_id=appointment_id,
+            next_status=AppointmentStatus.CANCELLED.value,
+            reason="Cancelled by patient; slot released.",
+            patient_id=patient.id,
+            actor_user_id=patient.user_id,
+            actor_role="patient",
+            allowed_current_statuses=(AppointmentStatus.CONFIRMED.value,),
+            run_queue_events=False,
+        )
+        if not ok or apt is None:
+            raise HTTPException(status_code=code if code >= 400 else 400, detail=msg)
+        return cls._serialize(db, apt)
 
     @classmethod
     def reschedule(cls, db: Session, patient: Patient, appointment_id: int, slot_id: int):
-        old = db.query(Appointment).filter(Appointment.id == appointment_id, Appointment.patient_id == patient.id).first()
-        if not old or old.status != AppointmentStatus.CONFIRMED.value:
-            raise HTTPException(status_code=404, detail="A confirmed appointment was not found.")
-        new_slot = db.query(AppointmentSlot).filter(AppointmentSlot.id == slot_id, AppointmentSlot.doctor_id == old.doctor_id).with_for_update().first()
-        if not new_slot or new_slot.status != SlotStatus.AVAILABLE.value or SlotService.remaining(new_slot) < 1:
-            raise HTTPException(status_code=409, detail="The requested new slot is unavailable.")
-        if old.slot:
-            old.slot.booked_count = max(0, old.slot.booked_count - 1); old.slot.status = SlotStatus.AVAILABLE.value
-        new_slot.booked_count += 1
-        if SlotService.remaining(new_slot) == 0: new_slot.status = SlotStatus.BOOKED.value
-        old.slot_id = new_slot.id; old.scheduled_at = new_slot.starts_at
-        db.add(AppointmentHistory(appointment_id=old.id, status=AppointmentStatus.CONFIRMED.value, note="Appointment rescheduled; old slot released."))
-        db.commit(); db.refresh(old)
-        return cls._serialize(db, old)
+        ok, msg, code, apt = reschedule_slot_and_appointment_atomically(
+            db,
+            appointment_id=appointment_id,
+            new_slot_id=slot_id,
+            reason="Appointment rescheduled; old slot released.",
+            patient_id=patient.id,
+            actor_user_id=patient.user_id,
+            actor_role="patient",
+            run_queue_events=False,
+        )
+        if not ok or apt is None:
+            raise HTTPException(status_code=code if code >= 400 else 409, detail=msg)
+        return cls._serialize(db, apt)
