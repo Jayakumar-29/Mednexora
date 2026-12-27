@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.ai.clinical_engine import ClinicalIntelligenceEngine
 from app.ai.waiting_time.hybrid_engine import HybridWaitingTimeEngine
@@ -435,9 +435,9 @@ class HospitalAIAssistant:
             db.query(Hospital)
             .filter(Hospital.id.in_(selected_ids))
             .options(
-                joinedload(Hospital.departments).joinedload(Department.treatments),
-                joinedload(Hospital.doctors),
-                joinedload(Hospital.facilities),
+                selectinload(Hospital.departments).selectinload(Department.treatments),
+                selectinload(Hospital.doctors),
+                selectinload(Hospital.facilities),
             )
             .all()
             if selected_ids
