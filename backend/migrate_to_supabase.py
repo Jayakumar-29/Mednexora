@@ -69,6 +69,7 @@ def main() -> None:
     BATCH_SIZE = 500
 
     with pg_engine.begin() as pg_conn:
+        valid_ids_by_table: dict[str, set] = {}
         for table in Base.metadata.sorted_tables:
             tname = table.name
             sq_cur.execute(f'PRAGMA table_info("{tname}")')
@@ -79,20 +80,43 @@ def main() -> None:
             sq_cur.execute(f'SELECT {sel_sql} FROM "{tname}"')
             rows = sq_cur.fetchall()
             if not rows:
+                valid_ids_by_table[tname] = set()
                 print(f"  {tname:36s} -> 0 rows (skipped)")
                 continue
 
-            for i in range(0, len(rows), BATCH_SIZE):
-                batch = rows[i:i + BATCH_SIZE]
-                records = [
-                    {col_names[idx]: _coerce_value(v, cols[idx].type) for idx, v in enumerate(r)}
-                    for r in batch
-                ]
-                stmt = pg_insert(table).values(records).on_conflict_do_nothing()
+            # Precompute FK column checks so legacy SQLite orphans never violate Postgres FK integrity
+            fk_checks = []
+            for idx, col in enumerate(cols):
+                for fk in col.foreign_keys:
+                    parent_table = fk.column.table.name
+                    if parent_table in valid_ids_by_table and fk.column.name == "id":
+                        fk_checks.append((idx, col.name, col.nullable, parent_table))
+
+            cleaned_records = []
+            skipped_orphans = 0
+            for r in rows:
+                rec = {col_names[idx]: _coerce_value(v, cols[idx].type) for idx, v in enumerate(r)}
+                drop = False
+                for idx, cname, is_nullable, ptable in fk_checks:
+                    val = rec[cname]
+                    if val is not None and val not in valid_ids_by_table[ptable]:
+                        if is_nullable:
+                            rec[cname] = None
+                        else:
+                            drop = True
+                            break
+                if drop:
+                    skipped_orphans += 1
+                    continue
+                cleaned_records.append(rec)
+
+            for i in range(0, len(cleaned_records), BATCH_SIZE):
+                batch = cleaned_records[i:i + BATCH_SIZE]
+                stmt = pg_insert(table).values(batch).on_conflict_do_nothing()
                 pg_conn.execute(stmt)
 
-            # Reset SERIAL sequence for `id` column if present
             if "id" in col_names:
+                valid_ids_by_table[tname] = {rec["id"] for rec in cleaned_records if rec.get("id") is not None}
                 pg_conn.execute(
                     text(
                         f"SELECT setval(pg_get_serial_sequence('\"{tname}\"', 'id'), "
@@ -100,8 +124,9 @@ def main() -> None:
                     )
                 )
 
-            total_copied += len(rows)
-            print(f"  {tname:36s} -> {len(rows):6d} rows synced")
+            total_copied += len(cleaned_records)
+            note = f" ({skipped_orphans} orphan(s) skipped)" if skipped_orphans else ""
+            print(f"  {tname:36s} -> {len(cleaned_records):6d} rows synced{note}")
 
     sq_conn.close()
     print(f"\nDONE! Synced {total_copied} total rows across all 49 tables to Supabase PostgreSQL.")
