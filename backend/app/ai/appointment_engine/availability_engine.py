@@ -58,21 +58,19 @@ class AvailabilityEngine:
             DoctorAvailability.available_date == target_date
         ).first()
 
-        # If explicit daily record exists, honor it strictly; otherwise allow standard Mon-Sat hours
-        if avail:
-            if not avail.is_available or avail.status == DoctorStatus.ON_LEAVE.value:
-                return False, [], "Doctor is not scheduled on this day"
-            if avail.status == DoctorStatus.UNAVAILABLE.value:
-                return False, [], "Doctor is currently unavailable"
-            if avail.status == DoctorStatus.EMERGENCY_DUTY.value:
-                return False, [], "Doctor is currently on Emergency Duty"
-            raw_start = avail.start_time
-            raw_end = avail.end_time
-        else:
-            if target_date.strftime("%A") == "Sunday":
-                return False, [], "Closed on Sunday"
-            raw_start = "09:00"
-            raw_end = "17:00"
+        # Doctor slots MUST come from the doctor's explicit published free-time schedule.
+        # Do NOT invent predefined 09:00-17:00 slots when the doctor has not set availability.
+        if not avail:
+            return False, [], "Doctor has not published free time for this date yet"
+
+        if not avail.is_available or avail.status == DoctorStatus.ON_LEAVE.value:
+            return False, [], "Doctor is not scheduled on this day"
+        if avail.status == DoctorStatus.UNAVAILABLE.value:
+            return False, [], "Doctor is currently unavailable"
+        if avail.status == DoctorStatus.EMERGENCY_DUTY.value:
+            return False, [], "Doctor is currently on Emergency Duty"
+        raw_start = avail.start_time
+        raw_end = avail.end_time
 
         # 4. Parse start and end times
         try:

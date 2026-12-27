@@ -8,12 +8,16 @@ from app.schemas.user import PatientOut, PatientUpdate
 router = APIRouter(prefix="/patients", tags=["Patients"])
 
 
-@router.get("/me", response_model=PatientOut)
-def get_my_patient_profile(
-    current_patient: Patient = Depends(get_current_patient),
-    current_user: User = Depends(get_current_user)
-):
-    """Retrieve the current patient's profile details."""
+def _serialize_patient_out(current_patient: Patient, current_user: User) -> PatientOut:
+    import json as _json
+    def _load_dict(raw):
+        if not raw:
+            return None
+        try:
+            v = _json.loads(raw)
+            return v if isinstance(v, dict) else None
+        except Exception:
+            return None
     return PatientOut(
         id=current_patient.id,
         user_id=current_patient.user_id,
@@ -27,8 +31,28 @@ def get_my_patient_profile(
         gender=current_patient.gender,
         location=current_patient.location,
         latitude=current_patient.latitude,
-        longitude=current_patient.longitude
+        longitude=current_patient.longitude,
+        emergency_contact_name=getattr(current_patient, "emergency_contact_name", None),
+        emergency_contact_phone=getattr(current_patient, "emergency_contact_phone", None),
+        photo_url=getattr(current_patient, "photo_url", None),
+        preferred_language=getattr(current_patient, "preferred_language", "en") or "en",
+        allergies=getattr(current_patient, "allergies", None),
+        chronic_conditions=getattr(current_patient, "chronic_conditions", None),
+        past_surgeries=getattr(current_patient, "past_surgeries", None),
+        notification_prefs=_load_dict(getattr(current_patient, "notification_prefs_json", None)),
+        privacy_prefs=_load_dict(getattr(current_patient, "privacy_prefs_json", None)),
+        consent_ai_history=bool(getattr(current_patient, "consent_ai_history", False)),
+        consent_share_reports=bool(getattr(current_patient, "consent_share_reports", True)),
     )
+
+
+@router.get("/me", response_model=PatientOut)
+def get_my_patient_profile(
+    current_patient: Patient = Depends(get_current_patient),
+    current_user: User = Depends(get_current_user)
+):
+    """Retrieve the current patient's profile details."""
+    return _serialize_patient_out(current_patient, current_user)
 
 
 @router.put("/me", response_model=PatientOut)
@@ -38,7 +62,7 @@ def update_my_patient_profile(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Update profile fields such as full name, age, area, blood group, mobile number, and current location."""
+    """Update profile, emergency contacts, medical summary, and privacy/consent preferences."""
     if updates.full_name is not None:
         current_patient.full_name = updates.full_name
     if updates.age is not None:
@@ -59,31 +83,39 @@ def update_my_patient_profile(
         current_patient.latitude = updates.latitude
     if updates.longitude is not None:
         current_patient.longitude = updates.longitude
+    if updates.emergency_contact_name is not None:
+        current_patient.emergency_contact_name = updates.emergency_contact_name
+    if updates.emergency_contact_phone is not None:
+        current_patient.emergency_contact_phone = updates.emergency_contact_phone
+    if updates.photo_url is not None:
+        current_patient.photo_url = updates.photo_url
+    if updates.preferred_language is not None:
+        current_patient.preferred_language = updates.preferred_language
+    if updates.allergies is not None:
+        current_patient.allergies = updates.allergies
+    if updates.chronic_conditions is not None:
+        current_patient.chronic_conditions = updates.chronic_conditions
+    if updates.past_surgeries is not None:
+        current_patient.past_surgeries = updates.past_surgeries
+    if updates.notification_prefs is not None:
+        current_patient.notification_prefs_json = json.dumps(updates.notification_prefs)
+    if updates.privacy_prefs is not None:
+        current_patient.privacy_prefs_json = json.dumps(updates.privacy_prefs)
+    if updates.consent_ai_history is not None:
+        current_patient.consent_ai_history = bool(updates.consent_ai_history)
+    if updates.consent_share_reports is not None:
+        current_patient.consent_share_reports = bool(updates.consent_share_reports)
 
     db.commit()
     db.refresh(current_patient)
     db.refresh(current_user)
 
-    return PatientOut(
-        id=current_patient.id,
-        user_id=current_patient.user_id,
-        username=current_user.username,
-        mobile_number=current_user.mobile_number,
-        full_name=current_patient.full_name,
-        age=current_patient.age,
-        area=current_patient.area,
-        blood_group=current_patient.blood_group,
-        date_of_birth=current_patient.date_of_birth,
-        gender=current_patient.gender,
-        location=current_patient.location,
-        latitude=current_patient.latitude,
-        longitude=current_patient.longitude
-    )
+    return _serialize_patient_out(current_patient, current_user)
 
 
 # --- Patient Feedback & AI Sentiment Analysis ---
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
 from app.models.support import HospitalFeedback
@@ -468,3 +500,350 @@ def save_converted_prescription(
         "prescription_code": code,
         "prescription": rx_dict
     }
+
+
+# --- Patient Notification & Reminder Centre ---
+from app.models.appointment import Notification
+from app.models.doctor_portal import PatientClinicalRecord
+from app.models.patient_portal import MedicalReport
+
+
+@router.get("/notifications")
+def list_patient_notifications(
+    category: Optional[str] = None,
+    unread_only: bool = False,
+    current_patient: Patient = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    q = db.query(Notification).filter(Notification.user_id == current_patient.user_id)
+    if category and category.upper() != "ALL":
+        q = q.filter(Notification.category == category.upper())
+    if unread_only:
+        q = q.filter(Notification.is_read == 0)
+    rows = q.order_by(Notification.id.desc()).limit(100).all()
+    unread_count = (
+        db.query(Notification)
+        .filter(Notification.user_id == current_patient.user_id, Notification.is_read == 0)
+        .count()
+    )
+    return {
+        "unread_count": unread_count,
+        "notifications": [
+            {
+                "id": n.id,
+                "title": n.title,
+                "message": n.message,
+                "category": n.category,
+                "priority": getattr(n, "priority", "NORMAL") or "NORMAL",
+                "is_read": bool(n.is_read),
+                "related_entity_type": getattr(n, "related_entity_type", None),
+                "related_entity_id": getattr(n, "related_entity_id", None),
+                "created_at": n.created_at.isoformat() if n.created_at else None,
+            }
+            for n in rows
+        ],
+    }
+
+
+@router.put("/notifications/{notification_id}/read")
+def mark_patient_notification_read(
+    notification_id: int,
+    current_patient: Patient = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    n = db.query(Notification).filter(
+        Notification.id == notification_id,
+        Notification.user_id == current_patient.user_id,
+    ).first()
+    if not n:
+        raise HTTPException(status_code=404, detail="Notification not found.")
+    n.is_read = 1
+    db.commit()
+    return {"success": True}
+
+
+@router.put("/notifications/read-all")
+def mark_all_patient_notifications_read(
+    current_patient: Patient = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    db.query(Notification).filter(
+        Notification.user_id == current_patient.user_id,
+        Notification.is_read == 0,
+    ).update({Notification.is_read: 1}, synchronize_session=False)
+    db.commit()
+    return {"success": True}
+
+
+# --- Patient Chronological Medical Records & Doctor Sharing ---
+
+
+class PatientRecordCreatePayload(BaseModel):
+    record_type: str = Field(..., min_length=2, max_length=40)  # MEDICAL_HISTORY | ALLERGY | LAB_REPORT | IMAGING_SCAN | DISCHARGE_SUMMARY | SURGERY | TREATMENT
+    title: str = Field(..., min_length=2, max_length=200)
+    summary: Optional[str] = None
+    data: Optional[Dict[str, Any]] = None
+    is_critical: bool = False
+
+
+class ShareRecordPayload(BaseModel):
+    doctor_id: int
+
+
+@router.get("/medical-records")
+def get_patient_medical_records_timeline(
+    record_type: Optional[str] = None,
+    current_patient: Patient = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    """Unified chronological medical records: clinical entries, past consultations, prescriptions, and uploaded reports."""
+    rec_q = db.query(PatientClinicalRecord).filter(PatientClinicalRecord.patient_id == current_patient.id)
+    if record_type and record_type.upper() != "ALL":
+        rec_q = rec_q.filter(PatientClinicalRecord.record_type == record_type.upper())
+    clinical_rows = rec_q.order_by(PatientClinicalRecord.created_at.desc()).limit(100).all()
+
+    apts = (
+        db.query(Appointment)
+        .filter(Appointment.patient_id == current_patient.id)
+        .order_by(Appointment.scheduled_at.desc())
+        .limit(60)
+        .all()
+    )
+    reports = (
+        db.query(MedicalReport)
+        .filter(MedicalReport.patient_id == current_patient.id, MedicalReport.is_deleted.is_(False))
+        .order_by(MedicalReport.created_at.desc())
+        .limit(50)
+        .all()
+    )
+
+    records_out = []
+    for r in clinical_rows:
+        parsed_data = {}
+        if r.data_json:
+            try:
+                parsed_data = json.loads(r.data_json)
+            except Exception:
+                parsed_data = {}
+        records_out.append({
+            "id": f"CR-{r.id}",
+            "raw_id": r.id,
+            "source": "CLINICAL_RECORD",
+            "record_type": r.record_type,
+            "title": r.title,
+            "summary": r.summary,
+            "doctor_name": r.doctor.full_name if r.doctor else None,
+            "doctor_id": r.doctor_id,
+            "is_critical": r.is_critical,
+            "data": parsed_data,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        })
+
+    if not record_type or record_type.upper() in ("ALL", "CONSULTATION", "PRESCRIPTION", "DISCHARGE_SUMMARY"):
+        for a in apts:
+            if a.status == AppointmentStatus.COMPLETED.value or a.prescription or a.diagnosis:
+                records_out.append({
+                    "id": f"APT-{a.id}",
+                    "raw_id": a.id,
+                    "source": "CONSULTATION",
+                    "record_type": "CONSULTATION",
+                    "title": f"{a.department} Consultation · {a.diagnosis or a.symptoms or a.appointment_code}",
+                    "summary": a.consultation_instructions or a.requirement or "Completed outpatient consultation.",
+                    "doctor_name": a.doctor.full_name if a.doctor else "Specialist",
+                    "doctor_id": a.doctor_id,
+                    "hospital_name": a.hospital.name if a.hospital else "Hospital",
+                    "is_critical": bool(a.is_emergency),
+                    "data": {"appointment_code": a.appointment_code, "follow_up_date": a.follow_up_date, "has_prescription": bool(a.prescription)},
+                    "created_at": (a.actual_consultation_end or a.scheduled_at or a.created_at).isoformat(),
+                })
+
+    if not record_type or record_type.upper() in ("ALL", "LAB_REPORT", "IMAGING_SCAN", "REPORT"):
+        for rep in reports:
+            records_out.append({
+                "id": f"REP-{rep.id}",
+                "raw_id": rep.id,
+                "source": "UPLOADED_REPORT",
+                "record_type": rep.category.upper().replace(" ", "_"),
+                "title": rep.title,
+                "summary": f"{rep.category} ({rep.file_name}) · Status: {rep.status}",
+                "is_critical": False,
+                "data": {"report_code": rep.report_code, "report_date": rep.report_date},
+                "created_at": rep.created_at.isoformat() if rep.created_at else None,
+            })
+
+    records_out.sort(key=lambda x: x.get("created_at") or "", reverse=True)
+    return {
+        "patient_profile_medical_summary": {
+            "blood_group": current_patient.blood_group,
+            "allergies": getattr(current_patient, "allergies", None),
+            "chronic_conditions": getattr(current_patient, "chronic_conditions", None),
+            "past_surgeries": getattr(current_patient, "past_surgeries", None),
+        },
+        "records": records_out,
+    }
+
+
+@router.post("/medical-records")
+def add_patient_medical_record(
+    payload: PatientRecordCreatePayload,
+    current_patient: Patient = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    rec = PatientClinicalRecord(
+        patient_id=current_patient.id,
+        record_type=payload.record_type.strip().upper(),
+        title=payload.title.strip(),
+        summary=(payload.summary or "").strip() or None,
+        data_json=json.dumps(payload.data or {}),
+        is_critical=bool(payload.is_critical),
+    )
+    db.add(rec)
+    db.commit()
+    db.refresh(rec)
+    return {"success": True, "id": rec.id, "record_type": rec.record_type, "title": rec.title}
+
+
+@router.post("/medical-records/{record_id}/share")
+def share_clinical_record_with_doctor(
+    record_id: int,
+    payload: ShareRecordPayload,
+    current_patient: Patient = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    if not getattr(current_patient, "consent_share_reports", True):
+        raise HTTPException(status_code=403, detail="Medical record sharing consent is disabled in your Settings.")
+    rec = db.query(PatientClinicalRecord).filter(
+        PatientClinicalRecord.id == record_id,
+        PatientClinicalRecord.patient_id == current_patient.id,
+    ).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Medical record not found.")
+    doc = db.query(Doctor).filter(Doctor.id == payload.doctor_id, Doctor.active.is_(True)).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Target doctor not found.")
+    rec.doctor_id = doc.id
+    db.add(Notification(
+        user_id=doc.user_id,
+        title=f"Patient Shared Medical Record ({current_patient.full_name or 'Patient'})",
+        message=f"Record '{rec.title}' ({rec.record_type}) shared with you for clinical review.",
+        category="MEDICAL_RECORD",
+        priority="NORMAL",
+        related_entity_type="PatientClinicalRecord",
+        related_entity_id=rec.id,
+    ))
+    db.commit()
+    return {"success": True, "shared_with_doctor": doc.full_name}
+
+
+# --- Patient Complaints & Support Desk (synced with Admin Portal ComplaintRecord) ---
+
+class PatientComplaintCreateRequest(BaseModel):
+    category: str = Field("SERVICE", max_length=60)
+    subject: str = Field(..., min_length=3, max_length=200)
+    description: str = Field(..., min_length=5, max_length=2000)
+    priority: str = Field("MEDIUM", pattern="^(LOW|MEDIUM|HIGH|URGENT)$")
+    hospital_id: Optional[int] = None
+    appointment_id: Optional[int] = None
+
+
+@router.get("/complaints")
+def list_patient_complaints(
+    current_patient: Patient = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    from app.models.admin_portal import ComplaintRecord
+
+    rows = (
+        db.query(ComplaintRecord)
+        .filter(
+            ComplaintRecord.source_role == "PATIENT",
+            ComplaintRecord.user_id == current_patient.user_id,
+        )
+        .order_by(ComplaintRecord.created_at.desc())
+        .limit(100)
+        .all()
+    )
+    return {
+        "total": len(rows),
+        "open_count": sum(1 for c in rows if c.status in ("OPEN", "ASSIGNED", "IN_PROGRESS")),
+        "resolved_count": sum(1 for c in rows if c.status in ("RESOLVED", "CLOSED")),
+        "items": [
+            {
+                "id": c.id,
+                "ticket_code": f"CMP-{c.id:05d}",
+                "category": c.category,
+                "subject": c.subject,
+                "description": c.description,
+                "priority": c.priority,
+                "status": c.status,
+                "hospital_id": c.hospital_id,
+                "hospital_name": c.hospital.name if c.hospital else "MedNexora Platform",
+                "appointment_id": c.appointment_id,
+                "assigned_staff": c.assigned_staff,
+                "resolution_note": c.resolution_note,
+                "created_at": c.created_at.isoformat() if c.created_at else None,
+                "updated_at": c.updated_at.isoformat() if c.updated_at else None,
+            }
+            for c in rows
+        ],
+    }
+
+
+@router.post("/complaints")
+def submit_patient_complaint(
+    payload: PatientComplaintCreateRequest,
+    current_patient: Patient = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    from app.models.admin_portal import ComplaintRecord
+
+    hospital_id = payload.hospital_id
+    if payload.appointment_id and not hospital_id:
+        apt = (
+            db.query(Appointment)
+            .filter(
+                Appointment.id == payload.appointment_id,
+                Appointment.patient_id == current_patient.id,
+            )
+            .first()
+        )
+        if apt:
+            hospital_id = apt.hospital_id
+
+    c = ComplaintRecord(
+        source_role="PATIENT",
+        user_id=current_patient.user_id,
+        hospital_id=hospital_id,
+        appointment_id=payload.appointment_id,
+        category=(payload.category or "SERVICE").strip().upper(),
+        subject=payload.subject.strip(),
+        description=payload.description.strip(),
+        priority=(payload.priority or "MEDIUM").strip().upper(),
+        status="OPEN",
+        created_at=datetime.now(timezone.utc),
+        updated_at=datetime.now(timezone.utc),
+    )
+    db.add(c)
+    db.commit()
+    db.refresh(c)
+
+    # Notify patient that ticket was logged
+    db.add(Notification(
+        user_id=current_patient.user_id,
+        title=f"Support Ticket Logged (CMP-{c.id:05d})",
+        message=f"Your {c.category.replace('_', ' ').title()} ticket '{c.subject}' has been received by MedNexora Support.",
+        category="SUPPORT",
+        priority="NORMAL",
+        related_entity_type="ComplaintRecord",
+        related_entity_id=c.id,
+    ))
+    db.commit()
+
+    return {
+        "success": True,
+        "id": c.id,
+        "ticket_code": f"CMP-{c.id:05d}",
+        "status": c.status,
+        "message": f"Support ticket CMP-{c.id:05d} submitted successfully. Our support team will respond shortly.",
+    }
+

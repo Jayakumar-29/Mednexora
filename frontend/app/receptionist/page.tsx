@@ -9,6 +9,7 @@ import {
   CalendarCheck2,
   ClipboardList,
   Clock,
+  CreditCard,
   LayoutDashboard,
   RefreshCw,
   Settings,
@@ -22,6 +23,7 @@ import ReceptionistAppointmentsModule from "@/components/receptionist/Receptioni
 import ReceptionistAvailabilityModule from "@/components/receptionist/ReceptionistAvailabilityModule";
 import ReceptionistQueueModule from "@/components/receptionist/ReceptionistQueueModule";
 import ReceptionistEmergencyModule from "@/components/receptionist/ReceptionistEmergencyModule";
+import ReceptionistPaymentsModule from "@/components/receptionist/ReceptionistPaymentsModule";
 import {
   ReceptionistNotificationsBillingModule,
   ReceptionistProfileSettingsModule,
@@ -38,6 +40,7 @@ type RecModuleId =
   | "availability"
   | "queue"
   | "emergencies"
+  | "payments"
   | "notifications_billing"
   | "reports"
   | "profile";
@@ -49,6 +52,7 @@ const REC_MODULES: Array<{ id: RecModuleId; label: string; icon: any }> = [
   { id: "availability", label: "Doctor Availability", icon: Calendar },
   { id: "queue", label: "Live Patient Queue", icon: Clock },
   { id: "emergencies", label: "Emergency Coordination", icon: ShieldAlert },
+  { id: "payments", label: "Payments (Online & Offline)", icon: CreditCard },
   { id: "notifications_billing", label: "Notices & Fee Slips", icon: Bell },
   { id: "reports", label: "Reports & Analytics", icon: BarChart3 },
   { id: "profile", label: "Profile & Settings", icon: Settings },
@@ -79,7 +83,7 @@ export default function ReceptionistPortalPage() {
   useEffect(() => {
     const current = getStoredUser();
     if (!getStoredToken() || !current || (current.role !== "receptionist" && current.role !== "admin")) {
-      router.replace("/receptionist/login");
+      router.replace("/hospital/login?role=receptionist");
       return;
     }
     setUser(current);
@@ -217,6 +221,13 @@ export default function ReceptionistPortalPage() {
 
           {activeModule === "emergencies" && (
             <ReceptionistEmergencyModule onNotify={(msg) => setNotice(msg)} />
+          )}
+
+          {activeModule === "payments" && (
+            <ReceptionistPaymentsModule
+              onNotify={(msg) => setNotice(msg)}
+              onGlobalRefresh={refreshDashboard}
+            />
           )}
 
           {activeModule === "notifications_billing" && (

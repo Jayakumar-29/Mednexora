@@ -1379,12 +1379,48 @@ def admin_get_financials(
     db: Session = Depends(get_db),
 ):
     _require(current_admin, "view_financials")
+    from app.models.patient_portal import PaymentTransaction, PaymentReceipt, RefundRecord
+    from app.services.payment_service import PaymentService
+
     treatments = db.query(Treatment).options(joinedload(Treatment.hospital)).filter(Treatment.estimated_cost.isnot(None)).limit(80).all()
     doctors = db.query(Doctor).options(joinedload(Doctor.hospital)).filter(Doctor.consultation_fee.isnot(None)).limit(50).all()
+    tx_rows = (
+        db.query(PaymentTransaction)
+        .options(joinedload(PaymentTransaction.hospital), joinedload(PaymentTransaction.doctor), joinedload(PaymentTransaction.appointment))
+        .order_by(PaymentTransaction.id.desc())
+        .limit(100)
+        .all()
+    )
+    receipts = {r.transaction_id: r for r in db.query(PaymentReceipt).all()}
+    refunds = db.query(RefundRecord).order_by(RefundRecord.id.desc()).limit(50).all()
+
+    hosp_rev: dict[str, dict] = {}
+    doc_rev: dict[str, dict] = {}
+    for t in tx_rows:
+        hname = t.hospital.name if t.hospital else "Hospital"
+        dname = t.doctor.full_name if t.doctor else "Doctor"
+        h_rec = hosp_rev.setdefault(hname, {"hospital_name": hname, "collected_inr": 0.0, "pending_inr": 0.0, "count": 0})
+        d_rec = doc_rev.setdefault(dname, {"doctor_name": dname, "collected_inr": 0.0, "count": 0})
+        h_rec["count"] += 1
+        d_rec["count"] += 1
+        if t.status == "SUCCESSFUL":
+            h_rec["collected_inr"] = round(h_rec["collected_inr"] + float(t.total_amount), 2)
+            d_rec["collected_inr"] = round(d_rec["collected_inr"] + float(t.total_amount), 2)
+        elif t.status == "PENDING":
+            h_rec["pending_inr"] = round(h_rec["pending_inr"] + float(t.total_amount), 2)
+
+    gw_cfg = PaymentService.get_gateway_config()
     return {
-        "payment_gateway_integrated": False,
-        "notice": "No online payment gateway is integrated in MedNexora. Displaying only verified hospital treatment and doctor fee schedules stored in the database (zero fabricated transactions).",
-        "transactions": [],
+        "payment_gateway_integrated": gw_cfg["gateway_configured"],
+        "gateway_config": gw_cfg,
+        "notice": gw_cfg["notice"],
+        "transactions": [PaymentService.serialize_transaction(t, receipt=receipts.get(t.id)) for t in tx_rows],
+        "hospital_revenue": list(hosp_rev.values()),
+        "doctor_revenue": list(doc_rev.values()),
+        "refunds": [
+            {"refund_code": r.refund_code, "transaction_id": r.transaction_id, "requested_amount": r.requested_amount, "refunded_amount": r.refunded_amount, "status": r.status, "reason": r.reason, "created_at": r.created_at.isoformat()}
+            for r in refunds
+        ],
         "doctor_fee_schedules": [
             {"doctor_id": d.doctor_id, "doctor_name": d.full_name, "specialization": d.specialization, "hospital_name": d.hospital.name if d.hospital else "Hospital", "consultation_fee": d.consultation_fee}
             for d in doctors

@@ -15,6 +15,15 @@ from app.models.receptionist_emergency import (
     EmergencyStatusHistory,
     EmergencyNotificationLog,
 )
+from app.models.patient_portal import (
+    MedicalReport,
+    ReportAnalysis,
+    AIConversation,
+    AIMessage,
+    PaymentTransaction,
+    PaymentReceipt,
+    RefundRecord,
+)
 from app.models.appointment import (
     DoctorStatus,
     SlotStatus,
@@ -84,4 +93,11 @@ __all__ = [
     "UrgentAppointmentRequest",
     "EmergencyStatusHistory",
     "EmergencyNotificationLog",
+    "MedicalReport",
+    "ReportAnalysis",
+    "AIConversation",
+    "AIMessage",
+    "PaymentTransaction",
+    "PaymentReceipt",
+    "RefundRecord",
 ]

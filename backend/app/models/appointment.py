@@ -188,6 +188,8 @@ class Appointment(Base):
     checked_in_by_user_id = Column(Integer, nullable=True)
     rejection_reason = Column(Text, nullable=True)
     cancellation_reason = Column(Text, nullable=True)
+    payment_mode = Column(String(30), default="PAY_AT_HOSPITAL", nullable=True)
+    payment_status = Column(String(30), default="PENDING", nullable=True)
 
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
@@ -207,6 +209,11 @@ class AppointmentQueue(Base):
     queue_position = Column(Integer, nullable=False)
     estimated_wait_minutes = Column(Integer, nullable=False)
     queue_status = Column(String(30), default="WAITING", nullable=False)
+    patient_checked_in_online = Column(Boolean, default=False, nullable=False)
+    patient_checked_in_at = Column(DateTime, nullable=True)
+    physical_arrival_verified = Column(Boolean, default=False, nullable=False)
+    physical_verified_by_user_id = Column(Integer, nullable=True)
+    physical_verified_at = Column(DateTime, nullable=True)
     checked_in_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     appointment = relationship("Appointment", back_populates="queue_entry")

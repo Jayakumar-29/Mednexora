@@ -48,6 +48,18 @@ class Patient(Base):
     location = Column(String(255), nullable=True)  # Formatted city/address or lat,lng
     latitude = Column(Float, nullable=True)
     longitude = Column(Float, nullable=True)
+    # Extended Patient Portal profile, clinical summary & privacy consent fields
+    emergency_contact_name = Column(String(150), nullable=True)
+    emergency_contact_phone = Column(String(30), nullable=True)
+    photo_url = Column(Text, nullable=True)
+    preferred_language = Column(String(20), default="en", nullable=True)
+    allergies = Column(Text, nullable=True)
+    chronic_conditions = Column(Text, nullable=True)
+    past_surgeries = Column(Text, nullable=True)
+    notification_prefs_json = Column(Text, nullable=True)
+    privacy_prefs_json = Column(Text, nullable=True)
+    consent_ai_history = Column(Boolean, default=False, nullable=False)
+    consent_share_reports = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     user = relationship("User", back_populates="patient_profile")

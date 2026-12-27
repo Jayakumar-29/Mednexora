@@ -108,8 +108,20 @@ function PatientDashboardContent() {
     }
   }, [user, appointmentsRefreshTrigger]);
 
-  const handleSelectHospitalForBooking = (hospital: Hospital) => {
-    setBookingHospital(hospital);
+  const handleSelectHospitalForBooking = async (hospital: Hospital) => {
+    let targetHospital = hospital;
+    if (typeof hospital.id !== "number" || hospital.source !== "mednexora") {
+      try {
+        targetHospital = await api.ensureBookableHospital(hospital);
+      } catch {
+        targetHospital = hospital;
+      }
+    }
+    setHospitals((prev) => {
+      const exists = prev.some((h) => String(h.id) === String(targetHospital.id));
+      return exists ? prev.map((h) => (String(h.id) === String(targetHospital.id) ? targetHospital : h)) : [targetHospital, ...prev];
+    });
+    setBookingHospital(targetHospital);
     const bookingEl = document.getElementById("hospital-booking-section");
     if (bookingEl) {
       bookingEl.scrollIntoView({ behavior: "smooth", block: "start" });

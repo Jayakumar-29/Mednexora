@@ -93,13 +93,11 @@ export default function HomePage() {
       <footer className="py-6 text-center text-xs text-slate-400 border-t border-slate-200 bg-white/50">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span>MedNexora – AI-Driven Multi-Hospital Patient Assistance System</span>
-          <div className="flex items-center gap-3 text-xs text-slate-500">
-            <span>Hospital Staff:</span>
-            <Link href="/doctor/login" className="text-emerald-700 hover:underline font-medium">Doctor Portal</Link>
-            <span>·</span>
-            <Link href="/receptionist/login" className="text-cyan-700 hover:underline font-medium">Receptionist Portal</Link>
-            <span>·</span>
-            <Link href="/admin/login" className="text-violet-700 hover:underline font-medium">Admin Console</Link>
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <span>Hospital Staff (Doctor, Admin, Receptionist)?</span>
+            <Link href="/hospital/login" className="text-emerald-700 hover:underline font-semibold">
+              Hospital Staff Portal →
+            </Link>
           </div>
         </div>
       </footer>

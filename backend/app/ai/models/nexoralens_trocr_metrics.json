@@ -1,0 +1,261 @@
+{
+  "model_name": "NexoraLens TrOCR v2.0 (Multi-Font Prescription & Script Decoder)",
+  "base_architecture": "microsoft/trocr-small-handwritten",
+  "parameter_count": 61596672,
+  "is_fine_tuned": true,
+  "datasets_count": 43,
+  "font_families": {
+    "handwritten_script": [
+      "Inkfree.ttf",
+      "segoepr.ttf",
+      "segoeprb.ttf",
+      "segoesc.ttf",
+      "segoescb.ttf",
+      "LHANDW.TTF",
+      "BRUSHSCI.TTF",
+      "MISTRAL.TTF",
+      "PRISTINA.TTF",
+      "SCRIPTBL.TTF",
+      "FRSCRIPT.TTF",
+      "Gabriola.ttf",
+      "comic.ttf",
+      "comici.ttf"
+    ],
+    "sans_serif": [
+      "arial.ttf",
+      "arialbd.ttf",
+      "ariali.ttf",
+      "ARIALN.TTF",
+      "calibri.ttf",
+      "calibrib.ttf",
+      "calibrii.ttf",
+      "verdana.ttf",
+      "tahoma.ttf",
+      "trebuc.ttf",
+      "Candara.ttf",
+      "corbel.ttf",
+      "segoeui.ttf",
+      "bahnschrift.ttf"
+    ],
+    "serif": [
+      "times.ttf",
+      "timesbd.ttf",
+      "timesi.ttf",
+      "georgia.ttf",
+      "georgiab.ttf",
+      "georgiai.ttf",
+      "cambriab.ttf",
+      "cambriai.ttf",
+      "sylfaen.ttf"
+    ],
+    "monospace": [
+      "cour.ttf",
+      "courbd.ttf",
+      "couri.ttf",
+      "consola.ttf",
+      "consolab.ttf",
+      "consolai.ttf"
+    ]
+  },
+  "total_train_samples": 301,
+  "total_test_samples": 86,
+  "training_epochs": 2,
+  "epoch_losses": [
+    8.4927,
+    5.7058
+  ],
+  "training_time_s": 181.87,
+  "baseline_before": {
+    "evaluated_samples": 86,
+    "cer": 5.7799,
+    "wer": 6.6977,
+    "char_accuracy_pct": 0.0,
+    "eval_time_s": 95.8,
+    "per_font_family": {
+      "handwritten_script": {
+        "samples": 28,
+        "cer": 5.2333,
+        "wer": 6.538,
+        "char_accuracy_pct": 0.0
+      },
+      "sans_serif": {
+        "samples": 28,
+        "cer": 5.6417,
+        "wer": 8.0143,
+        "char_accuracy_pct": 0.0
+      },
+      "serif": {
+        "samples": 18,
+        "cer": 6.706,
+        "wer": 6.5755,
+        "char_accuracy_pct": 0.0
+      },
+      "monospace": {
+        "samples": 12,
+        "cer": 6.0227,
+        "wer": 4.5797,
+        "char_accuracy_pct": 0.0
+      }
+    },
+    "sample_predictions": [
+      {
+        "font_family": "handwritten_script",
+        "font_file": "Inkfree.ttf",
+        "ground_truth": "Tab. Pan 40mg 1-0-0 Before Breakfast",
+        "predicted": "I I-D-D - I-O-O - \" I- \" I - \" \" I-7- \" \" \" D- \" D - I - I~ I- O- \" - I -- I- D-"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "Inkfree.ttf",
+        "ground_truth": "Cap. Augmentin 625 Duo BD 5 Days",
+        "predicted": "in otherthird11th11th 692511th 1 6925th 6 6 6th 6th11third11thirdthird1161th116111th 4th 616th1111th1th 6third111161"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoepr.ttf",
+        "ground_truth": "Tab. Montair LC 0-0-1 Night 10 Days",
+        "predicted": "- 100/5000/1600/1600. 10600/1600 / 160/1600 in1600/160/1600 (.1600/600/1601600/460/1600 \".1600 /1600/660/1600167/1600161"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoepr.ttf",
+        "ground_truth": "Diagnosis: Upper Respiratory Infection",
+        "predicted": "very year year year # 7 year year years year year every year year were year year yards year year Kerry year year/ year year / year year yet year year Harry year year spent year year April year year \" year year ( year year game"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoeprb.ttf",
+        "ground_truth": "Tab. Telma 40mg Morning After Food",
+        "predicted": "among more long- Wrong- Wrong long- Among long- Young- Wrong - Wrong- Among- Among among among among- Among Wrong- Young Young Young- Among Long- Among Young Young Among among Young Young among among Young Among Wrong Wrong"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoeprb.ttf",
+        "ground_truth": "Diagnosis: Mild Iron Deficiency Anemia",
+        "predicted": "Much Much Much Worth Worth Worth Still Worth Worth ... Worth Worth Much Worth Still Still Worth Still Much Worth/ Worth Worth/331 Worth Worth / Worth Worth W Worth Worth With Worth Worth White Worth Worth . Worth Worth ( Worth Worth Watch Worth Worth"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoesc.ttf",
+        "ground_truth": "Follow up after 7 days in OPD",
+        "predicted": "Other-ther- \" After- \" \" After \" After I \" \" \" I \" After - \" \" - \" After Hitler- \" I I \" I offer- \" . \" \" . After- After- of \" \" of \""
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoesc.ttf",
+        "ground_truth": "BP 126/82 mmHg Temp 98.6 F",
+        "predicted": "not correct not correct correct notUAL INTUAL WEEK INTUAL INTU \"331 MuchUAL WEEK WEEK WEEK INTUZZUZZ IN WATCH WATCH WATCHUAL WEEK SHOWUAL WEEK ... WATCH WATCH SHOWUAL WATCH WATCH WILLUAL WEEK WATCH WATCH IN"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoescb.ttf",
+        "ground_truth": "Complete full antibiotic course",
+        "predicted": "What \" What I \" What What I I \" \" What . What I . What What What . \" What \" \" \" . What . . What \" . \" . . \" \" Just What I ... What I What I Just I \""
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoescb.ttf",
+        "ground_truth": "Tab. Montair LC 0-0-1 Night 10 Days",
+        "predicted": "in U. U.D.D ( U. 10/ kinds/m/m. In U. In \" it/m / in \" it \" it I I I \" it- \" it in \" \" it write write write"
+      }
+    ]
+  },
+  "finetuned_after": {
+    "evaluated_samples": 86,
+    "cer": 0.821,
+    "wer": 1.093,
+    "char_accuracy_pct": 17.9,
+    "eval_time_s": 52.67,
+    "per_font_family": {
+      "handwritten_script": {
+        "samples": 28,
+        "cer": 0.7788,
+        "wer": 1.0127,
+        "char_accuracy_pct": 22.12
+      },
+      "sans_serif": {
+        "samples": 28,
+        "cer": 0.9115,
+        "wer": 1.35,
+        "char_accuracy_pct": 8.85
+      },
+      "serif": {
+        "samples": 18,
+        "cer": 0.7236,
+        "wer": 0.8962,
+        "char_accuracy_pct": 27.64
+      },
+      "monospace": {
+        "samples": 12,
+        "cer": 0.8539,
+        "wer": 1.058,
+        "char_accuracy_pct": 14.61
+      }
+    },
+    "sample_predictions": [
+      {
+        "font_family": "handwritten_script",
+        "font_file": "Inkfree.ttf",
+        "ground_truth": "Tab. Pan 40mg 1-0-0 Before Breakfast",
+        "predicted": "Tab. Am. Arms 10-1mg 10-0-1"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "Inkfree.ttf",
+        "ground_truth": "Cap. Augmentin 625 Duo BD 5 Days",
+        "predicted": "Tab. Ang.mentintintintic 625mg 5mg BD 5mg 5 BD 5 BD."
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoepr.ttf",
+        "ground_truth": "Tab. Montair LC 0-0-1 Night 10 Days",
+        "predicted": "Tab. Mo. Mo: Amin. Acid 1mg 1mg 5mg 1 Days"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoepr.ttf",
+        "ground_truth": "Diagnosis: Upper Respiratory Infection",
+        "predicted": "Tab. Acid 1 1 1mg 1 Days"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoeprb.ttf",
+        "ground_truth": "Tab. Telma 40mg Morning After Food",
+        "predicted": "Tab. Trem. Kong"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoeprb.ttf",
+        "ground_truth": "Diagnosis: Mild Iron Deficiency Anemia",
+        "predicted": "Tab. Acid"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoesc.ttf",
+        "ground_truth": "Follow up after 7 days in OPD",
+        "predicted": "Follow"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoesc.ttf",
+        "ground_truth": "BP 126/82 mmHg Temp 98.6 F",
+        "predicted": "Tab. Acid"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoescb.ttf",
+        "ground_truth": "Complete full antibiotic course",
+        "predicted": "Tab. Metaptitis"
+      },
+      {
+        "font_family": "handwritten_script",
+        "font_file": "segoescb.ttf",
+        "ground_truth": "Tab. Montair LC 0-0-1 Night 10 Days",
+        "predicted": "Tab. Metaptaxis"
+      }
+    ]
+  },
+  "cer": 0.821,
+  "wer": 1.093,
+  "char_accuracy_pct": 17.9
+}

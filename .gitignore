@@ -19,3 +19,11 @@ frontend/node_modules/
 
 # Next.js output
 frontend/.next/
+
+# Generated archives & large local ML weights (>100 MB; kept locally on disk)
+project_code.zip
+report_pack.zip
+backend/app/ai/models/nexoralens_trocr_model/
+backend/evaluation_outputs/
+report_pack/screenshots/
+

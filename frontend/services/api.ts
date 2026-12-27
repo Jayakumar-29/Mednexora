@@ -53,45 +53,55 @@ async function apiRequest<T>(
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  try {
-    const response = await fetch(url, {
-      ...options,
-      headers,
-    });
+  const method = (options.method || "GET").toUpperCase();
+  const maxAttempts = method === "GET" ? 2 : 1;
 
-    const contentType = response.headers.get("content-type");
-    let data: any = null;
-    if (contentType && contentType.includes("application/json")) {
-      data = await response.json();
-    } else {
-      data = await response.text();
-    }
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers,
+      });
 
-    if (!response.ok) {
-      if (response.status === 401 && typeof window !== "undefined" && !endpoint.startsWith("/auth/")) {
-        const path = window.location.pathname || "";
-        clearAuthSession();
-        if (path.startsWith("/admin") && !path.startsWith("/admin/login")) {
-          window.location.replace("/admin/login");
-        } else if (path.startsWith("/doctor") && !path.startsWith("/doctor/login")) {
-          window.location.replace("/doctor/login");
-        } else if (path.startsWith("/receptionist") && !path.startsWith("/receptionist/login")) {
-          window.location.replace("/receptionist/login");
-        }
+      const contentType = response.headers.get("content-type");
+      let data: any = null;
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        data = await response.text();
       }
-      const errorMsg =
-        (data && typeof data === "object" && (data.detail || data.message)) ||
-        `HTTP error ${response.status}`;
-      throw new ApiError(response.status, errorMsg, data);
-    }
 
-    return data as T;
-  } catch (err: any) {
-    if (err instanceof ApiError) {
-      throw err;
+      if (!response.ok) {
+        if (response.status === 401 && typeof window !== "undefined" && !endpoint.startsWith("/auth/")) {
+          const path = window.location.pathname || "";
+          clearAuthSession();
+          if (path.startsWith("/admin") && !path.startsWith("/admin/login")) {
+            window.location.replace("/admin/login");
+          } else if (path.startsWith("/doctor") && !path.startsWith("/doctor/login")) {
+            window.location.replace("/doctor/login");
+          } else if (path.startsWith("/receptionist") && !path.startsWith("/receptionist/login")) {
+            window.location.replace("/receptionist/login");
+          }
+        }
+        const errorMsg =
+          (data && typeof data === "object" && (data.detail || data.message)) ||
+          `HTTP error ${response.status}`;
+        throw new ApiError(response.status, errorMsg, data);
+      }
+
+      return data as T;
+    } catch (err: any) {
+      if (err instanceof ApiError) {
+        throw err;
+      }
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        continue;
+      }
+      throw new ApiError(0, err.message || "Network connection to backend API failed. Please try again.", null);
     }
-    throw new ApiError(0, err.message || "Network connection to backend API failed. Please try again.", null);
   }
+  throw new ApiError(0, "Network connection to backend API failed. Please try again.", null);
 }
 
 export const api = {
@@ -111,6 +121,12 @@ export const api = {
 
   login: (payload: { username: string; password: string; role?: string }) =>
     apiRequest<AuthResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  hospitalLogin: (payload: { username: string; password: string; role?: string }) =>
+    apiRequest<AuthResponse>("/auth/hospital/login", {
       method: "POST",
       body: JSON.stringify(payload),
     }),
@@ -183,8 +199,30 @@ export const api = {
     return apiRequest<Hospital>(`/hospitals/${id}${params.size ? `?${params.toString()}` : ""}`);
   },
 
-  getHospitalDoctors: (hospitalId: number, department?: string) =>
-    apiRequest<DoctorSummary[]>(`/hospitals/${hospitalId}/doctors${department ? `?department=${encodeURIComponent(department)}` : ""}`),
+  getHospitalDoctors: (hospitalId: number, department?: string, targetDate?: string) => {
+    const sp = new URLSearchParams();
+    if (department) sp.set("department", department);
+    if (targetDate) sp.set("target_date", targetDate);
+    const qs = sp.toString();
+    return apiRequest<DoctorSummary[]>(`/hospitals/${hospitalId}/doctors${qs ? `?${qs}` : ""}`);
+  },
+
+  ensureBookableHospital: (hospital: Partial<Hospital> & { name: string }) =>
+    apiRequest<Hospital>("/hospitals/ensure-bookable", {
+      method: "POST",
+      body: JSON.stringify({
+        id: hospital.id,
+        place_id: hospital.place_id,
+        name: hospital.name,
+        address: hospital.address,
+        city: hospital.city,
+        state: hospital.state,
+        latitude: hospital.latitude,
+        longitude: hospital.longitude,
+        hospital_type: hospital.hospital_type || hospital.primary_type,
+        phone: hospital.phone,
+      }),
+    }),
 
   searchHospitalsByProblem: (payload: {
     query: string;
@@ -463,8 +501,10 @@ export const api = {
       slots: slots.map((slot) => ({ ...slot, remaining_capacity: Math.max(0, slot.capacity - slot.booked_count) })),
     })) as DoctorAvailability[];
   },
-  getDoctorSlots: async (doctorId: number, date: string) => {
-    const slots = await apiRequest<any[]>(`/appointments/doctor/${doctorId}/slots?target_date=${date}`);
+  getDoctorSlots: async (doctorId: number, date: string, appointmentType?: string) => {
+    const sp = new URLSearchParams({ target_date: date });
+    if (appointmentType) sp.set("appointment_type", appointmentType);
+    const slots = await apiRequest<any[]>(`/appointments/doctor/${doctorId}/slots?${sp.toString()}`);
     return slots.map((slot) => ({ ...slot, remaining_capacity: Math.max(0, slot.capacity - slot.booked_count) })) as AppointmentSlot[];
   },
   recommendAppointment: async (doctor_id: number, hospital_id?: number, requirement?: string) => {
@@ -705,6 +745,7 @@ export const api = {
       language_name?: string;
       language_native?: string;
       provider?: string;
+      openai_status?: string;
     }>(
       "/ai/chat",
       {
@@ -755,6 +796,19 @@ export const api = {
     ),
   getPatientFeedbackAnalysis: () =>
     apiRequest<any>("/patients/feedback/analysis"),
+  getPrescriptionOCRMetrics: () =>
+    apiRequest<{
+      model_name: string;
+      base_architecture: string;
+      is_fine_tuned: boolean;
+      datasets_count: number;
+      total_train_samples?: number;
+      total_test_samples?: number;
+      cer?: number;
+      wer?: number;
+      char_accuracy_pct?: number;
+      datasets?: Array<{ id: string; domain: string }>;
+    }>("/ai/prescription-ocr/metrics"),
   convertPrescription: (payload: {
     image_data?: string;
     file_name?: string;
@@ -835,11 +889,26 @@ export const api = {
     }),
 
   // Doctor Emergency + Urgent Approval Extensions
+  getDoctorEmergencyTransferDoctors: () =>
+    apiRequest<{
+      hospital_id: number | null;
+      hospital_name: string | null;
+      doctors: Array<{
+        id: number;
+        full_name: string;
+        specialization: string;
+        qualification: string;
+        status: string;
+        is_available: boolean;
+        experience_years: number;
+      }>;
+    }>("/doctors/portal/emergencies/hospital-doctors"),
   performDoctorEmergencyAction: (
     emergencyId: number,
     payload: {
       action: string;
       reason?: string;
+      target_doctor_id?: number;
       triage_assessment?: string;
       specialist_coordination?: string;
       transfer_notes?: string;
@@ -998,8 +1067,20 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
-  getReceptionistBillingFees: (q?: string) =>
-    apiRequest<any>(`/receptionist/billing${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+  getReceptionistBillingFees: (params?: string | { q?: string; paymentMode?: string; verificationStatus?: string }) => {
+    const sp = new URLSearchParams();
+    if (typeof params === "string") {
+      if (params) sp.set("q", params);
+    } else if (params) {
+      if (params.q) sp.set("q", params.q);
+      if (params.paymentMode && params.paymentMode !== "ALL") sp.set("payment_mode", params.paymentMode);
+      if (params.verificationStatus && params.verificationStatus !== "ALL") {
+        sp.set("verification_status", params.verificationStatus);
+      }
+    }
+    const qs = sp.toString();
+    return apiRequest<any>(`/receptionist/billing${qs ? `?${qs}` : ""}`);
+  },
   getReceptionistReports: (params: { startDate?: string; endDate?: string; department?: string; doctorId?: number } = {}) => {
     const sp = new URLSearchParams();
     if (params.startDate) sp.set("start_date", params.startDate);
@@ -1016,6 +1097,223 @@ export const api = {
     }),
   changeReceptionistPassword: (payload: { current_password: string; new_password: string }) =>
     apiRequest<any>("/receptionist/change-password", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  verifyReceptionistOfflinePayment: (transactionId: number, paymentMethod = "CASH_AT_HOSPITAL") =>
+    apiRequest<any>(`/receptionist/billing/${transactionId}/collect`, {
+      method: "POST",
+      body: JSON.stringify({ payment_method: paymentMethod }),
+    }),
+  verifyReceptionistOnlinePayment: (transactionId: number, note?: string) =>
+    apiRequest<any>(`/receptionist/billing/${transactionId}/verify-online`, {
+      method: "POST",
+      body: JSON.stringify({ note: note || "Online receipt verified at reception desk" }),
+    }),
+
+  // Patient Auth Security
+  changePassword: (payload: { current_password: string; new_password: string }) =>
+    apiRequest<any>("/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  resetPasswordWithOtp: (payload: { mobile_number: string; otp: string; new_password: string }) =>
+    apiRequest<any>("/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Global Doctor Directory
+  getDoctorsDirectory: (params: {
+    q?: string;
+    hospital_id?: number;
+    specialization?: string;
+    available_only?: boolean;
+    target_date?: string;
+  } = {}) => {
+    const sp = new URLSearchParams();
+    if (params.q) sp.set("q", params.q);
+    if (params.hospital_id) sp.set("hospital_id", String(params.hospital_id));
+    if (params.specialization && params.specialization !== "ALL") sp.set("specialization", params.specialization);
+    if (params.available_only) sp.set("available_only", "true");
+    if (params.target_date) sp.set("target_date", params.target_date);
+    return apiRequest<any>(`/doctors/directory?${sp.toString()}`);
+  },
+
+  // Patient Notifications & Chronological Medical Records
+  getPatientNotifications: (category?: string, unreadOnly = false) => {
+    const sp = new URLSearchParams();
+    if (category && category !== "ALL") sp.set("category", category);
+    if (unreadOnly) sp.set("unread_only", "true");
+    return apiRequest<any>(`/patients/notifications?${sp.toString()}`);
+  },
+  markPatientNotificationRead: (notificationId: number) =>
+    apiRequest<any>(`/patients/notifications/${notificationId}/read`, { method: "PUT" }),
+  markAllPatientNotificationsRead: () =>
+    apiRequest<any>("/patients/notifications/read-all", { method: "PUT" }),
+  getPatientMedicalRecords: (recordType?: string) =>
+    apiRequest<any>(`/patients/medical-records${recordType && recordType !== "ALL" ? `?record_type=${encodeURIComponent(recordType)}` : ""}`),
+  addPatientMedicalRecord: (payload: { record_type: string; title: string; summary?: string; data?: Record<string, any>; is_critical?: boolean }) =>
+    apiRequest<any>("/patients/medical-records", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  sharePatientMedicalRecord: (recordId: number, doctorId: number) =>
+    apiRequest<any>(`/patients/medical-records/${recordId}/share`, {
+      method: "POST",
+      body: JSON.stringify({ doctor_id: doctorId }),
+    }),
+  getPatientComplaints: () =>
+    apiRequest<{
+      total: number;
+      open_count: number;
+      resolved_count: number;
+      items: Array<{
+        id: number;
+        ticket_code: string;
+        category: string;
+        subject: string;
+        description: string;
+        priority: string;
+        status: string;
+        hospital_id: number | null;
+        hospital_name: string;
+        appointment_id: number | null;
+        assigned_staff: string | null;
+        resolution_note: string | null;
+        created_at: string | null;
+        updated_at: string | null;
+      }>;
+    }>("/patients/complaints"),
+  submitPatientComplaint: (payload: {
+    category: string;
+    subject: string;
+    description: string;
+    priority: string;
+    hospital_id?: number;
+    appointment_id?: number;
+  }) =>
+    apiRequest<{
+      success: boolean;
+      id: number;
+      ticket_code: string;
+      status: string;
+      message: string;
+    }>("/patients/complaints", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Live Queue Check-in & Reschedule
+  checkInAppointmentOnline: (appointmentId: number) =>
+    apiRequest<any>(`/appointments/${appointmentId}/check-in`, { method: "POST" }),
+  reschedulePatientAppointment: (appointmentId: number, newSlotId: number, reason?: string) =>
+    apiRequest<any>(`/appointments/${appointmentId}/reschedule`, {
+      method: "PUT",
+      body: JSON.stringify({ new_slot_id: newSlotId, reason: reason || "Rescheduled by patient" }),
+    }),
+
+  // Online Appointment Payment System
+  getPaymentConfig: () => apiRequest<any>("/payments/config"),
+  getPaymentQuote: (params: { hospital_id: number; doctor_id: number; slot_id?: number; appointment_type?: string }) => {
+    const sp = new URLSearchParams({
+      hospital_id: String(params.hospital_id),
+      doctor_id: String(params.doctor_id),
+    });
+    if (params.slot_id) sp.set("slot_id", String(params.slot_id));
+    if (params.appointment_type) sp.set("appointment_type", params.appointment_type);
+    return apiRequest<any>(`/payments/quote?${sp.toString()}`);
+  },
+  createPaymentOrder: (payload: {
+    hospital_id: number;
+    doctor_id: number;
+    slot_id: number;
+    appointment_type?: string;
+    symptoms?: string;
+    requirement?: string;
+    payment_mode: "ONLINE" | "PAY_AT_HOSPITAL";
+    payment_method?: string;
+    use_sandbox?: boolean;
+  }) =>
+    apiRequest<any>("/payments/orders", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  completeSandboxPayment: (payload: {
+    order_code: string;
+    payment_method: string;
+    payment_reference?: string;
+  }) =>
+    apiRequest<any>("/payments/sandbox/complete", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  verifyOnlinePayment: (payload: { gateway_order_id: string; gateway_payment_id: string; gateway_signature: string }) =>
+    apiRequest<any>("/payments/verify", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getPaymentHistory: () => apiRequest<any>("/payments/history"),
+  getPaymentReceipt: (transactionId: number) => apiRequest<any>(`/payments/receipt/${transactionId}`),
+  requestPaymentRefund: (payload: { transaction_id: number; reason: string; cancel_appointment_too?: boolean }) =>
+    apiRequest<any>("/payments/refund", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // AI Medical Report Analyzer
+  getMedicalReports: (category?: string) =>
+    apiRequest<any>(`/reports${category && category !== "ALL" ? `?category=${encodeURIComponent(category)}` : ""}`),
+  uploadMedicalReport: (payload: {
+    title: string;
+    category: string;
+    report_date?: string;
+    file_name: string;
+    file_mime?: string;
+    file_data_b64: string;
+    pasted_text?: string;
+    attached_appointment_id?: number;
+  }) =>
+    apiRequest<any>("/reports/upload", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getMedicalReportDetail: (reportId: number) => apiRequest<any>(`/reports/${reportId}`),
+  compareMedicalReports: (reportIds: number[]) =>
+    apiRequest<any>("/reports/compare", {
+      method: "POST",
+      body: JSON.stringify({ report_ids: reportIds }),
+    }),
+  shareMedicalReportWithDoctor: (reportId: number, doctorId: number, appointmentId?: number) =>
+    apiRequest<any>(`/reports/${reportId}/share`, {
+      method: "POST",
+      body: JSON.stringify({ doctor_id: doctorId, appointment_id: appointmentId }),
+    }),
+  deleteMedicalReport: (reportId: number) => apiRequest<any>(`/reports/${reportId}`, { method: "DELETE" }),
+
+  // AI Personal Health Assistant
+  getAssistantConversations: () => apiRequest<any>("/patient-assistant/conversations"),
+  createAssistantConversation: (title?: string, language = "en", usePatientContext = false) =>
+    apiRequest<any>(
+      `/patient-assistant/conversations?title=${encodeURIComponent(title || "Health Chat")}&language=${encodeURIComponent(language)}&use_patient_context=${usePatientContext}`,
+      { method: "POST" }
+    ),
+  getAssistantConversationDetail: (conversationId: number) =>
+    apiRequest<any>(`/patient-assistant/conversations/${conversationId}`),
+  deleteAssistantConversation: (conversationId: number) =>
+    apiRequest<any>(`/patient-assistant/conversations/${conversationId}`, { method: "DELETE" }),
+  sendPersonalAssistantMessage: (payload: {
+    conversation_id?: number;
+    message: string;
+    language?: string;
+    use_patient_context?: boolean;
+  }) =>
+    apiRequest<any>("/patient-assistant/chat", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  prepareConsultationSummary: (payload: { reported_concerns?: string; conversation_id?: number; share_with_doctor_id?: number }) =>
+    apiRequest<any>("/patient-assistant/prepare-consultation", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

@@ -16,18 +16,29 @@ class QueueManager:
     @classmethod
     def generate_token(cls, db: Session, hospital_id: int, date_obj) -> str:
         """
-        Generates a readable token, e.g. T-101, T-102.
+        Generates a sequential daily queue token per hospital starting from 1
+        each calendar day (e.g., '1', '2', ..., '10'), resetting to '1' on the next day.
         """
-        prefix = "T"
-        # Count appointments today for this hospital
         start_of_day = datetime.combine(date_obj, datetime.min.time())
         end_of_day = datetime.combine(date_obj, datetime.max.time())
-        count = db.query(Appointment).filter(
-            Appointment.hospital_id == hospital_id,
-            Appointment.scheduled_at >= start_of_day,
-            Appointment.scheduled_at <= end_of_day
-        ).count()
-        return f"{prefix}-{101 + count}"
+        rows = (
+            db.query(AppointmentQueue.token)
+            .join(Appointment, AppointmentQueue.appointment_id == Appointment.id)
+            .filter(
+                Appointment.hospital_id == hospital_id,
+                Appointment.scheduled_at >= start_of_day,
+                Appointment.scheduled_at <= end_of_day,
+            )
+            .all()
+        )
+        max_seq = 0
+        for (tok,) in rows:
+            t = str(tok or "").strip()
+            if t.isdigit():
+                val = int(t)
+                if val > max_seq:
+                    max_seq = val
+        return str(max_seq + 1)
 
     @classmethod
     def assign_queue_position(

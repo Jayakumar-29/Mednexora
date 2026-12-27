@@ -87,10 +87,6 @@ export function getHospitalSvgFallback(hospital: HospitalImageTarget): string {
   <rect x="553" y="69" width="24" height="12" rx="2" fill="${accent}"/>
   ${windowsSvg}
   <rect x="525" y="290" width="80" height="115" rx="8" fill="rgba(255,255,255,0.16)"/>
-  <rect x="48" y="56" width="140" height="32" rx="16" fill="rgba(255,255,255,0.16)"/>
-  <text x="118" y="77" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#ffffff">${code}</text>
-  <text x="48" y="340" font-family="system-ui,Segoe UI,sans-serif" font-size="28" font-weight="800" fill="#ffffff">${shortName}</text>
-  <text x="48" y="376" font-family="system-ui,Segoe UI,sans-serif" font-size="16" font-weight="600" fill="${accent}">${cityText}</text>
 </svg>`;
 
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;

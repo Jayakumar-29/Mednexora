@@ -143,42 +143,7 @@ def seed_doctors():
                 doctor.approved_for_booking = True
                 db.flush()
 
-            # Parse timings
-            parts = timings.split("-")
-            start_t = parts[0].strip() if len(parts) > 0 else "09:00"
-            end_t = parts[1].strip() if len(parts) > 1 else "14:00"
-
-            # Create 14 days of availability and slots
-            today = date.today()
-            for offset in range(0, 14):
-                slot_d = today + timedelta(days=offset)
-                if slot_d.strftime("%A") == "Sunday":
-                    continue
-
-                avail = db.query(DoctorAvailability).filter(
-                    DoctorAvailability.doctor_id == doctor.id,
-                    DoctorAvailability.available_date == slot_d
-                ).first()
-
-                if not avail:
-                    avail = DoctorAvailability(
-                        doctor_id=doctor.id,
-                        available_date=slot_d,
-                        day_of_week=slot_d.strftime("%A"),
-                        start_time=start_t,
-                        end_time=end_t,
-                        status=DoctorStatus.AVAILABLE.value,
-                        consultation_minutes=20,
-                        max_workload=25,
-                        is_available=True,
-                        special_notes=f"{qual} ({exp} yrs exp)",
-                    )
-                    db.add(avail)
-                    db.flush()
-
-                # Generate slots for this doctor day
-                SlotOptimizer.generate_slots_for_doctor_day(db, doctor.id, hosp_id, slot_d)
-
+            # Do not pre-generate predefined slots; doctors publish their own free time & consultation duration in Doctor Portal.
             seeded_count += 1
             print(f"[{seeded_count}/50] Seeded: {doc_name} -> {cbe_hospitals[hosp_id].name} ({spec})")
 

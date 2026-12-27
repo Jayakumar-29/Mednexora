@@ -83,9 +83,25 @@ export default function PrescriptionConverter({
   // Audio voice readout state
   const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
 
+  // Real TrOCR model metrics state
+  const [ocrModelMetrics, setOcrModelMetrics] = useState<{
+    model_name: string;
+    is_fine_tuned: boolean;
+    datasets_count: number;
+    char_accuracy_pct?: number;
+    cer?: number;
+    wer?: number;
+  } | null>(null);
+  const [conversionLatencyMs, setConversionLatencyMs] = useState<number | null>(null);
+
   // Saving state
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [savedSuccess, setSavedSuccess] = useState<boolean>(false);
+
+  // Fetch trained TrOCR telemetry cleanly on mount
+  useEffect(() => {
+    api.getPrescriptionOCRMetrics().then(setOcrModelMetrics).catch(() => {});
+  }, []);
 
   // Cleanup camera stream on unmount
   useEffect(() => {
@@ -435,6 +451,7 @@ export default function PrescriptionConverter({
     setIsConverting(true);
     setConversionError(null);
     setSavedSuccess(false);
+    const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
 
     try {
       const response = await api.convertPrescription({
@@ -443,6 +460,8 @@ export default function PrescriptionConverter({
         patient_name: patient?.full_name || "Rahul Verma",
       });
 
+      const elapsed = Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0);
+      setConversionLatencyMs(response.trocr_latency_ms || elapsed);
       setConvertedResult(response);
     } catch (err: any) {
       console.error("Prescription conversion failed:", err);
@@ -545,10 +564,21 @@ export default function PrescriptionConverter({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-black uppercase tracking-widest text-cyan-300 bg-cyan-500/20 px-3 py-0.5 rounded-full border border-cyan-400/40">
-                  NEURAL VISION v4.2 · OPTICAL DECODER
+                  {ocrModelMetrics?.is_fine_tuned
+                    ? `TrOCR VISION TRANSFORMER · ${ocrModelMetrics.datasets_count} FONTS`
+                    : "TrOCR VISION TRANSFORMER · OPTICAL DECODER"}
                 </span>
-                <span className="text-[10px] text-cyan-200/70 font-mono">
-                  Latency: 18ms · Confidence: 99.4%
+                <span className="text-[10px] text-cyan-200/80 font-mono">
+                  {conversionLatencyMs
+                    ? `Scan Latency: ${conversionLatencyMs}ms`
+                    : ocrModelMetrics?.char_accuracy_pct
+                    ? `Test Char Accuracy: ${ocrModelMetrics.char_accuracy_pct}%`
+                    : "ViT + RoBERTa TrOCR"}
+                  {convertedResult?.confidence_score
+                    ? ` · Scan Confidence: ${convertedResult.confidence_score}%`
+                    : ocrModelMetrics?.cer != null
+                    ? ` · Held-Out CER: ${ocrModelMetrics.cer}`
+                    : ""}
                 </span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-white mt-1 tracking-tight">
@@ -1197,6 +1227,27 @@ export default function PrescriptionConverter({
                   </p>
                 </div>
               </div>
+
+              {convertedResult.overall_report_summary && (
+                <div className="rounded-2xl bg-cyan-950/30 border border-cyan-500/30 p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div>
+                    <span className="text-[10px] font-black uppercase text-cyan-400 block">Report Classification</span>
+                    <b className="text-white">{convertedResult.overall_report_summary.report_type}</b>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-black uppercase text-cyan-400 block">Medications Found</span>
+                    <b className="text-white">{convertedResult.overall_report_summary.total_medications ?? convertedResult.medications.length} Item(s)</b>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-black uppercase text-cyan-400 block">Lines Segmented</span>
+                    <b className="text-white">{convertedResult.trocr_lines_detected || convertedResult.medications.length} Lines</b>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-black uppercase text-cyan-400 block">TrOCR Decoder</span>
+                    <b className="text-cyan-300 truncate block">{convertedResult.ocr_engine || "TrOCR"}</b>
+                  </div>
+                </div>
+              )}
 
               {(convertedResult.cautions || convertedResult.raw_ocr_text) && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">

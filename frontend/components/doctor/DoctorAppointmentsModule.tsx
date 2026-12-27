@@ -308,8 +308,10 @@ export default function DoctorAppointmentsModule({ onOpenRx, onSyncTrigger }: Do
                   return (
                     <tr key={apt.id} className="hover:bg-slate-50/70">
                       <td className="px-4 py-3 font-black text-slate-900">
-                        <span className="block">{apt.token}</span>
-                        <span className="text-[10px] font-semibold text-slate-500">{apt.appointment_code}</span>
+                        <span className="inline-block px-2 py-0.5 rounded-md bg-slate-900 text-teal-300 text-[11px] font-black">
+                          Token #{apt.token}
+                        </span>
+                        <span className="block text-[10px] font-semibold text-slate-500 mt-0.5">{apt.appointment_code}</span>
                       </td>
                       <td className="px-4 py-3">
                         <p className="font-extrabold text-slate-900">{apt.patient_name}</p>
@@ -317,7 +319,18 @@ export default function DoctorAppointmentsModule({ onOpenRx, onSyncTrigger }: Do
                       </td>
                       <td className="px-4 py-3">
                         <p className="font-semibold text-slate-800">{apt.scheduled_date}</p>
-                        <p className="text-[11px] text-slate-500">{apt.scheduled_time} · {apt.appointment_type}</p>
+                        <p className="text-[11px] text-slate-500">
+                          {apt.slot_time_range || apt.scheduled_time} · {apt.appointment_type}
+                        </p>
+                        <span
+                          className={`inline-block mt-0.5 text-[9px] font-black px-1.5 py-0.2 rounded ${
+                            apt.payment_status === "SUCCESSFUL"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : "bg-amber-50 text-amber-800 border border-amber-200"
+                          }`}
+                        >
+                          {apt.payment_mode === "ONLINE" ? "Online" : "At Counter"} · {apt.payment_status || "PENDING"}
+                        </span>
                       </td>
                       <td className="px-4 py-3">
                         {isFinal ? (

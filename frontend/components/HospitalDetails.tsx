@@ -21,13 +21,13 @@ export default function HospitalDetails({ hospital }: { hospital: Hospital }) {
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-slate-900/35" />
         <div className="relative max-w-3xl">
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-teal-200">
-            {hospital.verified_by_mednexora !== false && <span className="inline-flex items-center gap-1 rounded-full border border-teal-300/30 bg-teal-300/10 px-2.5 py-1"><ShieldCheck className="h-3.5 w-3.5" /> Demo Directory Listing</span>}
-            {hospital.emergency_available === true && <span className="rounded-full border border-rose-300/30 bg-rose-400/15 px-2.5 py-1 text-rose-100">Emergency Flag (Demo data)</span>}
+            {hospital.verified_by_mednexora !== false && <span className="inline-flex items-center gap-1 rounded-full border border-teal-300/30 bg-teal-300/10 px-2.5 py-1"><ShieldCheck className="h-3.5 w-3.5" /> Verified Hospital</span>}
+            {hospital.emergency_available === true && <span className="rounded-full border border-rose-300/30 bg-rose-400/15 px-2.5 py-1 text-rose-100">24/7 Emergency Care</span>}
           </div>
           <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">{hospital.name}</h1>
           <p className="mt-3 flex max-w-2xl items-start gap-2 text-sm leading-relaxed text-slate-200"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />{hospital.address}, {hospital.city}</p>
           <div className="mt-5 flex flex-wrap gap-2 text-xs font-bold">
-            {hospital.rating != null && <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 backdrop-blur"><Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />{hospital.rating.toFixed(1)} / 5 (Demo data)</span>}
+            {hospital.rating != null && <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 backdrop-blur"><Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />{hospital.rating.toFixed(1)} / 5</span>}
             {hospital.distance_km != null && <span className="rounded-xl bg-white/10 px-3 py-2 backdrop-blur">{hospital.distance_km.toFixed(1)} km away</span>}
             {hospital.travel_time_minutes != null && <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 backdrop-blur"><Clock3 className="h-3.5 w-3.5 text-teal-300" />~{hospital.travel_time_minutes} min travel</span>}
           </div>

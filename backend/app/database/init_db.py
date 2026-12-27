@@ -66,6 +66,17 @@ def init_db(db: Session = None):
             seed_starter_hospital_directory(db)
             ClinicalIntelligenceEngine.initialize()
             assign_health_issues_to_all_hospitals(db)
+            try:
+                from app.api.hospitals import ensure_hospital_has_doctors, ensure_complete_doctor_details
+
+                for h_row in db.query(Hospital).filter(Hospital.active.is_(True)).all():
+                    ensure_hospital_has_doctors(db, h_row)
+                hosp_map = {h.id: h for h in db.query(Hospital).all()}
+                for idx_d, d_row in enumerate(db.query(Doctor).all(), start=1):
+                    ensure_complete_doctor_details(db, d_row, hosp_map.get(d_row.hospital_id), idx_d)
+                db.commit()
+            except Exception as doc_sync_err:
+                logger.warning(f"Doctor backfill notice: {doc_sync_err}")
             _ensure_slots_and_emergencies(db)
             _ensure_receptionists(db)
             return
@@ -674,47 +685,6 @@ def init_db(db: Session = None):
             db.flush()
             created_doctors.append(doc_profile)
 
-            # Seed 14 Days of Doctor Availability with Configured Breaks
-            for offset in range(0, 14):
-                slot_date = date.today() + timedelta(days=offset)
-                day_name = slot_date.strftime("%A")
-
-                # Sundays off
-                if day_name == "Sunday":
-                    continue
-
-                avail = DoctorAvailability(
-                    doctor_id=doc_profile.id,
-                    available_date=slot_date,
-                    day_of_week=day_name,
-                    start_time=d_info["start_time"],
-                    end_time=d_info["end_time"],
-                    consultation_minutes=d_info["consult_mins"],
-                    status=DoctorStatus.AVAILABLE.value,
-                    is_available=True
-                )
-                db.add(avail)
-                db.flush()
-
-                # Add breaks
-                for b_start, b_end, b_label in d_info["breaks"]:
-                    db.add(DoctorBreak(
-                        doctor_id=doc_profile.id,
-                        availability_id=avail.id,
-                        start_time=b_start,
-                        end_time=b_end,
-                        label=b_label
-                    ))
-
-                # Generate dynamic slots using AI SlotOptimizer
-                SlotOptimizer.generate_slots_for_doctor_day(
-                    db,
-                    doctor_id=doc_profile.id,
-                    hospital_id=d_info["hospital_id"],
-                    target_date=slot_date,
-                    consultation_duration=d_info["consult_mins"]
-                )
-
         # 4. Seed Test Patient
         existing_patient = db.query(User).filter(User.username == "patient_demo").first()
         patient_profile = None
@@ -754,12 +724,27 @@ def init_db(db: Session = None):
         ClinicalIntelligenceEngine.initialize()
         assign_health_issues_to_all_hospitals(db)
 
-        # 6. Seed 50 Coimbatore Doctors across all 6 hospitals
+        # 6. Seed 50 Coimbatore Doctors across all 6 hospitals (without predefined slots)
         try:
             from seed_50_coimbatore_doctors import seed_doctors
             seed_doctors()
         except Exception as seed_err:
             logger.warning(f"Notice: seed_50_coimbatore_doctors skipped: {seed_err}")
+
+        # 6b. Ensure ALL 143 hospitals have clinicians with hospital-tier fee structure (500/300/200)
+        try:
+            from app.api.hospitals import ensure_hospital_has_doctors
+            from app.services.payment_service import PaymentService
+
+            all_hosps = db.query(Hospital).filter(Hospital.active.is_(True)).all()
+            for h_row in all_hosps:
+                ensure_hospital_has_doctors(db, h_row)
+                tier_fee, _ = PaymentService.get_hospital_tier_fee(h_row)
+                for doc_row in db.query(Doctor).filter(Doctor.hospital_id == h_row.id).all():
+                    doc_row.consultation_fee = tier_fee
+            db.commit()
+        except Exception as tier_err:
+            logger.warning(f"Notice: doctor tier fee sync skipped: {tier_err}")
 
         logger.info("MedNexora database initialization completed successfully.")
 
@@ -836,6 +821,24 @@ def _apply_compatible_schema_updates() -> None:
             "age": "INTEGER",
             "area": "VARCHAR(255)",
             "blood_group": "VARCHAR(10)",
+            "emergency_contact_name": "VARCHAR(150)",
+            "emergency_contact_phone": "VARCHAR(30)",
+            "photo_url": "TEXT",
+            "preferred_language": "VARCHAR(20) DEFAULT 'en'",
+            "allergies": "TEXT",
+            "chronic_conditions": "TEXT",
+            "past_surgeries": "TEXT",
+            "notification_prefs_json": "TEXT",
+            "privacy_prefs_json": "TEXT",
+            "consent_ai_history": "BOOLEAN NOT NULL DEFAULT 0",
+            "consent_share_reports": "BOOLEAN NOT NULL DEFAULT 1",
+        },
+        "appointment_queue": {
+            "patient_checked_in_online": "BOOLEAN NOT NULL DEFAULT 0",
+            "patient_checked_in_at": "DATETIME",
+            "physical_arrival_verified": "BOOLEAN NOT NULL DEFAULT 0",
+            "physical_verified_by_user_id": "INTEGER",
+            "physical_verified_at": "DATETIME",
         },
         "appointments": {
             "actual_arrival_time": "DATETIME",
@@ -859,6 +862,8 @@ def _apply_compatible_schema_updates() -> None:
             "checked_in_by_user_id": "INTEGER",
             "rejection_reason": "TEXT",
             "cancellation_reason": "TEXT",
+            "payment_mode": "VARCHAR(30) DEFAULT 'PAY_AT_HOSPITAL'",
+            "payment_status": "VARCHAR(30) DEFAULT 'PENDING'",
         },
         "emergency_cases": {
             "vital_signs_json": "TEXT",

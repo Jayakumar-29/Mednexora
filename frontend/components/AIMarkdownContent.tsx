@@ -83,7 +83,7 @@ export default function AIMarkdownContent({
 
         if (trimmed.startsWith("### ")) {
           const headingText = trimmed.slice(4);
-          const isKeyPoints = headingText.toLowerCase().includes("key points in english");
+          const isKeyPoints = headingText.toLowerCase().includes("key points");
           return (
             <h3
               key={index}

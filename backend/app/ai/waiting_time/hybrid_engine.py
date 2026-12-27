@@ -62,14 +62,15 @@ class HybridWaitingTimeEngine:
         vec = feature_data["vector"]
         feat_dict = feature_data["features"]
 
-        # Calibrate average consultation duration from dataset + trained avg_time model
-        dataset_avg = float(
-            feat_dict.get("hist_avg_consultation_duration")
-            or FeatureEngineeringService.get_dataset_avg_duration(
-                department=apt.department,
-                appointment_type=apt.appointment_type,
-            )
+        # Measure average consultation duration from real completed patient consultations when present
+        measured_details = FeatureEngineeringService.get_measured_consultation_details(
+            db,
+            doctor_id=apt.doctor_id,
+            hospital_id=apt.hospital_id,
+            department=apt.department,
+            appointment_type=apt.appointment_type,
         )
+        dataset_avg = float(measured_details["avg_duration"])
 
         # If patient is already in consultation, wait time is 0
         if apt.status == AppointmentStatus.IN_CONSULTATION.value:
@@ -147,14 +148,22 @@ class HybridWaitingTimeEngine:
         projected_start = current_time + timedelta(minutes=final_estimate)
         expected_preceding = projected_start
 
-        # Predict triad avg_time calibrated with the 3,101-patient dataset
-        try:
-            triad = MLModelManager.predict_triad(vec)
-            pred_avg_time = round((0.55 * float(triad["avg_time"])) + (0.45 * dataset_avg), 1)
-            pred_total_time = round(max(final_estimate + pred_avg_time, float(triad["total_time"])), 1)
-        except Exception:
-            pred_avg_time = round(dataset_avg, 1)
+        # Use actual patient-measured average consultation duration whenever completed records exist;
+        # otherwise use calibrated triad + dataset estimate.
+        if measured_details.get("is_measured"):
+            pred_avg_time = round(float(measured_details["avg_duration"]), 1)
             pred_total_time = round(final_estimate + pred_avg_time + 5.0, 1)
+            top_factors.append(
+                f"Average consultation time measured from {measured_details['sample_count']} completed patient(s): {pred_avg_time} mins"
+            )
+        else:
+            try:
+                triad = MLModelManager.predict_triad(vec)
+                pred_avg_time = round((0.55 * float(triad["avg_time"])) + (0.45 * dataset_avg), 1)
+                pred_total_time = round(max(final_estimate + pred_avg_time, float(triad["total_time"])), 1)
+            except Exception:
+                pred_avg_time = round(dataset_avg, 1)
+                pred_total_time = round(final_estimate + pred_avg_time + 5.0, 1)
 
         result = {
             "appointment_id": appointment_id,

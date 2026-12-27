@@ -37,6 +37,17 @@ export interface PatientProfile {
   location?: string;
   latitude?: number;
   longitude?: number;
+  emergency_contact_name?: string;
+  emergency_contact_phone?: string;
+  photo_url?: string;
+  preferred_language?: string;
+  allergies?: string;
+  chronic_conditions?: string;
+  past_surgeries?: string;
+  notification_prefs?: Record<string, any>;
+  privacy_prefs?: Record<string, any>;
+  consent_ai_history?: boolean;
+  consent_share_reports?: boolean;
 }
 
 export interface DoctorProfile {
@@ -99,6 +110,13 @@ export interface Hospital {
   opening_hours?: string[];
   primary_type?: string | null;
   types?: string[];
+  description?: string | null;
+  pharmacy_available?: boolean;
+  laboratory_available?: boolean;
+  ambulance_available?: boolean;
+  icu_available?: boolean;
+  blood_bank_available?: boolean;
+  diagnostic_facilities?: boolean;
   total_beds?: number | null;
   departments: Department[];
   distance_km?: number | null;
@@ -125,10 +143,21 @@ export interface HospitalDiscoveryResponse {
 
 export interface DoctorSummary {
   id: number;
+  doctor_id?: string;
   full_name: string;
   specialization: string;
+  qualification?: string | null;
+  experience_years?: number | null;
+  registration_number?: string | null;
+  department?: string | null;
+  email?: string | null;
+  mobile_number?: string | null;
+  languages?: string | null;
+  bio?: string | null;
+  consultation_fee?: number;
+  hospital_tier?: string;
   hospital_id?: number;
-  status: "ACTIVE" | "INACTIVE" | "ON_LEAVE" | "FULLY_BOOKED" | "EMERGENCY_DUTY";
+  status: "ACTIVE" | "INACTIVE" | "ON_LEAVE" | "FULLY_BOOKED" | "EMERGENCY_DUTY" | "SCHEDULE_PENDING" | string;
   status_reason?: string;
   total_slots: number;
   booked_slots: number;
@@ -140,6 +169,10 @@ export interface DoctorSummary {
 
 export interface AppointmentSlot {
   id: number;
+  slot_date?: string;
+  start_time?: string;
+  end_time?: string;
+  duration_minutes?: number;
   starts_at: string;
   capacity: number;
   booked_count: number;
@@ -152,7 +185,7 @@ export interface DoctorAvailability { date: string; status: string; slots: Appoi
 export interface Appointment {
   id: number;
   appointment_code: string;
-  status: "CONFIRMED" | "WAITING" | "IN_CONSULTATION" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+  status: "CONFIRMED" | "WAITING" | "IN_CONSULTATION" | "COMPLETED" | "CANCELLED" | "NO_SHOW" | "EMERGENCY_DELAYED" | string;
   department: string;
   hospital_id?: number;
   doctor_id?: number;
@@ -182,6 +215,23 @@ export interface Appointment {
   feedback?: ConsultationFeedback | null;
   doctor_rating?: number;
   doctor_review_count?: number;
+  patient_checked_in_online?: boolean;
+  physical_arrival_verified?: boolean;
+  queue_status?: string;
+  priority_level?: string;
+  patient_name?: string;
+  patient_username?: string | null;
+  hospital_address?: string | null;
+  hospital_city?: string | null;
+  hospital_phone?: string | null;
+  hospital_type?: string | null;
+  slot_start_time?: string | null;
+  slot_end_time?: string | null;
+  slot_duration_minutes?: number | null;
+  payment_mode?: string;
+  payment_status?: string;
+  payment_method?: string | null;
+  consultation_fee?: number | null;
 }
 
 export interface FeedbackAspectTag {
@@ -472,6 +522,17 @@ export interface ConvertedPrescriptionResult {
   daily_schedule: DailyScheduleSlot[];
   audio_guidance_script?: string;
   confidence_score?: number;
+  trocr_lines_detected?: number;
+  trocr_latency_ms?: number;
+  overall_report_summary?: {
+    report_type?: string;
+    doctor_and_clinic?: string;
+    diagnosis?: string;
+    total_medications?: number;
+    active_time_slots?: string[];
+    vitals_recorded?: Record<string, string>;
+    ocr_model?: string;
+  };
   prescription_code?: string;
   verified_signature?: boolean;
   category?: string;
@@ -565,4 +626,151 @@ export interface EmergencyRequestRecord {
   updated_at?: string | null;
   status_history: EmergencyStatusHistoryEntry[];
   notifications_sent?: number;
+}
+
+export interface DirectoryDoctor {
+  id: number;
+  doctor_id: string;
+  full_name: string;
+  specialization: string;
+  department: string;
+  qualification: string;
+  experience_years: number;
+  hospital_id?: number;
+  hospital_name: string;
+  hospital_city?: string | null;
+  consultation_fee: number;
+  languages: string;
+  bio?: string | null;
+  photo_url?: string | null;
+  available_hours_summary: string;
+  is_available: boolean;
+  availability_status: string;
+  open_slots_today: number;
+  upcoming_slots_7d: number;
+  next_slots: Array<{ id: number; slot_date: string; start_time: string; end_time: string }>;
+  rating: number;
+  review_count: number;
+}
+
+export interface ReportParameter {
+  test_name: string;
+  measured_value: number | string;
+  unit: string;
+  reference_low?: number | null;
+  reference_high?: number | null;
+  reference_text?: string | null;
+  classification:
+    | "Within the supplied reference range"
+    | "Below the supplied reference range"
+    | "Above the supplied reference range"
+    | "Unable to determine"
+    | string;
+  deviation_percent?: number | null;
+  is_highlighted?: boolean;
+  explanation: string;
+  limitation: string;
+}
+
+export interface ReportHighlightPoint {
+  test_name: string;
+  measured_value: string;
+  reference_text: string;
+  direction: "ABOVE" | "BELOW" | "NORMAL" | "INFO" | string;
+  deviation_percent?: number | null;
+  severity: "HIGH_PRIORITY" | "ATTENTION" | "REASSURING" | "INFO" | string;
+  summary: string;
+  clinical_meaning?: string;
+}
+
+export interface ReportImportantDetails {
+  report_code: string;
+  saved_to_records: boolean;
+  patient_name: string;
+  report_date: string;
+  lab_name: string;
+  category: string;
+  total_parameters: number;
+  within_range_count: number;
+  abnormal_count: number;
+  undetermined_count: number;
+  attention_level: string;
+}
+
+export interface MedicalReportItem {
+  id: number;
+  report_code: string;
+  title: string;
+  category: string;
+  report_date?: string | null;
+  file_name: string;
+  file_mime: string;
+  file_size: number;
+  status: string;
+  raw_ocr_text?: string | null;
+  file_data_b64?: string;
+  shared_doctor_ids: number[];
+  attached_appointment_id?: number | null;
+  created_at: string;
+  analysis?: {
+    id: number;
+    extracted_patient_name?: string | null;
+    extracted_report_date?: string | null;
+    lab_name?: string | null;
+    parameters: ReportParameter[];
+    abnormal_count: number;
+    summary_text: string;
+    observations: string[];
+    questions_for_doctor: string[];
+    important_details?: ReportImportantDetails;
+    highlighted_points?: ReportHighlightPoint[];
+    follow_up_recommendation: string;
+    ai_provider: string;
+    doctor_verified: boolean;
+    verified_note?: string | null;
+    informational_disclaimer: string;
+  } | null;
+}
+
+export interface PaymentTransactionItem {
+  id: number;
+  order_code: string;
+  gateway: string;
+  gateway_order_id?: string | null;
+  gateway_payment_id?: string | null;
+  appointment_id?: number | null;
+  appointment_code?: string | null;
+  hospital_id?: number | null;
+  hospital_name?: string | null;
+  doctor_id?: number | null;
+  doctor_name?: string | null;
+  payment_mode: string;
+  payment_method: string;
+  consultation_fee: number;
+  service_charge: number;
+  tax_amount: number;
+  discount_amount: number;
+  total_amount: number;
+  currency: string;
+  status: string;
+  failure_reason?: string | null;
+  verified_at?: string | null;
+  created_at?: string | null;
+  receipt_number?: string | null;
+  receipt?: Record<string, any> | null;
+  refund_eligibility?: {
+    eligibility: string;
+    eligible: boolean;
+    refundable_amount: number;
+    reason: string;
+  };
+  refunds?: Array<{
+    refund_code: string;
+    requested_amount: number;
+    refunded_amount: number;
+    eligibility_status: string;
+    status: string;
+    reason?: string;
+    created_at?: string;
+  }>;
 }

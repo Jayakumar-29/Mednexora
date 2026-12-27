@@ -2,7 +2,7 @@
 
 Supports OpenAI native generation and batch UI translation as well as
 Markdown-preserving fallback translation so every patient receives accurate,
-understandable guidance in their selected Indian language alongside English key points.
+understandable guidance in their selected Indian language alongside Key Points.
 """
 
 from __future__ import annotations

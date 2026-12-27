@@ -15,6 +15,9 @@ from app.api.emergency import router as emergency_router
 from app.api.help import router as help_router
 from app.api.ai import router as ai_router
 from app.api.receptionist_portal import router as receptionist_portal_router
+from app.api.payments import router as payments_router
+from app.api.reports import router as reports_router
+from app.api.patient_assistant import router as patient_assistant_router
 from app.core.config import settings
 from app.database.init_db import init_db
 
@@ -31,6 +34,17 @@ async def lifespan(app: FastAPI):
     # Startup: Initialize DB tables and seed data
     logger.info("Initializing MedNexora Database and seed data...")
     init_db()
+    try:
+        from app.ai.clinical_engine import ClinicalIntelligenceEngine
+        from app.ai.nexoralens_trocr import NexoraLensTrOCREngine
+        from app.ai.prescription_engine import DigitalPrescriptionEngine
+
+        ClinicalIntelligenceEngine.initialize()
+        DigitalPrescriptionEngine.initialize()
+        NexoraLensTrOCREngine.initialize()
+        logger.info("Clinical, Prescription & NexoraLens TrOCR Engines pre-warmed for fast inference.")
+    except Exception as exc:
+        logger.warning("AI engine pre-warm skipped: %s", exc)
     if settings.GOOGLE_MAPS_API_KEY:
         logger.info("Google Places live hospital discovery is configured.")
     else:
@@ -93,6 +107,9 @@ app.include_router(appointment_router, prefix="/api")
 app.include_router(emergency_router, prefix="/api")
 app.include_router(help_router, prefix="/api")
 app.include_router(ai_router, prefix="/api")
+app.include_router(payments_router, prefix="/api")
+app.include_router(reports_router, prefix="/api")
+app.include_router(patient_assistant_router, prefix="/api")
 
 
 @app.exception_handler(StarletteHTTPException)

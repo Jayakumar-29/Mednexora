@@ -976,7 +976,11 @@ def update_receptionist_queue_status(
         updated = UnifiedAppointmentEngine.check_in_patient(
             db=db, appointment_id=apt.id, actor_user_id=current_rec.user_id, actor_role="receptionist"
         )
-        _log_rec_action(db, current_rec, "QUEUE_CHECK_IN", "Appointment", apt.id, f"Checked in {apt.appointment_code}")
+        if updated.queue_entry:
+            updated.queue_entry.physical_arrival_verified = True
+            updated.queue_entry.physical_verified_by_user_id = current_rec.user_id
+            updated.queue_entry.physical_verified_at = datetime.now(timezone.utc)
+        _log_rec_action(db, current_rec, "QUEUE_CHECK_IN", "Appointment", apt.id, f"Physical arrival verified & checked in {apt.appointment_code}")
         db.commit()
         return {"success": True, "appointment": _serialize_receptionist_appointment(updated, db)}
 
@@ -1195,38 +1199,212 @@ def send_receptionist_patient_notice(
 @router.get("/billing")
 def get_receptionist_fee_schedules(
     q: Optional[str] = None,
+    payment_mode: Optional[str] = Query("ALL"),
+    verification_status: Optional[str] = Query("ALL"),
     current_rec: Receptionist = Depends(get_current_receptionist),
     db: Session = Depends(get_db),
 ):
-    """Displays verified doctor consultation fees per appointment (no fabricated payment gateway)."""
+    """Displays Online and Offline (In-Hospital) patient payments, verification status, receipts & refund records."""
+    from app.models.patient_portal import PaymentTransaction, PaymentReceipt, RefundRecord
+    from app.services.payment_service import PaymentService
+
     apts = (
         db.query(Appointment)
         .options(joinedload(Appointment.patient), joinedload(Appointment.doctor), joinedload(Appointment.queue_entry))
         .filter(Appointment.hospital_id == current_rec.hospital_id)
         .order_by(Appointment.scheduled_at.desc())
-        .limit(80)
+        .limit(120)
         .all()
     )
+    tx_rows = (
+        db.query(PaymentTransaction)
+        .options(joinedload(PaymentTransaction.patient), joinedload(PaymentTransaction.doctor), joinedload(PaymentTransaction.appointment))
+        .filter(PaymentTransaction.hospital_id == current_rec.hospital_id)
+        .order_by(PaymentTransaction.id.desc())
+        .limit(120)
+        .all()
+    )
+    tx_by_apt = {t.appointment_id: t for t in tx_rows if t.appointment_id}
+    receipts_by_tx = {
+        r.transaction_id: r
+        for r in db.query(PaymentReceipt).filter(PaymentReceipt.transaction_id.in_([t.id for t in tx_rows] or [-1])).all()
+    }
+    staff_ids = {t.verified_by_user_id for t in tx_rows if t.verified_by_user_id}
+    staff_users = {
+        u.id: u.username
+        for u in db.query(User).filter(User.id.in_(list(staff_ids) or [-1])).all()
+    }
+
     items = []
+    online_count = 0
+    offline_count = 0
+    pending_offline = 0
+    pending_online_verify = 0
+    collected_inr = 0.0
+
     for a in apts:
         fee = a.doctor.consultation_fee if a.doctor and a.doctor.consultation_fee is not None else None
+        tx = tx_by_apt.get(a.id)
+        eff_mode = tx.payment_mode if tx else (getattr(a, "payment_mode", "PAY_AT_HOSPITAL") or "PAY_AT_HOSPITAL")
+        eff_status = tx.status if tx else (getattr(a, "payment_status", "PENDING") or "PENDING")
+        eff_method = tx.payment_method if tx else ("CASH_AT_HOSPITAL" if eff_mode == "PAY_AT_HOSPITAL" else "ONLINE")
+        eff_amt = float(tx.total_amount) if tx else (float(fee) if fee is not None else 0.0)
+        meta = json.loads(tx.metadata_json or "{}") if tx else {}
+        desk_verified = bool(
+            tx and tx.verified_by_user_id and (tx.payment_mode == "PAY_AT_HOSPITAL" or meta.get("reception_verified"))
+        ) if tx else False
+        # Note: if staff verified online or offline via receptionist endpoint
+        if tx and tx.verified_by_user_id and tx.verified_by_user_id != (a.patient.user_id if a.patient else -1):
+            desk_verified = True
+
+        if eff_mode == "ONLINE":
+            online_count += 1
+            if not desk_verified:
+                pending_online_verify += 1
+        else:
+            offline_count += 1
+            if eff_status != "SUCCESSFUL":
+                pending_offline += 1
+        if eff_status == "SUCCESSFUL":
+            collected_inr += eff_amt
+
         row = {
             "appointment_id": a.id,
             "appointment_code": a.appointment_code,
+            "token": a.queue_entry.token if a.queue_entry else None,
             "patient_name": a.patient.full_name if a.patient else "Patient",
             "doctor_name": a.doctor.full_name if a.doctor else "Specialist",
             "department": a.department,
             "booking_source": getattr(a, "booking_source", "ONLINE") or "ONLINE",
             "status": a.status,
             "scheduled_label": a.scheduled_at.strftime("%d %b %Y, %I:%M %p") if a.scheduled_at else "",
-            "consultation_fee": fee,
-            "fee_status": "Verified Schedule Fee" if fee is not None else "Not Published",
-            "payment_gateway_status": "Handled at Hospital Billing Counter (No external gateway connected)",
+            "consultation_fee": eff_amt,
+            "transaction_id": tx.id if tx else None,
+            "order_code": tx.order_code if tx else None,
+            "gateway": tx.gateway if tx else ("HOSPITAL_DESK" if eff_mode == "PAY_AT_HOSPITAL" else "ONLINE"),
+            "gateway_payment_id": tx.gateway_payment_id if tx else None,
+            "payment_mode": eff_mode,
+            "payment_method": eff_method,
+            "payment_status": eff_status,
+            "reception_verified": desk_verified,
+            "verified_at": tx.verified_at.strftime("%d %b, %I:%M %p") if (tx and tx.verified_at) else None,
+            "verified_by": staff_users.get(tx.verified_by_user_id) if (tx and tx.verified_by_user_id) else None,
+            "receipt_number": receipts_by_tx[tx.id].receipt_number if (tx and tx.id in receipts_by_tx) else None,
+            "fee_status": eff_status if tx else ("Verified Schedule Fee" if fee is not None else "Not Published"),
+            "payment_gateway_status": (
+                f"{eff_mode} · {eff_method} ({eff_status})"
+                if tx
+                else "Handled at Hospital Billing Counter"
+            ),
         }
-        if q and q.strip() and q.strip().lower() not in f"{row['appointment_code']} {row['patient_name']} {row['doctor_name']}".lower():
-            continue
+
+        if payment_mode and payment_mode.upper() != "ALL":
+            if payment_mode.upper() == "ONLINE" and eff_mode != "ONLINE":
+                continue
+            if payment_mode.upper() == "OFFLINE" and eff_mode != "PAY_AT_HOSPITAL":
+                continue
+        if verification_status and verification_status.upper() != "ALL":
+            vs = verification_status.upper()
+            if vs == "PENDING" and (eff_status == "SUCCESSFUL" and desk_verified):
+                continue
+            if vs == "VERIFIED" and not (eff_status == "SUCCESSFUL" and desk_verified):
+                continue
+        if q and q.strip():
+            ql = q.strip().lower()
+            hay = f"{row['appointment_code']} {row['order_code'] or ''} {row['token'] or ''} {row['patient_name']} {row['doctor_name']} {row['payment_method']}".lower()
+            if ql not in hay:
+                continue
         items.append(row)
-    return {"payment_gateway_integrated": False, "items": items}
+
+    refunds = (
+        db.query(RefundRecord)
+        .join(PaymentTransaction, RefundRecord.transaction_id == PaymentTransaction.id)
+        .filter(PaymentTransaction.hospital_id == current_rec.hospital_id)
+        .order_by(RefundRecord.id.desc())
+        .limit(40)
+        .all()
+    )
+    return {
+        "payment_gateway_integrated": PaymentService.is_razorpay_configured(),
+        "summary": {
+            "total_records": online_count + offline_count,
+            "online_count": online_count,
+            "offline_count": offline_count,
+            "pending_offline": pending_offline,
+            "pending_online_verify": pending_online_verify,
+            "collected_amount_inr": round(collected_inr, 2),
+        },
+        "items": items,
+        "transactions": [PaymentService.serialize_transaction(t, receipt=receipts_by_tx.get(t.id)) for t in tx_rows],
+        "refunds": [
+            {"refund_code": rf.refund_code, "transaction_id": rf.transaction_id, "requested_amount": rf.requested_amount, "status": rf.status, "reason": rf.reason}
+            for rf in refunds
+        ],
+    }
+
+
+class CollectOfflinePaymentPayload(BaseModel):
+    payment_method: str = "CASH_AT_HOSPITAL"
+
+
+class VerifyOnlinePaymentDeskPayload(BaseModel):
+    note: Optional[str] = "Verified at hospital front desk"
+
+
+@router.post("/billing/{transaction_id}/collect")
+def receptionist_verify_offline_payment(
+    transaction_id: int,
+    payload: CollectOfflinePaymentPayload,
+    current_rec: Receptionist = Depends(get_current_receptionist),
+    db: Session = Depends(get_db),
+):
+    """Authorized receptionist records and verifies offline Pay-at-Hospital fee collection."""
+    from app.models.patient_portal import PaymentTransaction
+    from app.services.payment_service import PaymentService
+
+    tx = db.query(PaymentTransaction).filter(
+        PaymentTransaction.id == transaction_id,
+        PaymentTransaction.hospital_id == current_rec.hospital_id,
+    ).first()
+    if not tx:
+        raise HTTPException(status_code=404, detail="Hospital transaction not found.")
+    try:
+        res = PaymentService.verify_offline_payment_by_staff(
+            db, transaction_id=tx.id, staff_user_id=current_rec.user_id, payment_method=payload.payment_method
+        )
+        _log_rec_action(db, current_rec, "OFFLINE_PAYMENT_VERIFIED", "PaymentTransaction", tx.id, f"Collected {tx.order_code} via {payload.payment_method}")
+        db.commit()
+        return {"success": True, "transaction": res}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/billing/{transaction_id}/verify-online")
+def receptionist_verify_online_payment(
+    transaction_id: int,
+    payload: VerifyOnlinePaymentDeskPayload,
+    current_rec: Receptionist = Depends(get_current_receptionist),
+    db: Session = Depends(get_db),
+):
+    """Authorized receptionist verifies an online patient's digital payment and receipt at check-in desk."""
+    from app.models.patient_portal import PaymentTransaction
+    from app.services.payment_service import PaymentService
+
+    tx = db.query(PaymentTransaction).filter(
+        PaymentTransaction.id == transaction_id,
+        PaymentTransaction.hospital_id == current_rec.hospital_id,
+    ).first()
+    if not tx:
+        raise HTTPException(status_code=404, detail="Hospital transaction not found.")
+    try:
+        res = PaymentService.verify_online_payment_by_staff(
+            db, transaction_id=tx.id, staff_user_id=current_rec.user_id, note=payload.note
+        )
+        _log_rec_action(db, current_rec, "ONLINE_PAYMENT_VERIFIED", "PaymentTransaction", tx.id, f"Verified online {tx.order_code}")
+        db.commit()
+        return {"success": True, "transaction": res}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("/reports")

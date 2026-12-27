@@ -513,11 +513,15 @@ def _clean_issue_prototype_text(rec: Dict[str, Any]) -> str:
 
 
 def _load_embedder():
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
     from sentence_transformers import SentenceTransformer
 
     try:
         return SentenceTransformer(EMBEDDING_MODEL_NAME, local_files_only=True)
     except Exception:
+        os.environ.pop("HF_HUB_OFFLINE", None)
+        os.environ.pop("TRANSFORMERS_OFFLINE", None)
         return SentenceTransformer(EMBEDDING_MODEL_NAME)
 
 
@@ -542,6 +546,7 @@ class ClinicalIntelligenceEngine:
     _issue_embeddings: Any = None
     _dept_classifier: Optional[LogisticRegression] = None
     _training_metrics: Dict[str, Any] = {}
+    _analyze_cache: Dict[str, Dict[str, Any]] = {}
 
     # Selected strictly via 5-fold CV on training corpus + dev vague phrases (tune_triage_threshold.py)
     LOW_CONFIDENCE_PROB_THRESHOLD = 0.28
@@ -751,6 +756,11 @@ class ClinicalIntelligenceEngine:
         cls.initialize()
 
         q_clean = (query or "").strip() or "Fever"
+        cache_key = q_clean.lower()
+        if cache_key in cls._analyze_cache:
+            cached = dict(cls._analyze_cache[cache_key])
+            cached["latency_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+            return cached
 
         # Step 1: Pre-classifier Red-Flag Emergency Screening
         red_flag = detect_red_flag_emergency(q_clean)
@@ -852,7 +862,7 @@ class ClinicalIntelligenceEngine:
             else best["when_to_seek_help"]
         )
 
-        return {
+        result = {
             "issue_no": best["issue_no"],
             "matched_condition": "Mental Health Crisis Support" if is_crisis else best["health_issue"],
             "category": "Mental Health Crisis" if is_crisis else best["category"],
@@ -894,3 +904,7 @@ class ClinicalIntelligenceEngine:
             "is_emergency": is_emergency,
             "latency_ms": latency_ms,
         }
+        if len(cls._analyze_cache) >= 512:
+            cls._analyze_cache.clear()
+        cls._analyze_cache[cache_key] = dict(result)
+        return result

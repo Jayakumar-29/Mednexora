@@ -97,7 +97,7 @@ export default function DoctorPortalPage() {
   useEffect(() => {
     const current = getStoredUser();
     if (!getStoredToken() || !current || current.role !== "doctor") {
-      router.replace("/doctor/login");
+      router.replace("/hospital/login?role=doctor");
       return;
     }
     setUser(current);

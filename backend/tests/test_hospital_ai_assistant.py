@@ -170,7 +170,18 @@ class TestHospitalAIAssistant(unittest.TestCase):
             )
             self.assertIn("How to Book a Hospital Appointment", r_book["reply"])
             self.assertIn("Kovai Medical Center and Hospital", r_book["reply"])
-            self.assertIn("Key Points in English", r_book["reply"])
+            self.assertIn("### Key Points", r_book["reply"])
+            self.assertNotIn("Key Points in English", r_book["reply"])
+
+            # 1B. Tablet / medication query returns concise medical info without booking bloat
+            r_tab = chat_with_ai_care_assistant(
+                AIChatRequest(message="What is Dolo 650 tablet used for and when to take it?", language="en"),
+                patient=patient,
+                db=db,
+            )
+            self.assertIn("Paracetamol 650mg", r_tab["reply"])
+            self.assertIn("### Key Points", r_tab["reply"])
+            self.assertNotIn("How to Book a Hospital Appointment", r_tab["reply"])
 
             # 2. Free slots question
             r_slots = chat_with_ai_care_assistant(
@@ -216,7 +227,7 @@ class TestHospitalAIAssistant(unittest.TestCase):
                         db=db,
                     )
                     self.assertEqual(payload["language"], code)
-                    self.assertIn("Key Points in English", payload["reply"])
+                    self.assertIn("### Key Points", payload["reply"])
                     self.assertIn(f"[{code}]", payload["reply"])
         finally:
             db.close()
@@ -231,7 +242,7 @@ class TestHospitalAIAssistant(unittest.TestCase):
                 db=db,
             )
             self.assertIn("Dr. Arun Kumar", body.response)
-            self.assertIn("Key Points in English", body.response)
+            self.assertIn("### Key Points", body.response)
         finally:
             db.close()
 

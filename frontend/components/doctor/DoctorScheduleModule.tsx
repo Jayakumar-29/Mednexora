@@ -12,19 +12,19 @@ export default function DoctorScheduleModule({ onScheduleChanged }: DoctorSchedu
   const [calendarData, setCalendarData] = useState<any>(null);
   const [viewMode, setViewMode] = useState<"DAILY" | "WEEKLY" | "MONTHLY">("WEEKLY");
   const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [startTime, setStartTime] = useState("09:00");
-  const [endTime, setEndTime] = useState("17:00");
-  const [dutyStatus, setDutyStatus] = useState("AVAILABLE");
-  const [maxWorkload, setMaxWorkload] = useState(25);
-  const [durations, setDurations] = useState({
-    "General Consultation": 20,
-    "Follow-up": 10,
-    "Specialist Consultation": 25,
-    "Detailed Consultation": 30,
-  });
-  const [breaks, setBreaks] = useState<Array<{ start_time: string; end_time: string; label: string }>>([
-    { start_time: "13:00", end_time: "13:30", label: "Lunch Break" },
+  const [freeWindows, setFreeWindows] = useState<Array<{ start_time: string; end_time: string; label: string }>>([
+    { start_time: "09:30", end_time: "12:30", label: "Morning OPD Free Time" },
   ]);
+  const [newWindow, setNewWindow] = useState({ start_time: "16:00", end_time: "18:30", label: "Evening Free Time" });
+  const [applyDays, setApplyDays] = useState(1);
+  const [dutyStatus, setDutyStatus] = useState("AVAILABLE");
+  const [maxWorkload, setMaxWorkload] = useState(30);
+  const [durations, setDurations] = useState({
+    "General Consultation": 10,
+    "Follow-up": 5,
+    "Detailed Consultation": 15,
+  });
+  const [breaks, setBreaks] = useState<Array<{ start_time: string; end_time: string; label: string }>>([]);
   const [newBreak, setNewBreak] = useState({ start_time: "16:00", end_time: "16:15", label: "Evening Break" });
   const [holidayForm, setHolidayForm] = useState({ holiday_date: new Date().toISOString().slice(0, 10), title: "" });
   const [leaveForm, setLeaveForm] = useState({ leave_start: "", leave_end: "" });
@@ -49,14 +49,22 @@ export default function DoctorScheduleModule({ onScheduleChanged }: DoctorSchedu
   }, [loadCalendar]);
 
   const handleSaveSchedule = async () => {
+    const validWins = freeWindows.filter((w) => w.start_time && w.end_time && w.end_time > w.start_time);
+    if (validWins.length === 0) {
+      setNotice("Please add at least one valid Free Time window (End Time must be after Start Time).");
+      return;
+    }
+    const sortedWins = [...validWins].sort((a, b) => a.start_time.localeCompare(b.start_time));
     setSaving(true);
     setConflicts([]);
     try {
       const res = await api.updateDoctorSchedule({
         available_date: selectedDate,
-        start_time: startTime,
-        end_time: endTime,
-        consultation_minutes: durations["General Consultation"] || 20,
+        start_time: sortedWins[0].start_time,
+        end_time: sortedWins[sortedWins.length - 1].end_time,
+        free_windows: sortedWins,
+        apply_days: applyDays,
+        consultation_minutes: durations["General Consultation"] || 10,
         consultation_durations: durations,
         max_workload: maxWorkload,
         emergency_duty: dutyStatus === "EMERGENCY_DUTY",
@@ -67,7 +75,7 @@ export default function DoctorScheduleModule({ onScheduleChanged }: DoctorSchedu
       });
       setConflicts(res.conflicts || []);
       setNotice(
-        `Schedule saved for ${selectedDate}. Generated ${res.slots_generated || 0} slots.` +
+        `Free-time schedule published (${applyDays} day(s) starting ${selectedDate}). Generated ${res.slots_generated || 0} slots.` +
           (res.conflicts_identified ? ` ${res.conflicts_identified} conflict(s) detected & patients notified.` : "")
       );
       await loadCalendar();
@@ -160,31 +168,84 @@ export default function DoctorScheduleModule({ onScheduleChanged }: DoctorSchedu
 
           <div className="grid grid-cols-3 gap-2.5 text-xs">
             <label className="font-bold text-slate-600">
-              Start
-              <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-2 py-1.5" />
+              Publish Span
+              <select value={applyDays} onChange={(e) => setApplyDays(Number(e.target.value))} className="mt-1 w-full rounded-xl border border-slate-300 px-2 py-1.5 bg-white">
+                <option value={1}>Selected Date (1 Day)</option>
+                <option value={3}>Next 3 Days</option>
+                <option value={7}>Next 7 Days</option>
+                <option value={14}>Next 14 Days</option>
+              </select>
             </label>
             <label className="font-bold text-slate-600">
-              End
-              <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-2 py-1.5" />
+              Max Patients/Day
+              <input type="number" value={maxWorkload} onChange={(e) => setMaxWorkload(Number(e.target.value))} className="mt-1 w-full rounded-xl border border-slate-300 px-2.5 py-1.5" />
             </label>
-            <label className="font-bold text-slate-600">
-              Max Patients
-              <input type="number" value={maxWorkload} onChange={(e) => setMaxWorkload(Number(e.target.value))} className="mt-1 w-full rounded-xl border border-slate-300 px-2 py-1.5" />
-            </label>
+            <div className="rounded-xl bg-teal-50 border border-teal-200 px-2.5 py-1.5 flex flex-col justify-center">
+              <span className="text-[10px] font-bold text-teal-800 uppercase">Slot Mode</span>
+              <span className="text-[11px] font-black text-slate-900">Doctor Inputs Only</span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-sky-50/70 p-3 border border-sky-200 space-y-2">
+            <p className="text-[11px] font-black uppercase text-sky-900">Doctor Free Time Windows</p>
+            <p className="text-[10px] text-slate-600">Only exact slots inside these windows will appear to patients (no predefined slots).</p>
+            {freeWindows.map((w, idx) => (
+              <div key={idx} className="flex items-center gap-1.5 bg-white rounded-xl border border-sky-200 p-2 text-xs">
+                <input
+                  type="time"
+                  value={w.start_time}
+                  onChange={(e) => setFreeWindows((prev) => prev.map((x, i) => (i === idx ? { ...x, start_time: e.target.value } : x)))}
+                  className="rounded-lg border border-slate-300 px-1.5 py-1 font-bold"
+                />
+                <span className="font-bold text-slate-400">to</span>
+                <input
+                  type="time"
+                  value={w.end_time}
+                  onChange={(e) => setFreeWindows((prev) => prev.map((x, i) => (i === idx ? { ...x, end_time: e.target.value } : x)))}
+                  className="rounded-lg border border-slate-300 px-1.5 py-1 font-bold"
+                />
+                <input
+                  type="text"
+                  value={w.label}
+                  onChange={(e) => setFreeWindows((prev) => prev.map((x, i) => (i === idx ? { ...x, label: e.target.value } : x)))}
+                  className="flex-1 min-w-0 rounded-lg border border-slate-200 px-2 py-1 text-[11px]"
+                />
+                {freeWindows.length > 1 && (
+                  <button type="button" onClick={() => setFreeWindows((prev) => prev.filter((_, i) => i !== idx))} className="text-rose-600 p-1">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            ))}
+            <div className="flex gap-1.5 pt-1">
+              <input type="time" value={newWindow.start_time} onChange={(e) => setNewWindow({ ...newWindow, start_time: e.target.value })} className="rounded-lg border border-slate-300 px-1.5 py-1 text-xs bg-white" />
+              <input type="time" value={newWindow.end_time} onChange={(e) => setNewWindow({ ...newWindow, end_time: e.target.value })} className="rounded-lg border border-slate-300 px-1.5 py-1 text-xs bg-white" />
+              <input type="text" value={newWindow.label} onChange={(e) => setNewWindow({ ...newWindow, label: e.target.value })} className="flex-1 rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white" />
+              <button type="button" onClick={() => setFreeWindows((prev) => [...prev, newWindow])} className="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-bold flex items-center gap-1">
+                <Plus className="w-3.5 h-3.5" /> Add
+              </button>
+            </div>
           </div>
 
           <div className="rounded-2xl bg-slate-50 p-3 border border-slate-200 space-y-2">
-            <p className="text-[11px] font-black uppercase text-slate-700">Consultation Durations (Mins)</p>
-            <div className="grid grid-cols-2 gap-2 text-xs">
+            <p className="text-[11px] font-black uppercase text-slate-700">Consultation Time Per Visit Type (Mins)</p>
+            <div className="grid grid-cols-1 gap-1.5 text-xs">
               {Object.entries(durations).map(([k, v]) => (
-                <label key={k} className="flex items-center justify-between gap-1 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
-                  <span className="truncate text-[11px] font-semibold">{k.replace(" Consultation", "")}</span>
-                  <input
-                    type="number"
-                    value={v}
-                    onChange={(e) => setDurations((prev) => ({ ...prev, [k]: Number(e.target.value) }))}
-                    className="w-12 text-center font-bold border border-slate-200 rounded"
-                  />
+                <label key={k} className="flex items-center justify-between gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+                  <span className="font-semibold text-slate-800">
+                    {k === "General Consultation" ? "Consultation (Standard)" : k === "Follow-up" ? "Follow-up Visit" : "Detailed Specialist Review"}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      min={5}
+                      max={90}
+                      value={v}
+                      onChange={(e) => setDurations((prev) => ({ ...prev, [k]: Number(e.target.value) }))}
+                      className="w-14 text-center font-bold border border-slate-300 rounded-lg py-0.5"
+                    />
+                    <span className="text-[10px] font-bold text-slate-500">min</span>
+                  </div>
                 </label>
               ))}
             </div>
@@ -291,8 +352,8 @@ export default function DoctorScheduleModule({ onScheduleChanged }: DoctorSchedu
                 >
                   <p className="text-[10px] font-bold text-slate-500">{d.day_of_week.slice(0, 3)}</p>
                   <p className="text-xs font-black text-slate-900">{d.date.slice(5)}</p>
-                  <p className="text-[10px] font-bold mt-1 text-teal-800">{d.available_slots}/{d.total_slots} open</p>
-                  <p className="text-[9px] font-semibold text-slate-500 truncate">{d.holiday_title || d.status}</p>
+                  <p className="text-[10px] font-bold mt-1 text-teal-800">{d.total_slots > 0 ? `${d.available_slots}/${d.total_slots} open` : "No slots published"}</p>
+                  <p className="text-[9px] font-semibold text-slate-500 truncate">{d.holiday_title || (d.status === "NOT_PUBLISHED" ? "Awaiting Doctor Input" : d.status)}</p>
                 </button>
               );
             })}
@@ -317,8 +378,8 @@ export default function DoctorScheduleModule({ onScheduleChanged }: DoctorSchedu
                         : "bg-emerald-50/60 border-emerald-200 text-emerald-900"
                     }`}
                   >
-                    <span>{s.start_time}</span>
-                    <span className="block text-[9px] opacity-75">{s.status}</span>
+                    <span>{s.start_time} – {s.end_time}</span>
+                    <span className="block text-[9px] opacity-75">{s.duration_minutes}m · {s.status}</span>
                   </div>
                 ))}
               </div>

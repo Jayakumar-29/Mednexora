@@ -226,7 +226,10 @@ $bmp.Dispose()
             patient_name="Ravi Kumar",
         )
 
-        self.assertEqual(converted.get("ocr_engine"), "WINRT_OPTICAL_OCR")
+        self.assertTrue(
+            any(tag in str(converted.get("ocr_engine")) for tag in ("WINRT_OPTICAL_OCR", "TRAINED_MEDNEXORA_TROCR")),
+            f"Unexpected ocr_engine: {converted.get('ocr_engine')}",
+        )
         self.assertIn("Apollo", converted.get("hospital_name", ""))
         self.assertIn("Arjun Rao", converted.get("doctor_name", ""))
         self.assertIn("Typhoid", converted.get("diagnosis", ""))

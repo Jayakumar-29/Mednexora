@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Appointment, PatientProfile } from "@/types";
 import { api } from "@/services/api";
+import { getStoredUser } from "@/lib/auth";
 import {
   CalendarDays,
   Clock3,
@@ -403,22 +404,76 @@ export default function MyAppointments({
                     )}
                   </div>
 
-                  {/* Status Badge */}
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-black tracking-wide ${
-                      item.status === "CONFIRMED"
-                        ? "bg-sky-100 text-sky-800 border border-sky-200"
-                        : item.status === "WAITING"
-                        ? "bg-amber-100 text-amber-800 border border-amber-200"
-                        : item.status === "IN_CONSULTATION"
-                        ? "bg-purple-100 text-purple-800 border border-purple-200"
-                        : item.status === "COMPLETED"
-                        ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
-                        : "bg-slate-100 text-slate-700 border border-slate-200"
-                    }`}
-                  >
-                    {item.status === "IN_CONSULTATION" ? "IN PROGRESS" : item.status}
-                  </span>
+                  {/* Status Badge & Digital Token Tile */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="rounded-xl bg-slate-900 text-white px-3 py-1.5 text-center shadow-xs">
+                      <span className="block text-[8px] font-black uppercase tracking-wider text-teal-300">TOKEN</span>
+                      <span className="text-sm font-black">#{item.token || "1"}</span>
+                    </div>
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-black tracking-wide ${
+                        item.status === "CONFIRMED"
+                          ? "bg-sky-100 text-sky-800 border border-sky-200"
+                          : item.status === "WAITING"
+                          ? "bg-amber-100 text-amber-800 border border-amber-200"
+                          : item.status === "IN_CONSULTATION"
+                          ? "bg-purple-100 text-purple-800 border border-purple-200"
+                          : item.status === "COMPLETED"
+                          ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                          : "bg-slate-100 text-slate-700 border border-slate-200"
+                      }`}
+                    >
+                      {item.status === "IN_CONSULTATION" ? "IN PROGRESS" : item.status}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Digital Appointment Card (Pass Summary: User Name + Login, Hospital, Exact Time & Slot, Payment) */}
+                <div className="mt-3 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white p-3.5 border border-teal-500/30 shadow-sm">
+                  <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2 mb-2.5 text-[10px]">
+                    <span className="font-black uppercase tracking-widest text-teal-300">
+                      MEDNEXORA DIGITAL APPOINTMENT CARD · {item.appointment_code}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-white/10 font-bold text-teal-100">
+                      Token #{item.token || "1"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px]">
+                    <div>
+                      <span className="text-[9px] uppercase text-slate-400 font-bold block">Patient (Login Account)</span>
+                      <b className="text-white block truncate">{item.patient_name || patient?.full_name || "Registered Patient"}</b>
+                      <span className="text-[10px] text-teal-300">@{item.patient_username || getStoredUser()?.username || "patient"}</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] uppercase text-slate-400 font-bold block">Hospital Details</span>
+                      <b className="text-white block truncate">{item.hospital_name || "Hospital"}</b>
+                      <span className="text-[10px] text-slate-300 truncate block">
+                        {item.hospital_city || item.hospital_address || item.hospital_type || "Verified Facility"}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] uppercase text-slate-400 font-bold block">Time &amp; Exact Slot</span>
+                      <b className="text-teal-200 block">
+                        {item.slot_start_time
+                          ? `${item.slot_start_time}${item.slot_end_time ? ` – ${item.slot_end_time}` : ""}`
+                          : new Date(item.scheduled_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </b>
+                      <span suppressHydrationWarning className="text-[10px] text-slate-300">
+                        {new Date(item.scheduled_at).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" })}
+                        {item.slot_duration_minutes ? ` · ${item.slot_duration_minutes}m` : ""}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] uppercase text-slate-400 font-bold block">Payment</span>
+                      <b className="text-emerald-300 block">
+                        {item.consultation_fee != null ? `₹${Number(item.consultation_fee).toFixed(0)} · ` : ""}
+                        {item.payment_status === "SUCCESSFUL" ? "PAID" : "PAY AT DESK"}
+                      </b>
+                      <span className="text-[10px] text-slate-300">
+                        {item.payment_mode === "ONLINE" ? `Online (${item.payment_method || "UPI"})` : "Offline (Receptionist)"}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Telemetry metadata row */}
@@ -598,12 +653,35 @@ export default function MyAppointments({
                   </div>
 
                   {item.status === "CONFIRMED" && (
-                    <button
-                      onClick={() => cancel(item.id)}
-                      className="rounded-lg border border-rose-200 bg-rose-50/60 hover:bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700 transition-all"
-                    >
-                      Cancel Appointment
-                    </button>
+                    <div className="flex items-center gap-2">
+                      {!item.patient_checked_in_online ? (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await api.checkInAppointmentOnline(item.id);
+                              setMessage(`Online digital check-in recorded for ${item.appointment_code}. Reception desk will verify physical arrival.`);
+                              await load();
+                            } catch (err: any) {
+                              setMessage(err.message || "Check-in failed.");
+                            }
+                          }}
+                          className="rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 text-xs font-bold text-teal-800 transition-all"
+                        >
+                          Digital Check-In
+                        </button>
+                      ) : (
+                        <span className="rounded-lg bg-teal-50 border border-teal-200 px-2.5 py-1 text-[10px] font-bold text-teal-800">
+                          {item.physical_arrival_verified ? "Verified at Desk" : "Online Checked-In (Verify at Desk)"}
+                        </span>
+                      )}
+                      <button
+                        onClick={() => cancel(item.id)}
+                        className="rounded-lg border border-rose-200 bg-rose-50/60 hover:bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700 transition-all"
+                      >
+                        Cancel Appointment
+                      </button>
+                    </div>
                   )}
                 </div>
               </article>

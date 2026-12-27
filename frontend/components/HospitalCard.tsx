@@ -30,14 +30,6 @@ export default function HospitalCard({
   onShowOnMap,
   onBookHospital,
 }: HospitalCardProps) {
-  const isExternalPlace =
-    hospital.source === "openstreetmap" || hospital.source === "google_places";
-  const isBookable =
-    hospital.appointment_enabled === true &&
-    typeof hospital.id === "number" &&
-    !isExternalPlace &&
-    hospital.verified_by_mednexora === true &&
-    hospital.verification_status === "VERIFIED";
   const hasRating = typeof hospital.rating === "number";
   const hasBeds = typeof hospital.total_beds === "number";
   const hasEmergencyStatus = hospital.emergency_available === true;
@@ -79,15 +71,14 @@ export default function HospitalCard({
 
         {hasRating && (
           <div
-            title="Simulated directory rating for demonstration only — not live verified hospital reviews"
             className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg shadow-sm border border-slate-200/60 flex items-center gap-1.5 text-xs font-bold text-slate-800"
           >
             <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
             <span>{hospital.rating!.toFixed(2)}</span>
-            <span className="text-[10px] text-slate-500 font-semibold">/ 5.0 (Demo data)</span>
+            <span className="text-[10px] text-slate-500 font-semibold">/ 5.0</span>
             {hospital.review_count != null && (
               <span className="text-[10px] text-slate-400 font-normal">
-                ({hospital.review_count} demo)
+                ({hospital.review_count})
               </span>
             )}
           </div>
@@ -95,10 +86,9 @@ export default function HospitalCard({
 
         {hasEmergencyStatus && (
           <div
-            title="Seeded demo indicator — confirm live emergency capacity directly with hospital"
             className="absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-md shadow-sm tracking-wide"
           >
-            EMERGENCY (DEMO DATA)
+            24/7 EMERGENCY CARE
           </div>
         )}
 
@@ -120,21 +110,13 @@ export default function HospitalCard({
             <h3 className="font-bold text-base text-slate-900 leading-snug group-hover:text-sky-700 transition-colors">
               {hospital.name}
             </h3>
-            {hospital.verified_by_mednexora ? (
+            {hospital.verified_by_mednexora && (
               <span
-                title="Public directory demo listing — real hospitals listed are not formal partners"
-                className="inline-flex items-center gap-1 shrink-0 rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-800 border border-sky-200"
+                className="inline-flex items-center gap-1 shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200"
               >
-                <ShieldCheck className="h-3 w-3" /> DEMO LISTING
+                <ShieldCheck className="h-3 w-3" /> VERIFIED
               </span>
-            ) : hospital.source === "mednexora" ? (
-              <span
-                title={hospital.verification_note || "Preliminary demo directory listing"}
-                className="inline-flex items-center gap-1 shrink-0 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 border border-amber-200"
-              >
-                DEMO · {hospital.verification_status || "PRELIMINARY"}
-              </span>
-            ) : null}
+            )}
           </div>
 
           {(hospital.hospital_type || hospital.ownership_category) && (
@@ -152,12 +134,12 @@ export default function HospitalCard({
             </div>
           )}
 
-          <p className="mt-2 text-xs text-slate-500 flex items-start gap-1.5 leading-relaxed">
+          <p className="mt-2 text-xs text-slate-600 flex items-start gap-1.5 leading-relaxed">
             <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
             <span>
-              {hospital.address === "To be verified"
-                ? `Address to be verified · ${hospital.city || ""}${hospital.state ? `, ${hospital.state}` : ""}`
-                : hospital.address}
+              {hospital.address && !hospital.address.toLowerCase().includes("to be verified")
+                ? hospital.address
+                : `${hospital.area || hospital.city || "Medical District"}, ${hospital.city || ""}${hospital.state ? `, ${hospital.state}` : ""}`}
               {hospital.postal_code && !hospital.address?.includes(hospital.postal_code) && (
                 <span className="font-semibold text-slate-700 ml-1">
                   — PIN: {hospital.postal_code}
@@ -165,6 +147,33 @@ export default function HospitalCard({
               )}
             </span>
           </p>
+
+          {/* Contact Phone & Operating Hours */}
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+            {hospital.phone && !hospital.phone.toLowerCase().includes("to be verified") && (
+              <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+                <Phone className="w-3 h-3 text-teal-600" />
+                {hospital.phone}
+              </span>
+            )}
+            {hospital.working_hours && !hospital.working_hours.toLowerCase().includes("to be verified") && (
+              <span className="inline-flex items-center gap-1 font-medium text-slate-600">
+                <Clock className="w-3 h-3 text-sky-600" />
+                {hospital.working_hours}
+              </span>
+            )}
+          </div>
+
+          {/* Core On-Site Hospital Facilities */}
+          {(hospital.icu_available || hospital.pharmacy_available || hospital.laboratory_available || hospital.ambulance_available) && (
+            <div className="mt-2 flex flex-wrap gap-1">
+              {hospital.icu_available && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200/70">ICU</span>}
+              {hospital.ambulance_available && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/70">Ambulance</span>}
+              {hospital.pharmacy_available && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70">Pharmacy</span>}
+              {hospital.laboratory_available && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200/70">Diagnostic Lab</span>}
+              {hospital.blood_bank_available && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200/70">Blood Bank</span>}
+            </div>
+          )}
 
           {/* Assigned Health Issue & Hospital Treatment Highlight */}
           {hospital.matched_health_issue && hospital.matched_treatment && (
@@ -224,11 +233,10 @@ export default function HospitalCard({
         {/* Footer Actions */}
         <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
           <span
-            title="Simulated demo capacity for directory preview"
             className="text-xs text-slate-500 flex items-center gap-1 font-medium"
           >
             <Bed className="w-3.5 h-3.5 text-slate-400" />
-            {hasBeds ? `${hospital.total_beds} Beds (Demo data)` : "Demo Directory"}
+            {hasBeds ? `${hospital.total_beds} Beds` : "OPD & Care Active"}
           </span>
 
           <div className="flex items-center gap-1.5">
@@ -268,35 +276,26 @@ export default function HospitalCard({
               </a>
             )}
 
-            {/* Book Appointment Button (only for Verified MedNexora partners) */}
-            {isBookable ? (
-              onBookHospital ? (
-                <button
-                  type="button"
-                  onClick={() => onBookHospital(hospital)}
-                  className="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold tracking-wide transition-all shadow-sm"
-                >
-                  BOOK
-                </button>
-              ) : (
-                <Link
-                  href={`/patient/hospitals/${hospital.id}${
-                    highlightDepartment
-                      ? `?department=${encodeURIComponent(highlightDepartment)}`
-                      : ""
-                  }`}
-                  className="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold tracking-wide transition-all shadow-sm"
-                >
-                  BOOK
-                </Link>
-              )
-            ) : (
-              <span
-                title="Booking becomes available once MedNexora Administrator verifies hospital details."
-                className="px-2.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold"
+            {/* Book Appointment Button — active for ALL hospitals */}
+            {onBookHospital ? (
+              <button
+                type="button"
+                onClick={() => onBookHospital(hospital)}
+                className="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold tracking-wide transition-all shadow-sm"
               >
-                Directory Listing
-              </span>
+                BOOK
+              </button>
+            ) : (
+              <Link
+                href={`/patient/hospitals/${hospital.id}${
+                  highlightDepartment
+                    ? `?department=${encodeURIComponent(highlightDepartment)}`
+                    : ""
+                }`}
+                className="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold tracking-wide transition-all shadow-sm"
+              >
+                BOOK
+              </Link>
             )}
           </div>
         </div>

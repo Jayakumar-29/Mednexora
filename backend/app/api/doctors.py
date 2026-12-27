@@ -27,6 +27,110 @@ from app.services.event_processor import QueueEventProcessor
 router = APIRouter(prefix="/doctors", tags=["Doctors"])
 
 
+from app.services.feedback_service import FeedbackSentimentService
+
+
+@router.get("/directory")
+def discover_doctors_across_hospitals(
+    q: Optional[str] = None,
+    hospital_id: Optional[int] = None,
+    specialization: Optional[str] = None,
+    available_only: bool = False,
+    target_date: Optional[date] = None,
+    db: Session = Depends(get_db),
+):
+    """
+    Patient-facing Doctor Discovery across active, booking-approved physicians:
+    supports search, hospital/specialty/availability filtering, live open slot counts,
+    consultation fees, and post-consultation verified ratings.
+    """
+    selected_date = target_date or datetime.now(timezone.utc).date()
+    query = db.query(Doctor).filter(Doctor.active.is_(True), Doctor.approved_for_booking.is_(True))
+    if hospital_id:
+        query = query.filter(Doctor.hospital_id == hospital_id)
+    if specialization and specialization.strip().lower() not in ("all", ""):
+        query = query.filter(Doctor.specialization.ilike(f"%{specialization.strip()}%"))
+
+    docs = query.order_by(Doctor.full_name.asc()).all()
+    if q and q.strip():
+        needle = q.strip().lower()
+        docs = [
+            d for d in docs
+            if needle in f"{d.full_name} {d.specialization} {d.department or ''} {d.qualification or ''} {d.hospital.name if d.hospital else ''}".lower()
+        ]
+
+    doc_ids = [d.id for d in docs]
+    rating_map = FeedbackSentimentService.get_doctor_rating_map(db, doc_ids) if doc_ids else {}
+
+    now = datetime.now(timezone.utc)
+    results = []
+    for d in docs:
+        avail = db.query(DoctorAvailability).filter(
+            DoctorAvailability.doctor_id == d.id,
+            DoctorAvailability.available_date == selected_date,
+        ).first()
+        open_slots = (
+            db.query(AppointmentSlot)
+            .filter(
+                AppointmentSlot.doctor_id == d.id,
+                AppointmentSlot.slot_date == selected_date,
+                AppointmentSlot.status == SlotStatus.AVAILABLE.value,
+                AppointmentSlot.booked_count < AppointmentSlot.capacity,
+            )
+            .order_by(AppointmentSlot.starts_at.asc())
+            .limit(8)
+            .all()
+        )
+        # Fallback: also count next 7 days open slots if today has none left
+        upcoming_slots_count = (
+            db.query(AppointmentSlot)
+            .filter(
+                AppointmentSlot.doctor_id == d.id,
+                AppointmentSlot.slot_date >= selected_date,
+                AppointmentSlot.slot_date <= selected_date + timedelta(days=7),
+                AppointmentSlot.status == SlotStatus.AVAILABLE.value,
+                AppointmentSlot.booked_count < AppointmentSlot.capacity,
+            )
+            .count()
+        )
+        is_avail_now = bool((avail.is_available and avail.status == DoctorStatus.AVAILABLE.value) if avail else (upcoming_slots_count > 0))
+        if available_only and not is_avail_now and upcoming_slots_count == 0:
+            continue
+
+        r_stats = rating_map.get(d.id, {"rating": 0.0, "review_count": 0, "positive_percentage": 0.0})
+        results.append({
+            "id": d.id,
+            "doctor_id": d.doctor_id,
+            "full_name": d.full_name,
+            "specialization": d.specialization,
+            "department": d.department or d.specialization,
+            "qualification": d.qualification or "MBBS, MD",
+            "experience_years": d.experience_years or 8,
+            "hospital_id": d.hospital_id,
+            "hospital_name": d.hospital.name if d.hospital else "Partner Hospital",
+            "hospital_city": d.hospital.city if d.hospital else None,
+            "consultation_fee": float(d.consultation_fee) if d.consultation_fee is not None else 500.0,
+            "languages": d.languages or "English, Tamil, Hindi",
+            "bio": d.bio,
+            "photo_url": d.photo_url,
+            "available_hours_summary": f"{avail.start_time} - {avail.end_time}" if avail else (d.available_hours_summary or "09:00 - 17:00"),
+            "is_available": is_avail_now,
+            "availability_status": avail.status if avail else ("AVAILABLE" if upcoming_slots_count > 0 else "CHECK_CALENDAR"),
+            "open_slots_today": len(open_slots),
+            "upcoming_slots_7d": upcoming_slots_count,
+            "next_slots": [
+                {"id": s.id, "slot_date": str(s.slot_date), "start_time": s.start_time, "end_time": s.end_time}
+                for s in open_slots[:4]
+            ],
+            "rating": r_stats["rating"],
+            "review_count": r_stats["review_count"],
+        })
+
+    results.sort(key=lambda x: (-x["open_slots_today"], -x["rating"], x["full_name"]))
+    specialties = sorted({r["specialization"] for r in results if r["specialization"]})
+    return {"doctors": results, "total": len(results), "specializations": specialties}
+
+
 @router.get("/me", response_model=DoctorOut)
 def get_my_doctor_profile(
     current_doctor: Doctor = Depends(get_current_doctor),
@@ -241,164 +345,180 @@ def update_doctor_schedule(
     db: Session = Depends(get_db)
 ):
     """
-    Doctor Working Hours, Custom Breaks, Durations by Type & Leave Configuration:
-    Updates availability, saves custom breaks, recalculates dynamic slots, and identifies conflicts.
+    Doctor Working Hours / Free Time Windows, Custom Breaks, Durations (10m/5m/15m) & Leave Configuration:
+    Updates availability across 1..30 days, converts multiple free-time windows into breaks+shift bounds,
+    recalculates dynamic slots strictly from doctor inputs, and identifies conflicts.
     """
-    target_date = payload.available_date or datetime.now(timezone.utc).date()
-
-    avail = db.query(DoctorAvailability).filter(
-        DoctorAvailability.doctor_id == current_doctor.id,
-        DoctorAvailability.available_date == target_date
-    ).first()
-
-    durations_json = json.dumps(payload.consultation_durations) if payload.consultation_durations else None
+    base_date = payload.available_date or datetime.now(timezone.utc).date()
+    apply_days = max(1, min(30, int(getattr(payload, "apply_days", 1) or 1)))
+    durations_payload = payload.consultation_durations or {
+        "General Consultation": payload.consultation_minutes or 10,
+        "Follow-up": 5,
+        "Detailed Consultation": 15,
+    }
+    durations_json = json.dumps(durations_payload)
     max_wl = payload.max_workload or 25
 
-    if not avail:
-        avail = DoctorAvailability(
-            doctor_id=current_doctor.id,
-            available_date=target_date,
-            day_of_week=target_date.strftime("%A"),
-            start_time=payload.start_time,
-            end_time=payload.end_time,
-            consultation_minutes=payload.consultation_minutes,
-            consultation_durations_json=durations_json,
-            max_workload=max_wl,
-            special_notes=payload.special_notes,
-            status=DoctorStatus.AVAILABLE.value,
-            is_available=True
-        )
-        db.add(avail)
-        db.flush()
-    else:
-        avail.start_time = payload.start_time
-        avail.end_time = payload.end_time
-        avail.consultation_minutes = payload.consultation_minutes
-        if durations_json:
-            avail.consultation_durations_json = durations_json
-        avail.max_workload = max_wl
-        if payload.special_notes:
-            avail.special_notes = payload.special_notes
-
-    # Leave management
-    if payload.leave_start and payload.leave_end:
-        leave = DoctorLeave(
-            doctor_id=current_doctor.id,
-            start_date=payload.leave_start,
-            end_date=payload.leave_end,
-            reason=payload.special_notes or "Planned Leave",
-            status="APPROVED"
-        )
-        db.add(leave)
-        avail.status = DoctorStatus.ON_LEAVE.value
-        avail.is_available = False
-
-    if payload.temporary_unavailability:
-        avail.status = DoctorStatus.UNAVAILABLE.value
-        avail.is_available = False
-    elif payload.emergency_duty:
-        avail.status = DoctorStatus.EMERGENCY_DUTY.value
-
-    # Replace breaks
-    db.query(DoctorBreak).filter(DoctorBreak.doctor_id == current_doctor.id).delete()
-    for b in payload.breaks:
-        db.add(DoctorBreak(
-            doctor_id=current_doctor.id,
-            availability_id=avail.id,
-            start_time=b.start_time,
-            end_time=b.end_time,
-            label=b.label
-        ))
-
-    db.commit()
-
-    # Conflict identification: check existing confirmed appointments on this date
-    start_dt = datetime.combine(target_date, datetime.min.time())
-    end_dt = datetime.combine(target_date, datetime.max.time())
-    confirmed_apts = db.query(Appointment).filter(
-        Appointment.doctor_id == current_doctor.id,
-        Appointment.status.in_([AppointmentStatus.CONFIRMED.value, AppointmentStatus.WAITING.value]),
-        Appointment.scheduled_at >= start_dt,
-        Appointment.scheduled_at <= end_dt
-    ).all()
-
-    conflicts = []
-    sh_hour, sh_min = map(int, payload.start_time.split(":"))
-    eh_hour, eh_min = map(int, payload.end_time.split(":"))
-    shift_start = datetime.combine(target_date, time(sh_hour, sh_min))
-    shift_end = datetime.combine(target_date, time(eh_hour, eh_min))
-
-    for apt in confirmed_apts:
-        apt_time = apt.scheduled_at.replace(tzinfo=None) if apt.scheduled_at.tzinfo else apt.scheduled_at
-        is_conflict = False
-        conflict_reason = ""
-
-        # Outside shift
-        if apt_time < shift_start or apt_time >= shift_end:
-            is_conflict = True
-            conflict_reason = f"Scheduled at {apt_time.strftime('%I:%M %p')}, which is outside new shift hours ({payload.start_time}-{payload.end_time})"
-
-        # Inside break
-        for b in payload.breaks:
-            b_sh, b_sm = map(int, b.start_time.split(":"))
-            b_eh, b_em = map(int, b.end_time.split(":"))
-            b_start = datetime.combine(target_date, time(b_sh, b_sm))
-            b_end = datetime.combine(target_date, time(b_eh, b_em))
-            if b_start <= apt_time < b_end:
-                is_conflict = True
-                conflict_reason = f"Falls during doctor's break: {b.label} ({b.start_time}-{b.end_time})"
-
-        if is_conflict:
-            conflicts.append({
-                "appointment_id": apt.id,
-                "appointment_code": apt.appointment_code,
-                "patient_name": apt.patient.full_name if apt.patient else "Patient",
-                "scheduled_at": apt.scheduled_at.isoformat(),
-                "reason": conflict_reason
-            })
-            # Notify patient
-            if apt.patient and apt.patient.user_id:
-                notif = Notification(
-                    user_id=apt.patient.user_id,
-                    title="Schedule Conflict Detected - Reschedule Requested",
-                    message=f"Your appointment {apt.appointment_code} conflicts with updated doctor hours: {conflict_reason}. Please select an alternative slot.",
-                    category="SCHEDULE_CHANGE"
-                )
-                db.add(notif)
-
-    db.commit()
-
-    # Recalculate available slots
-    db.query(AppointmentSlot).filter(
-        AppointmentSlot.doctor_id == current_doctor.id,
-        AppointmentSlot.slot_date == target_date,
-        AppointmentSlot.status == SlotStatus.AVAILABLE.value
-    ).delete()
-    db.commit()
-
-    slots = SlotOptimizer.generate_slots_for_doctor_day(
-        db=db,
-        doctor_id=current_doctor.id,
-        hospital_id=current_doctor.hospital_id or 1,
-        target_date=target_date,
-        consultation_duration=payload.consultation_minutes
+    eff_start = payload.start_time
+    eff_end = payload.end_time
+    computed_breaks = list(payload.breaks or [])
+    free_wins = sorted(
+        [w for w in (getattr(payload, "free_windows", None) or []) if w.start_time and w.end_time and w.end_time > w.start_time],
+        key=lambda w: w.start_time,
     )
+    if free_wins:
+        eff_start = free_wins[0].start_time
+        eff_end = free_wins[-1].end_time
+        from app.schemas.appointment import DoctorBreakItem
+        for idx in range(len(free_wins) - 1):
+            gap_start = free_wins[idx].end_time
+            gap_end = free_wins[idx + 1].start_time
+            if gap_end > gap_start:
+                computed_breaks.append(
+                    DoctorBreakItem(start_time=gap_start, end_time=gap_end, label="Off-Session Interval")
+                )
 
-    # Trigger queue event: SCHEDULE_UPDATED
+    total_slots_generated = 0
+    all_conflicts: List[Dict[str, Any]] = []
+
+    for offset in range(apply_days):
+        target_date = base_date + timedelta(days=offset)
+        avail = db.query(DoctorAvailability).filter(
+            DoctorAvailability.doctor_id == current_doctor.id,
+            DoctorAvailability.available_date == target_date
+        ).first()
+
+        if not avail:
+            avail = DoctorAvailability(
+                doctor_id=current_doctor.id,
+                available_date=target_date,
+                day_of_week=target_date.strftime("%A"),
+                start_time=eff_start,
+                end_time=eff_end,
+                consultation_minutes=payload.consultation_minutes,
+                consultation_durations_json=durations_json,
+                max_workload=max_wl,
+                special_notes=payload.special_notes,
+                status=DoctorStatus.AVAILABLE.value,
+                is_available=True
+            )
+            db.add(avail)
+            db.flush()
+        else:
+            avail.start_time = eff_start
+            avail.end_time = eff_end
+            avail.consultation_minutes = payload.consultation_minutes
+            avail.consultation_durations_json = durations_json
+            avail.max_workload = max_wl
+            avail.status = DoctorStatus.AVAILABLE.value
+            avail.is_available = True
+            if payload.special_notes:
+                avail.special_notes = payload.special_notes
+
+        if payload.leave_start and payload.leave_end:
+            leave = DoctorLeave(
+                doctor_id=current_doctor.id,
+                start_date=payload.leave_start,
+                end_date=payload.leave_end,
+                reason=payload.special_notes or "Planned Leave",
+                status="APPROVED"
+            )
+            db.add(leave)
+            avail.status = DoctorStatus.ON_LEAVE.value
+            avail.is_available = False
+
+        if payload.temporary_unavailability:
+            avail.status = DoctorStatus.UNAVAILABLE.value
+            avail.is_available = False
+        elif payload.emergency_duty:
+            avail.status = DoctorStatus.EMERGENCY_DUTY.value
+
+        db.query(DoctorBreak).filter(DoctorBreak.doctor_id == current_doctor.id, DoctorBreak.availability_id == avail.id).delete()
+        if offset == 0:
+            db.query(DoctorBreak).filter(DoctorBreak.doctor_id == current_doctor.id, DoctorBreak.availability_id.is_(None)).delete()
+        for b in computed_breaks:
+            db.add(DoctorBreak(
+                doctor_id=current_doctor.id,
+                availability_id=avail.id,
+                start_time=b.start_time,
+                end_time=b.end_time,
+                label=b.label
+            ))
+
+        db.commit()
+
+        start_dt = datetime.combine(target_date, datetime.min.time())
+        end_dt = datetime.combine(target_date, datetime.max.time())
+        confirmed_apts = db.query(Appointment).filter(
+            Appointment.doctor_id == current_doctor.id,
+            Appointment.status.in_([AppointmentStatus.CONFIRMED.value, AppointmentStatus.WAITING.value]),
+            Appointment.scheduled_at >= start_dt,
+            Appointment.scheduled_at <= end_dt
+        ).all()
+
+        sh_hour, sh_min = map(int, eff_start.split(":"))
+        eh_hour, eh_min = map(int, eff_end.split(":"))
+        shift_start = datetime.combine(target_date, time(sh_hour, sh_min))
+        shift_end = datetime.combine(target_date, time(eh_hour, eh_min))
+
+        for apt in confirmed_apts:
+            apt_time = apt.scheduled_at.replace(tzinfo=None) if apt.scheduled_at.tzinfo else apt.scheduled_at
+            is_conflict = False
+            conflict_reason = ""
+            if apt_time < shift_start or apt_time >= shift_end:
+                is_conflict = True
+                conflict_reason = f"Scheduled at {apt_time.strftime('%I:%M %p')}, outside doctor free window ({eff_start}-{eff_end})"
+            for b in computed_breaks:
+                b_sh, b_sm = map(int, b.start_time.split(":"))
+                b_eh, b_em = map(int, b.end_time.split(":"))
+                b_start = datetime.combine(target_date, time(b_sh, b_sm))
+                b_end = datetime.combine(target_date, time(b_eh, b_em))
+                if b_start <= apt_time < b_end:
+                    is_conflict = True
+                    conflict_reason = f"Falls during doctor's break/off-window: {b.label} ({b.start_time}-{b.end_time})"
+
+            if is_conflict:
+                all_conflicts.append({
+                    "appointment_id": apt.id,
+                    "appointment_code": apt.appointment_code,
+                    "patient_name": apt.patient.full_name if apt.patient else "Patient",
+                    "scheduled_at": apt.scheduled_at.isoformat(),
+                    "reason": conflict_reason
+                })
+                if apt.patient and apt.patient.user_id:
+                    db.add(Notification(
+                        user_id=apt.patient.user_id,
+                        title="Schedule Conflict Detected - Reschedule Requested",
+                        message=f"Your appointment {apt.appointment_code} conflicts with updated doctor hours: {conflict_reason}. Please select an alternative slot.",
+                        category="SCHEDULE_CHANGE"
+                    ))
+
+        db.commit()
+
+        slots = SlotOptimizer.generate_slots_for_doctor_day(
+            db=db,
+            doctor_id=current_doctor.id,
+            hospital_id=current_doctor.hospital_id or 1,
+            target_date=target_date,
+            consultation_duration=payload.consultation_minutes,
+            regenerate_unbooked=True,
+        )
+        total_slots_generated += len(slots)
+
     QueueEventProcessor.process_event(
         db=db,
         event_type="SCHEDULE_UPDATED",
         doctor_id=current_doctor.id,
         hospital_id=current_doctor.hospital_id,
-        payload={"target_date": target_date.isoformat(), "conflicts_count": len(conflicts)}
+        payload={"target_date": base_date.isoformat(), "apply_days": apply_days, "conflicts_count": len(all_conflicts)}
     )
 
     return {
         "success": True,
-        "message": f"Schedule updated. Generated {len(slots)} optimized consultation slots.",
-        "slots_generated": len(slots),
-        "conflicts_identified": len(conflicts),
-        "conflicts": conflicts
+        "message": f"Schedule published for {apply_days} day(s). Generated {total_slots_generated} optimized consultation slots.",
+        "slots_generated": total_slots_generated,
+        "conflicts_identified": len(all_conflicts),
+        "conflicts": all_conflicts
     }
 
 

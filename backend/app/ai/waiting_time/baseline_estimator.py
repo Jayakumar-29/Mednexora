@@ -118,17 +118,23 @@ class BaselineWaitTimeEstimator:
                     preceding_apts.append(other)
 
         patients_ahead_count = len(preceding_apts)
-        dataset_avg = FeatureEngineeringService.get_dataset_avg_duration(
+        measured_details = FeatureEngineeringService.get_measured_consultation_details(
+            db,
+            doctor_id=doctor_id,
+            hospital_id=apt.hospital_id,
             department=apt.department,
             appointment_type=apt.appointment_type,
             doctor_base_minutes=base_duration,
         )
+        dataset_avg = float(measured_details["avg_duration"])
 
         # Sum expected duration of patients waiting/confirmed ahead (excluding active IN_CONSULTATION handled below)
         queue_expected_minutes = 0.0
         for p_apt in preceding_apts:
             if p_apt.status in (AppointmentStatus.WAITING.value, AppointmentStatus.CONFIRMED.value):
-                if p_apt.appointment_type in type_durations:
+                if measured_details["is_measured"]:
+                    dur = dataset_avg
+                elif p_apt.appointment_type in type_durations:
                     dur = float(type_durations[p_apt.appointment_type])
                 else:
                     dur = FeatureEngineeringService.get_dataset_avg_duration(

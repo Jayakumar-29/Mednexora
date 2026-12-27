@@ -29,6 +29,17 @@ class PatientOut(BaseModel):
     location: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    emergency_contact_name: Optional[str] = None
+    emergency_contact_phone: Optional[str] = None
+    photo_url: Optional[str] = None
+    preferred_language: Optional[str] = "en"
+    allergies: Optional[str] = None
+    chronic_conditions: Optional[str] = None
+    past_surgeries: Optional[str] = None
+    notification_prefs: Optional[dict] = None
+    privacy_prefs: Optional[dict] = None
+    consent_ai_history: bool = False
+    consent_share_reports: bool = True
 
     class Config:
         from_attributes = True
@@ -45,6 +56,17 @@ class PatientUpdate(BaseModel):
     location: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    emergency_contact_name: Optional[str] = None
+    emergency_contact_phone: Optional[str] = None
+    photo_url: Optional[str] = None
+    preferred_language: Optional[str] = None
+    allergies: Optional[str] = None
+    chronic_conditions: Optional[str] = None
+    past_surgeries: Optional[str] = None
+    notification_prefs: Optional[dict] = None
+    privacy_prefs: Optional[dict] = None
+    consent_ai_history: Optional[bool] = None
+    consent_share_reports: Optional[bool] = None
 
 
 class DoctorOut(BaseModel):

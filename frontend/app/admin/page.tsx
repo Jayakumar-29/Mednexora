@@ -138,7 +138,7 @@ export default function AdminPortalPage() {
   useEffect(() => {
     const current = getStoredUser();
     if (!getStoredToken() || !current || current.role !== "admin") {
-      router.replace("/admin/login");
+      router.replace("/hospital/login?role=admin");
       return;
     }
     setUser(current);

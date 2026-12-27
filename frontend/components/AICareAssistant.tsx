@@ -58,9 +58,8 @@ export default function AICareAssistant({
       id: "welcome",
       sender: "ai",
       text:
-        "Hello! I am your **MedNexora AI Hospital & Medical Concierge**.\n\n" +
-        "Ask me anything from the hospital's point of view — **step-by-step appointment booking, live free doctor slots, exact waiting time & token status, rescheduling/cancelling, hospital facilities & treatment fees, or symptom guidance**.\n\n" +
-        "Choose any of the **29 languages of India** above to receive a complete understandable explanation in your language along with **Key Points in English**.",
+        "Hello! I am your **AI Patient Assistant**.\n\n" +
+        "Ask me anything about **symptoms, tablets & medicines, medical reports, hospitals, free doctor slots, fees, or booking** — in any of **29 Indian languages**.",
       timestamp: "Just now",
       suggestedActions: [
         "How to Book Appointment",
@@ -134,7 +133,13 @@ export default function AICareAssistant({
         suggestedActions: response.suggested_actions,
         languageLabel: `${response.language_native || langObj.nativeName} · ${response.language_name || langObj.name}`,
         providerLabel:
-          response.provider === "openai_gpt" ? "ChatGPT Live" : "MedNexora Hospital AI",
+          response.provider === "openai_gpt"
+            ? "ChatGPT Live"
+            : response.provider === "groq_llama"
+            ? "AI Live (Llama 3.3)"
+            : response.provider === "gemini_flash"
+            ? "AI Live (Gemini)"
+            : "AI Assistant",
       };
 
       setMessages((prev) => [...prev, aiMsg]);
@@ -180,14 +185,14 @@ export default function AICareAssistant({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-black uppercase tracking-wider text-teal-400">
-                AI PATIENT CARE ASSISTANT
+                AI PATIENT ASSISTANT
               </span>
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                Complete Hospital & Medical ChatGPT · 29 Indian Languages
+                29 Indian Languages
               </span>
             </div>
             <h2 className="text-xl font-extrabold text-white">
-              Instant Medical & Scheduling Guidance
+              Ask Anything About Your Health &amp; Hospitals
             </h2>
           </div>
         </div>
@@ -226,7 +231,7 @@ export default function AICareAssistant({
                   id: "welcome-reset",
                   sender: "ai",
                   text:
-                    `Session refreshed in **${activeLangMeta.nativeName} (${activeLangMeta.name})** + **Key Points in English**.\n\n` +
+                    `Session refreshed in **${activeLangMeta.nativeName} (${activeLangMeta.name})** + **Key Points**.\n\n` +
                     `Ask me anything about hospitals, free doctor slots, waiting times, booking, or symptoms in **${currentLocation || "your location"}**.`,
                   timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
                   suggestedActions: [
@@ -286,7 +291,7 @@ export default function AICareAssistant({
               {msg.sender === "ai" && msg.languageLabel && (
                 <div data-no-translate="true" className="mb-2 flex flex-wrap items-center gap-1.5 text-[10px]">
                   <span className="px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30 font-bold">
-                    {msg.languageLabel} + English Key Points
+                    {msg.languageLabel} + Key Points
                   </span>
                   {msg.providerLabel && (
                     <span className="px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10 font-semibold">

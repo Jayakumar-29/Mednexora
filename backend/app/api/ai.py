@@ -50,6 +50,7 @@ class AIChatResponse(BaseModel):
     language_name: str = "English"
     language_native: str = "English"
     provider: str = "mednexora_grounded_engine"
+    openai_status: Optional[str] = None
 
 
 class UITranslateRequest(BaseModel):
@@ -94,8 +95,8 @@ def chat_with_ai_care_assistant(
 ):
     """
     Conversational ChatGPT + DB-Grounded Patient Care & Hospital Guidance Assistant.
-    Answers every hospital, slot, queue wait-time, and medical symptom inquiry
-    across 29 languages of India with Key Points in English.
+    Answers every hospital, tablet, slot, queue wait-time, and medical symptom inquiry
+    concisely across 29 languages of India with Key Points.
     """
     merged_context = dict(payload.context or {})
     if payload.language and not merged_context.get("language"):
@@ -163,6 +164,14 @@ def explain_waiting_time(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error explaining waiting time: {str(e)}"
         )
+
+
+@router.get("/prescription-ocr/metrics")
+def get_prescription_ocr_metrics():
+    """Returns real model architecture, 10-dataset inventory, and held-out CER/WER metrics for NexoraLens TrOCR."""
+    from app.ai.nexoralens_trocr import NexoraLensTrOCREngine
+
+    return NexoraLensTrOCREngine.get_model_info()
 
 
 @router.get("/models/comparison")

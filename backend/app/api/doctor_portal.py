@@ -154,6 +154,13 @@ def _serialize_doctor_appointment(apt: Appointment, db: Session, include_ai: boo
         "scheduled_at": apt.scheduled_at.isoformat() if apt.scheduled_at else None,
         "scheduled_date": sched.strftime("%Y-%m-%d"),
         "scheduled_time": sched.strftime("%I:%M %p"),
+        "slot_time_range": (
+            f"{apt.slot.start_time} - {apt.slot.end_time}"
+            if getattr(apt, "slot", None)
+            else sched.strftime("%H:%M")
+        ),
+        "payment_mode": getattr(apt, "payment_mode", "PAY_AT_HOSPITAL") or "PAY_AT_HOSPITAL",
+        "payment_status": getattr(apt, "payment_status", "PENDING") or "PENDING",
         "actual_arrival_time": apt.actual_arrival_time.isoformat() if apt.actual_arrival_time else None,
         "actual_consultation_start": apt.actual_consultation_start.isoformat() if apt.actual_consultation_start else None,
         "actual_consultation_end": apt.actual_consultation_end.isoformat() if apt.actual_consultation_end else None,
@@ -267,12 +274,12 @@ def get_doctor_portal_dashboard(
         DoctorAvailability.available_date == today,
     ).first()
     availability_info = {
-        "status": avail.status if avail else DoctorStatus.AVAILABLE.value,
-        "start_time": avail.start_time if avail else "09:00",
-        "end_time": avail.end_time if avail else "17:00",
-        "consultation_minutes": avail.consultation_minutes if avail else 20,
+        "status": avail.status if avail else "NOT_PUBLISHED",
+        "start_time": avail.start_time if avail else "--:--",
+        "end_time": avail.end_time if avail else "--:--",
+        "consultation_minutes": avail.consultation_minutes if avail else 10,
         "max_workload": avail.max_workload if avail else 25,
-        "is_available": avail.is_available if avail else True,
+        "is_available": avail.is_available if avail else False,
     }
 
     # Daily, Weekly, Monthly Stats
@@ -1223,11 +1230,11 @@ def get_doctor_schedule_calendar(
         calendar_days.append({
             "date": d.isoformat(),
             "day_of_week": d.strftime("%A"),
-            "status": "HOLIDAY" if hol else (av.status if av else DoctorStatus.AVAILABLE.value),
+            "status": "HOLIDAY" if hol else (av.status if av else "NOT_PUBLISHED"),
             "holiday_title": hol.title if hol else None,
-            "start_time": av.start_time if av else "09:00",
-            "end_time": av.end_time if av else "17:00",
-            "consultation_minutes": av.consultation_minutes if av else 20,
+            "start_time": av.start_time if av else "",
+            "end_time": av.end_time if av else "",
+            "consultation_minutes": av.consultation_minutes if av else 10,
             "max_workload": av.max_workload if av else 25,
             "total_slots": len(day_slots),
             "booked_slots": sum(1 for s in day_slots if s["status"] == SlotStatus.BOOKED.value),
@@ -1507,6 +1514,7 @@ class EmergencyTriageUpdateRequest(BaseModel):
 class DoctorEmergencyActionRequest(BaseModel):
     action: str = Field(..., pattern="^(ACKNOWLEDGE|ACCEPT|DECLINE|ASSESS|IN_TREATMENT|TRANSFER|COMPLETE)$")
     reason: Optional[str] = None
+    target_doctor_id: Optional[int] = None
     triage_assessment: Optional[str] = None
     specialist_coordination: Optional[str] = None
     transfer_notes: Optional[str] = None
@@ -1521,6 +1529,44 @@ class DoctorUrgentReviewRequest(BaseModel):
     review_note: Optional[str] = None
 
 
+@router.get("/emergencies/hospital-doctors")
+def list_same_hospital_doctors_for_emergency(
+    current_doctor: Doctor = Depends(get_current_doctor),
+    db: Session = Depends(get_db),
+):
+    """Returns ONLY doctors belonging to the SAME hospital as the current doctor (excluding self)."""
+    if not current_doctor.hospital_id:
+        return {"hospital_id": None, "hospital_name": None, "doctors": []}
+
+    docs = (
+        db.query(Doctor)
+        .filter(
+            Doctor.hospital_id == current_doctor.hospital_id,
+            Doctor.id != current_doctor.id,
+            Doctor.active.is_(True),
+        )
+        .order_by(Doctor.specialization.asc(), Doctor.full_name.asc())
+        .all()
+    )
+    hosp = current_doctor.hospital
+    return {
+        "hospital_id": current_doctor.hospital_id,
+        "hospital_name": hosp.name if hosp else "Current Hospital",
+        "doctors": [
+            {
+                "id": d.id,
+                "full_name": d.full_name,
+                "specialization": d.specialization or "General Medicine",
+                "qualification": d.qualification or "",
+                "status": d.status or "ACTIVE",
+                "is_available": (d.status or "ACTIVE").upper() in ("ACTIVE", "AVAILABLE", "ONLINE"),
+                "experience_years": d.experience_years or 0,
+            }
+            for d in docs
+        ],
+    }
+
+
 @router.get("/emergencies")
 def list_doctor_emergencies(
     include_history: bool = True,
@@ -1528,6 +1574,8 @@ def list_doctor_emergencies(
     db: Session = Depends(get_db),
 ):
     from app.services.emergency_service import EmergencyService
+    from app.models.receptionist_emergency import EmergencyStatusHistory
+
     query = db.query(EmergencyCase).options(joinedload(EmergencyCase.hospital), joinedload(EmergencyCase.assigned_doctor))
     if current_doctor.hospital_id:
         query = query.filter(
@@ -1542,7 +1590,20 @@ def list_doctor_emergencies(
         cases = [c for c in cases if c.arrival_status not in ("Completed", "COMPLETED", "CANCELLED", "Discharged", "Transferred", "TRANSFERRED")]
 
     hosp = current_doctor.hospital
+    same_hosp_count = 0
+    if current_doctor.hospital_id:
+        same_hosp_count = (
+            db.query(Doctor)
+            .filter(
+                Doctor.hospital_id == current_doctor.hospital_id,
+                Doctor.id != current_doctor.id,
+                Doctor.active.is_(True),
+            )
+            .count()
+        )
+
     resources = {
+        "hospital_id": hosp.id if hosp else None,
         "hospital_name": hosp.name if hosp else "Partner Hospital",
         "emergency_available": bool(hosp.emergency_available) if hosp else True,
         "icu_available": bool(hosp.icu_available) if hosp else True,
@@ -1550,13 +1611,47 @@ def list_doctor_emergencies(
         "blood_bank_available": bool(hosp.blood_bank_available) if hosp else True,
         "total_beds": hosp.total_beds if hosp else 150,
         "emergency_phone": hosp.emergency_phone if hosp else "108",
+        "same_hospital_doctors_count": same_hosp_count,
     }
 
     items = []
     for ec in cases:
         ser = EmergencyService.serialize_emergency(db, ec, include_clinical=True)
         ser["created_at"] = ec.created_at.strftime("%d %b %Y, %I:%M %p") if ec.created_at else ""
-        ser["assigned_doctor_name"] = ec.assigned_doctor.full_name if ec.assigned_doctor else current_doctor.full_name
+        ser["assigned_doctor_id"] = ec.assigned_doctor_id
+        ser["assigned_doctor_name"] = ec.assigned_doctor.full_name if ec.assigned_doctor else None
+
+        # Detect whether the CURRENT doctor previously declined or transferred this case out
+        my_hist = (
+            db.query(EmergencyStatusHistory)
+            .filter(
+                EmergencyStatusHistory.emergency_case_id == ec.id,
+                EmergencyStatusHistory.changed_by_user_id == current_doctor.user_id,
+            )
+            .order_by(EmergencyStatusHistory.created_at.desc())
+            .all()
+        )
+        declined_by_me = False
+        my_decline_reason = None
+        transferred_by_me = False
+        my_transfer_note = None
+        for h in my_hist:
+            h_status = (h.status or "").upper()
+            h_note = h.note or ""
+            if h_status == "DECLINED_BY_DOCTOR" or "declined direct assignment" in h_note.lower():
+                if ec.assigned_doctor_id != current_doctor.id:
+                    declined_by_me = True
+                    if not my_decline_reason:
+                        my_decline_reason = h_note.split(":", 1)[-1].strip() if ":" in h_note else h_note
+            if h_status == "TRANSFERRED_TO_DOCTOR" and ec.assigned_doctor_id != current_doctor.id:
+                transferred_by_me = True
+                if not my_transfer_note:
+                    my_transfer_note = h_note
+
+        ser["declined_by_current_doctor"] = declined_by_me
+        ser["my_decline_reason"] = my_decline_reason
+        ser["transferred_out_by_current_doctor"] = transferred_by_me
+        ser["my_transfer_note"] = my_transfer_note
         items.append(ser)
 
     return {"hospital_resources": resources, "emergencies": items}
@@ -1570,6 +1665,8 @@ def perform_doctor_emergency_action(
     db: Session = Depends(get_db),
 ):
     from app.services.emergency_service import EmergencyService
+    from app.models.receptionist_emergency import EmergencyStatusHistory
+
     ec = db.query(EmergencyCase).filter(EmergencyCase.id == emergency_id).first()
     if not ec:
         raise HTTPException(status_code=404, detail="Emergency case not found.")
@@ -1579,37 +1676,110 @@ def perform_doctor_emergency_action(
     act = payload.action.upper()
     if act == "DECLINE":
         if not payload.reason or len(payload.reason.strip()) < 3:
-            raise HTTPException(status_code=422, detail="Please provide a clinical reason when declining responsibility.")
-        from app.models.receptionist_emergency import EmergencyStatusHistory
+            raise HTTPException(status_code=422, detail="Please provide a clinical reason (at least 3 characters) when declining responsibility.")
         now = datetime.now(timezone.utc)
-        ec.decline_reason = payload.reason.strip()
+        reason_clean = payload.reason.strip()
+        prev_status = ec.arrival_status
+        ec.decline_reason = reason_clean
         if ec.assigned_doctor_id == current_doctor.id:
             ec.assigned_doctor_id = None
         ec.updated_at = now
         db.add(EmergencyStatusHistory(
             emergency_case_id=ec.id,
-            status="ACKNOWLEDGED",
-            previous_status=ec.arrival_status,
+            status="DECLINED_BY_DOCTOR",
+            previous_status=prev_status,
             changed_by_user_id=current_doctor.user_id,
             changed_by_role="doctor",
-            note=f"Dr. {current_doctor.full_name} declined direct assignment: {payload.reason.strip()}",
+            note=f"Dr. {current_doctor.full_name} declined direct assignment: {reason_clean}",
             created_at=now,
         ))
-        # Notify other hospital doctors to take ownership
-        other_docs = db.query(Doctor).filter(Doctor.hospital_id == ec.hospital_id, Doctor.id != current_doctor.id, Doctor.active.is_(True)).all()
-        for od in other_docs[:4]:
+        # Notify other active doctors in the SAME hospital to take ownership
+        other_docs = (
+            db.query(Doctor)
+            .filter(
+                Doctor.hospital_id == ec.hospital_id,
+                Doctor.id != current_doctor.id,
+                Doctor.active.is_(True),
+            )
+            .all()
+        )
+        for od in other_docs[:8]:
             if od.user_id:
                 db.add(Notification(
                     user_id=od.user_id,
                     title=f"Emergency Reassignment Needed ({ec.case_id})",
-                    message=f"Dr. {current_doctor.full_name} declined {ec.case_id}: {payload.reason.strip()}",
+                    message=f"Dr. {current_doctor.full_name} declined {ec.case_id}: {reason_clean}",
                     category="EMERGENCY_ALERT",
                     priority="CRITICAL",
                     related_entity_type="EmergencyCase",
                     related_entity_id=ec.id,
                 ))
+        DoctorPortalService.log_doctor_event(
+            db, current_doctor, "EMERGENCY_DECLINED", f"Declined emergency {ec.case_id}: {reason_clean}"
+        )
         db.commit()
-        return {"success": True, "case_id": ec.case_id, "status": ec.arrival_status, "message": "Decline reason logged and hospital on-call doctors alerted."}
+        return {
+            "success": True,
+            "case_id": ec.case_id,
+            "status": ec.arrival_status,
+            "declined_by_current_doctor": True,
+            "decline_reason": reason_clean,
+            "message": f"Case {ec.case_id} declined and moved to your Declined History. Same-hospital on-call doctors have been alerted.",
+        }
+
+    # Internal same-hospital doctor transfer
+    if act == "TRANSFER" and payload.target_doctor_id is not None:
+        target_doc = db.query(Doctor).filter(Doctor.id == payload.target_doctor_id).first()
+        if not target_doc or not target_doc.active:
+            raise HTTPException(status_code=404, detail="Selected target doctor was not found or is inactive.")
+        if target_doc.id == current_doctor.id:
+            raise HTTPException(status_code=400, detail="Cannot transfer an emergency case to yourself.")
+        if target_doc.hospital_id != current_doctor.hospital_id:
+            raise HTTPException(
+                status_code=403,
+                detail="Transfer is strictly restricted to doctors within the SAME hospital.",
+            )
+        now = datetime.now(timezone.utc)
+        note_clean = (payload.transfer_notes or payload.reason or "Transferred for specialist emergency care").strip()
+        prev_status = ec.arrival_status
+        ec.assigned_doctor_id = target_doc.id
+        ec.arrival_status = "UNDER_ASSESSMENT"
+        ec.transfer_notes = f"Transferred from Dr. {current_doctor.full_name} to Dr. {target_doc.full_name} ({target_doc.specialization or 'General'}): {note_clean}"
+        ec.specialist_coordination = f"Handed over to Dr. {target_doc.full_name} ({target_doc.specialization or 'Specialist'})"
+        ec.updated_at = now
+
+        db.add(EmergencyStatusHistory(
+            emergency_case_id=ec.id,
+            status="TRANSFERRED_TO_DOCTOR",
+            previous_status=prev_status,
+            changed_by_user_id=current_doctor.user_id,
+            changed_by_role="doctor",
+            note=ec.transfer_notes,
+            created_at=now,
+        ))
+        if target_doc.user_id:
+            db.add(Notification(
+                user_id=target_doc.user_id,
+                title=f"Emergency Case Transferred to You ({ec.case_id})",
+                message=f"Dr. {current_doctor.full_name} transferred {ec.case_id} ({ec.patient_name}) to you: {note_clean}",
+                category="EMERGENCY_ALERT",
+                priority="CRITICAL",
+                related_entity_type="EmergencyCase",
+                related_entity_id=ec.id,
+            ))
+        DoctorPortalService.log_doctor_event(
+            db, current_doctor, "EMERGENCY_TRANSFERRED", f"Transferred {ec.case_id} to Dr. {target_doc.full_name} (same hospital)"
+        )
+        db.commit()
+        return {
+            "success": True,
+            "case_id": ec.case_id,
+            "status": "UNDER_ASSESSMENT",
+            "assigned_doctor_id": target_doc.id,
+            "assigned_doctor_name": target_doc.full_name,
+            "transferred_out_by_current_doctor": True,
+            "message": f"Case {ec.case_id} transferred to Dr. {target_doc.full_name} ({target_doc.specialization or 'Specialist'}) within the same hospital.",
+        }
 
     status_map = {
         "ACKNOWLEDGE": "ACKNOWLEDGED",

@@ -54,9 +54,21 @@ class Settings(BaseSettings):
     GOOGLE_PLACES_SEARCH_RADIUS_METERS: int = 10000
     GOOGLE_PLACES_MAX_RESULTS: int = 20
     
-    # OpenAI API Configuration
+    # LLM / GenAI Provider Configuration (OpenAI, Groq, Gemini)
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = "gpt-4o-mini"
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.0-flash"
+
+    # Online Appointment Payment Gateway (Razorpay)
+    # Never simulate online payment confirmation; live verification requires these keys.
+    RAZORPAY_KEY_ID: str = ""
+    RAZORPAY_KEY_SECRET: str = ""
+    RAZORPAY_WEBHOOK_SECRET: str = ""
+    PAYMENT_SERVICE_CHARGE_INR: float = 0.0
+    PAYMENT_TAX_PERCENT: float = 0.0
     
     # CORS
     BACKEND_CORS_ORIGINS: List[str] = [

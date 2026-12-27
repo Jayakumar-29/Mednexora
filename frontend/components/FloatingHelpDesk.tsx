@@ -1,10 +1,11 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Bot, Globe, Loader2, PhoneCall, Send, X } from "lucide-react";
+import { Bot, Globe, Headphones, Loader2, PhoneCall, Send, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { api } from "@/services/api";
 import AIMarkdownContent from "@/components/AIMarkdownContent";
+import ComplaintSupportModule from "@/components/patient/ComplaintSupportModule";
 import { useLanguage } from "@/components/LanguageProvider";
 import { INDIAN_LANGUAGES } from "@/lib/indianLanguages";
 
@@ -18,10 +19,11 @@ const starters = [
 export default function FloatingHelpDesk() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
   const { language: selectedLang, setLanguageAndConfirm, openPreferenceModal } = useLanguage();
   const [message, setMessage] = useState("");
   const [reply, setReply] = useState(
-    "Hello! I am **MedNexora AI Help Concierge**.\n\nAsk any hospital, booking, free-slot, waiting-time, or symptom question in any of **29 Indian languages** with **Key Points in English**."
+    "Hello! I am your **AI Patient Assistant**.\n\nAsk me about **medicines, symptoms, booking, free slots, waiting times, or hospital details**."
   );
   const [replyTranslated, setReplyTranslated] = useState(false);
   const [history, setHistory] = useState<Array<{ role: string; content: string }>>([]);
@@ -82,10 +84,10 @@ export default function FloatingHelpDesk() {
             </div>
             <div className="min-w-0">
               <p className="text-xs font-black uppercase tracking-wider text-teal-300 truncate">
-                MEDNEXORA AI HELP
+                AI PATIENT ASSISTANT
               </p>
               <p className="text-[10px] text-slate-300 truncate">
-                29 Indian Languages + English Key Points
+                Health, Medicines &amp; Hospital Help
               </p>
             </div>
           </div>
@@ -186,12 +188,82 @@ export default function FloatingHelpDesk() {
         </div>
       </div>
 
-      <button
-        onClick={() => setOpen((value) => !value)}
-        className="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-bold text-white shadow-xl shadow-slate-900/25 hover:bg-slate-800 transition"
-      >
-        <Bot className="h-5 w-5 text-teal-300" /> AI HELP
-      </button>
+      {/* Quick Complaint & Support Drawer */}
+      {supportOpen && (
+        <div className="mb-3 w-[min(27rem,calc(100vw-2.5rem))] overflow-hidden rounded-3xl border border-indigo-200 bg-white shadow-2xl">
+          <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-slate-900 to-indigo-950 px-4 py-3.5 text-white">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center border border-indigo-400/30 shrink-0">
+                <Headphones className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-black uppercase tracking-wider text-indigo-300 truncate">
+                  COMPLAINT &amp; SUPPORT
+                </p>
+                <p className="text-[10px] text-slate-300 truncate">
+                  Raise a ticket or track resolution status
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSupportOpen(false)}
+              aria-label="Close support"
+              className="text-slate-400 hover:text-white shrink-0"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="p-4 max-h-[430px] overflow-y-auto space-y-3">
+            <ComplaintSupportModule compact={true} />
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+              <button
+                type="button"
+                onClick={() => {
+                  setSupportOpen(false);
+                  router.push("/patient/dashboard?tab=settings#support");
+                }}
+                className="font-bold text-indigo-700 hover:underline"
+              >
+                Open Full Support Center →
+              </button>
+              <a href="tel:112" className="font-bold text-rose-600 hover:underline inline-flex items-center gap-1">
+                <PhoneCall className="w-3 h-3" /> Emergency 112
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Side-by-side Floating Action Buttons: Support (Left) + AI HELP (Right) */}
+      <div className="flex items-center justify-end gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            setSupportOpen((value) => !value);
+            setOpen(false);
+          }}
+          className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-bold shadow-xl transition border ${
+            supportOpen
+              ? "bg-indigo-600 text-white border-indigo-500 shadow-indigo-900/30"
+              : "bg-white text-slate-900 border-indigo-200 shadow-slate-900/15 hover:bg-indigo-50"
+          }`}
+        >
+          <Headphones className={`h-4 w-4 ${supportOpen ? "text-white" : "text-indigo-600"}`} />
+          <span>Support</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setOpen((value) => !value);
+            setSupportOpen(false);
+          }}
+          className="flex items-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-bold text-white shadow-xl shadow-slate-900/25 hover:bg-slate-800 transition"
+        >
+          <Bot className="h-5 w-5 text-teal-300" /> AI HELP
+        </button>
+      </div>
     </div>
   );
 }

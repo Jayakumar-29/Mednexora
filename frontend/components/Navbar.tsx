@@ -49,12 +49,8 @@ export default function Navbar({
   const handleLogout = () => {
     const role = user?.role;
     clearAuthSession();
-    if (role === "doctor") {
-      router.push("/doctor/login");
-    } else if (role === "admin") {
-      router.push("/admin/login");
-    } else if (role === "receptionist") {
-      router.push("/receptionist/login");
+    if (role === "doctor" || role === "admin" || role === "receptionist") {
+      router.push(`/hospital/login?role=${role}`);
     } else {
       router.push("/login");
     }
@@ -354,12 +350,6 @@ export default function Navbar({
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <Link
-                  href="/login"
-                  className="px-4 py-2 text-sm font-medium text-slate-700 hover:text-sky-700 transition-colors"
-                >
-                  Sign In
-                </Link>
                 <Link
                   href="/register"
                   className="px-4 py-2 text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 rounded-lg shadow-sm transition-colors"

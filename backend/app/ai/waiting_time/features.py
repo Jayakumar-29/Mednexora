@@ -136,6 +136,143 @@ class FeatureEngineeringService:
         return round(max(8.0, float(duration)), 1)
 
     @classmethod
+    def get_measured_consultation_details(
+        cls,
+        db: Optional[Session],
+        *,
+        doctor_id: Optional[int] = None,
+        hospital_id: Optional[int] = None,
+        department: Optional[str] = None,
+        appointment_type: Optional[str] = None,
+        patient_age: Optional[int] = None,
+        doctor_base_minutes: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """
+        Measures average patient consultation duration from actual completed consultations
+        ((actual_consultation_end - actual_consultation_start) or actual_duration_minutes).
+        Falls back to hospital/department completed patients, then dataset/doctor baseline.
+        """
+        dataset_avg = cls.get_dataset_avg_duration(
+            department=department,
+            appointment_type=appointment_type,
+            patient_age=patient_age,
+            doctor_base_minutes=doctor_base_minutes,
+        )
+        if db is None:
+            return {
+                "avg_duration": dataset_avg,
+                "recent_3_avg": dataset_avg,
+                "sample_count": 0,
+                "is_measured": False,
+                "source": "dataset_fallback",
+            }
+
+        def _extract_durations(rows: List[Appointment]) -> List[float]:
+            out: List[float] = []
+            for row in rows:
+                if row.actual_consultation_start and row.actual_consultation_end:
+                    s_dt = row.actual_consultation_start.replace(tzinfo=None)
+                    e_dt = row.actual_consultation_end.replace(tzinfo=None)
+                    mins = (e_dt - s_dt).total_seconds() / 60.0
+                    if 1.0 <= mins <= 180.0:
+                        out.append(round(mins, 2))
+                        continue
+                if row.actual_duration_minutes is not None and 1.0 <= float(row.actual_duration_minutes) <= 180.0:
+                    out.append(round(float(row.actual_duration_minutes), 2))
+            return out
+
+        if doctor_id:
+            doc_completed = (
+                db.query(Appointment)
+                .filter(
+                    Appointment.doctor_id == doctor_id,
+                    Appointment.status == AppointmentStatus.COMPLETED.value,
+                )
+                .order_by(Appointment.actual_consultation_end.desc(), Appointment.id.desc())
+                .limit(25)
+                .all()
+            )
+            doc_durs = _extract_durations(doc_completed)
+            if doc_durs:
+                avg_d = round(sum(doc_durs) / len(doc_durs), 1)
+                rec3 = round(sum(doc_durs[:3]) / len(doc_durs[:3]), 1)
+                return {
+                    "avg_duration": avg_d,
+                    "recent_3_avg": rec3,
+                    "sample_count": len(doc_durs),
+                    "is_measured": True,
+                    "source": "doctor_completed_patients",
+                }
+
+        if hospital_id:
+            q_hosp = db.query(Appointment).filter(
+                Appointment.hospital_id == hospital_id,
+                Appointment.status == AppointmentStatus.COMPLETED.value,
+            )
+            if department:
+                dept_rows = (
+                    q_hosp.filter(Appointment.department == department)
+                    .order_by(Appointment.actual_consultation_end.desc(), Appointment.id.desc())
+                    .limit(25)
+                    .all()
+                )
+                dept_durs = _extract_durations(dept_rows)
+                if dept_durs:
+                    avg_d = round(sum(dept_durs) / len(dept_durs), 1)
+                    rec3 = round(sum(dept_durs[:3]) / len(dept_durs[:3]), 1)
+                    return {
+                        "avg_duration": avg_d,
+                        "recent_3_avg": rec3,
+                        "sample_count": len(dept_durs),
+                        "is_measured": True,
+                        "source": "department_completed_patients",
+                    }
+            hosp_rows = q_hosp.order_by(Appointment.actual_consultation_end.desc(), Appointment.id.desc()).limit(25).all()
+            hosp_durs = _extract_durations(hosp_rows)
+            if hosp_durs:
+                avg_d = round(sum(hosp_durs) / len(hosp_durs), 1)
+                rec3 = round(sum(hosp_durs[:3]) / len(hosp_durs[:3]), 1)
+                return {
+                    "avg_duration": avg_d,
+                    "recent_3_avg": rec3,
+                    "sample_count": len(hosp_durs),
+                    "is_measured": True,
+                    "source": "hospital_completed_patients",
+                }
+
+        return {
+            "avg_duration": dataset_avg,
+            "recent_3_avg": dataset_avg,
+            "sample_count": 0,
+            "is_measured": False,
+            "source": "dataset_fallback",
+        }
+
+    @classmethod
+    def get_measured_consultation_avg(
+        cls,
+        db: Optional[Session],
+        *,
+        doctor_id: Optional[int] = None,
+        hospital_id: Optional[int] = None,
+        department: Optional[str] = None,
+        appointment_type: Optional[str] = None,
+        patient_age: Optional[int] = None,
+        doctor_base_minutes: Optional[float] = None,
+    ) -> float:
+        return float(
+            cls.get_measured_consultation_details(
+                db,
+                doctor_id=doctor_id,
+                hospital_id=hospital_id,
+                department=department,
+                appointment_type=appointment_type,
+                patient_age=patient_age,
+                doctor_base_minutes=doctor_base_minutes,
+            )["avg_duration"]
+        )
+
+    @classmethod
     def extract_features_for_appointment(
         cls,
         db: Session,
@@ -297,30 +434,20 @@ class FeatureEngineeringService:
             Appointment.scheduled_at >= datetime.combine(target_date, time(0, 0))
         ).count()
 
-        # 3. Historical Telemetry (blend DB completed actuals with 3,101-record dataset baseline)
+        # 3. Historical Telemetry (prioritize real completed patient consultation durations)
         patient_rec = db.query(Patient).filter(Patient.id == apt.patient_id).first() if apt.patient_id else None
         patient_age = patient_rec.age if patient_rec and patient_rec.age else None
-        dataset_avg = cls.get_dataset_avg_duration(
+        measured_info = cls.get_measured_consultation_details(
+            db,
+            doctor_id=doctor_id,
+            hospital_id=apt.hospital_id,
             department=apt.department,
             appointment_type=apt.appointment_type,
             patient_age=patient_age,
             doctor_base_minutes=base_consult_min,
         )
-
-        recent_completed = db.query(Appointment).filter(
-            Appointment.doctor_id == doctor_id,
-            Appointment.status == AppointmentStatus.COMPLETED.value,
-            Appointment.actual_duration_minutes.isnot(None)
-        ).order_by(Appointment.actual_consultation_end.desc()).limit(10).all()
-
-        if recent_completed:
-            durations = [c.actual_duration_minutes for c in recent_completed if c.actual_duration_minutes]
-            db_avg = float(sum(durations) / len(durations)) if durations else dataset_avg
-            hist_avg_consultation_duration = round((0.60 * db_avg) + (0.40 * dataset_avg), 1)
-            recent_3_avg_duration = float(sum(durations[:3]) / len(durations[:3])) if len(durations) >= 3 else hist_avg_consultation_duration
-        else:
-            hist_avg_consultation_duration = dataset_avg
-            recent_3_avg_duration = dataset_avg
+        hist_avg_consultation_duration = float(measured_info["avg_duration"])
+        recent_3_avg_duration = float(measured_info["recent_3_avg"])
 
         # Doctor workload ratio
         total_booked_today = completed_today_count + patients_ahead + (1 if is_consultation_in_progress else 0)

@@ -72,6 +72,22 @@ class AppointmentOut(BaseModel):
     priority_level: Optional[str] = "NORMAL"
     consultation_instructions: Optional[str] = None
     follow_up_date: Optional[str] = None
+    payment_mode: Optional[str] = "PAY_AT_HOSPITAL"
+    payment_status: Optional[str] = "PENDING"
+    payment_method: Optional[str] = None
+    consultation_fee: Optional[float] = None
+    patient_name: Optional[str] = None
+    patient_username: Optional[str] = None
+    hospital_address: Optional[str] = None
+    hospital_city: Optional[str] = None
+    hospital_phone: Optional[str] = None
+    hospital_type: Optional[str] = None
+    slot_start_time: Optional[str] = None
+    slot_end_time: Optional[str] = None
+    slot_duration_minutes: Optional[int] = None
+    patient_checked_in_online: bool = False
+    physical_arrival_verified: bool = False
+    queue_status: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -111,8 +127,10 @@ class DoctorScheduleUpdateRequest(BaseModel):
     working_days: Optional[List[str]] = None
     start_time: str = "09:00"
     end_time: str = "17:00"
-    consultation_minutes: int = Field(20, ge=5, le=90)
-    consultation_durations: Optional[Dict[str, int]] = None  # e.g., {"General Consultation": 20, "Follow-up": 10, ...}
+    consultation_minutes: int = Field(10, ge=5, le=90)
+    consultation_durations: Optional[Dict[str, int]] = None  # e.g., {"General Consultation": 10, "Follow-up": 5, "Detailed Consultation": 15}
+    free_windows: Optional[List[DoctorBreakItem]] = None  # Optional multiple doctor free-time blocks [{"start_time":"09:30","end_time":"12:30","label":"Morning"}]
+    apply_days: int = Field(1, ge=1, le=30)
     max_workload: Optional[int] = 25
     temporary_unavailability: Optional[bool] = False
     emergency_duty: Optional[bool] = False
