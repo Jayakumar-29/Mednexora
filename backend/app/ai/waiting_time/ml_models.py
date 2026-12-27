@@ -42,6 +42,7 @@ class MLModelManager:
 
     FEATURE_COLS = FeatureEngineeringService.FEATURE_NAMES
     PRIMARY_TARGET = "waiting_time"
+    _model_cache: Dict[Tuple[str, str], Any] = {}
 
     @classmethod
     def train_and_evaluate_all(
@@ -231,14 +232,21 @@ class MLModelManager:
     @classmethod
     def load_target_model(cls, model_name: str, target: str = "waiting_time"):
         """
-        Loads the joblib artifact for a specific target.
+        Loads and caches the joblib artifact for a specific target.
         """
+        cache_key = (model_name.lower(), target)
+        cached = cls._model_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
         file_path = os.path.join(MODELS_DIR, f"{model_name.lower()}_{target}_v1.joblib")
         if not os.path.exists(file_path):
             cls.train_and_evaluate_all()
 
         if os.path.exists(file_path):
-            return joblib.load(file_path)
+            model = joblib.load(file_path)
+            cls._model_cache[cache_key] = model
+            return model
         return None
 
     @classmethod
@@ -258,7 +266,7 @@ class MLModelManager:
         if model is None:
             return max(0.0, float(feature_vector[0] * 15.0))
 
-        X = np.array([feature_vector], dtype=np.float32)
+        X = pd.DataFrame([feature_vector], columns=cls.FEATURE_COLS, dtype=np.float32)
         pred = model.predict(X)[0]
         return float(max(0.0, round(float(pred), 1)))
 
@@ -278,7 +286,7 @@ class MLModelManager:
         a_model = cls.load_target_model(model_name, "avg_time")
         t_model = cls.load_target_model(model_name, "total_time")
 
-        X = np.array([feature_vector], dtype=np.float32)
+        X = pd.DataFrame([feature_vector], columns=cls.FEATURE_COLS, dtype=np.float32)
 
         wait_val = float(w_model.predict(X)[0]) if w_model else max(0.0, float(feature_vector[0] * 15.0))
         avg_val = float(a_model.predict(X)[0]) if a_model else 15.0
