@@ -60,7 +60,7 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "llama-3.3-70b-versatile"
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.0-flash"
+    GEMINI_MODEL: str = "gemini-3.1-flash-lite"
 
     # Online Appointment Payment Gateway (Razorpay)
     # Never simulate online payment confirmation; live verification requires these keys.

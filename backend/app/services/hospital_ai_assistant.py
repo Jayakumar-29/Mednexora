@@ -621,6 +621,67 @@ class HospitalAIAssistant:
         )
 
     @classmethod
+    def _call_google_gemini(
+        cls,
+        gem_key: str,
+        system_prompt: str,
+        message: str,
+        history: Optional[List[Dict[str, str]]],
+    ) -> Tuple[Optional[str], str]:
+        gem_hash = f"gem:{hashlib.sha256(gem_key.encode('utf-8')).hexdigest()[:12]}"
+        cached = _OPENAI_FAIL_CACHE.get(gem_hash)
+        if cached and (time.monotonic() - cached[1]) < 120.0:
+            return None, cached[0]
+
+        primary_model = (getattr(settings, "GEMINI_MODEL", "gemini-3.1-flash-lite") or "gemini-3.1-flash-lite").strip()
+        model_chain = [primary_model]
+        for fallback_m in ("gemini-3.5-flash-lite", "gemini-flash-lite-latest"):
+            if fallback_m not in model_chain:
+                model_chain.append(fallback_m)
+
+        convo = "\n".join(f"{h.get('role','user')}: {h.get('content','')}" for h in (history or [])[-4:])
+        full_text = f"{system_prompt}\n\nConversation:\n{convo}\nuser: {message}" if convo else f"{system_prompt}\n\nuser: {message}"
+
+        last_status = "network_or_timeout_error"
+        for model_name in model_chain:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+            try:
+                with httpx.Client(timeout=httpx.Timeout(14.0, connect=3.0)) as client:
+                    res = client.post(
+                        url,
+                        headers={
+                            "x-goog-api-key": gem_key,
+                            "Content-Type": "application/json",
+                        },
+                        json={
+                            "contents": [{"parts": [{"text": full_text}]}],
+                            "generationConfig": {"temperature": 0.0, "maxOutputTokens": 900},
+                        },
+                    )
+                    if res.status_code == 200:
+                        cands = res.json().get("candidates") or []
+                        if cands:
+                            parts = (cands[0].get("content") or {}).get("parts") or []
+                            txt = "".join(p.get("text", "") for p in parts).strip()
+                            if txt:
+                                return txt, "ok"
+                        last_status = "empty_response"
+                        continue
+                    if res.status_code in (429, 500, 503):
+                        last_status = f"http_{res.status_code}"
+                        logger.warning("Gemini model %s returned HTTP %s; trying fallback.", model_name, res.status_code)
+                        continue
+                    if res.status_code in (401, 403):
+                        _OPENAI_FAIL_CACHE[gem_hash] = ("expired_or_invalid_key", time.monotonic())
+                        return None, "expired_or_invalid_key"
+                    last_status = f"http_{res.status_code}"
+            except Exception as exc:
+                last_status = "network_or_timeout_error"
+                logger.warning("Gemini model %s unavailable: %s", model_name, exc)
+
+        return None, last_status
+
+    @classmethod
     def _call_live_llm_providers(
         cls,
         message: str,
@@ -633,7 +694,20 @@ class HospitalAIAssistant:
         system_prompt = cls._build_system_prompt(lang_meta, live_facts, is_emergency, safety_symptom)
         openai_status = "not_configured"
 
-        # 1. OpenAI GPT
+        # 1. Google Gemini (free-tier active primary when GEMINI_API_KEY is configured)
+        gem_key = (getattr(settings, "GEMINI_API_KEY", "") or "").strip()
+        if gem_key:
+            reply, gem_status = cls._call_google_gemini(
+                gem_key=gem_key,
+                system_prompt=system_prompt,
+                message=message,
+                history=history,
+            )
+            if reply:
+                return reply, "gemini_flash", "ok"
+            openai_status = gem_status
+
+        # 2. OpenAI GPT
         o_key = (settings.OPENAI_API_KEY or "").strip()
         if o_key:
             reply, openai_status = cls._call_openai_chatgpt(
@@ -648,7 +722,7 @@ class HospitalAIAssistant:
             if reply:
                 return reply, "openai_gpt", "ok"
 
-        # 2. Groq (Llama 3.3 70B OpenAI-compatible)
+        # 3. Groq (Llama 3.3 70B OpenAI-compatible)
         g_key = (getattr(settings, "GROQ_API_KEY", "") or "").strip()
         if g_key:
             g_hash = f"groq:{hashlib.sha256(g_key.encode('utf-8')).hexdigest()[:12]}"
@@ -673,37 +747,6 @@ class HospitalAIAssistant:
                 except Exception as exc:
                     _OPENAI_FAIL_CACHE[g_hash] = ("network_or_timeout_error", time.monotonic())
                     logger.warning("Groq provider unavailable: %s", exc)
-
-        # 3. Google Gemini
-        gem_key = (getattr(settings, "GEMINI_API_KEY", "") or "").strip()
-        if gem_key:
-            gem_hash = f"gem:{hashlib.sha256(gem_key.encode('utf-8')).hexdigest()[:12]}"
-            cached = _OPENAI_FAIL_CACHE.get(gem_hash)
-            if not cached or (time.monotonic() - cached[1]) >= 120.0:
-                try:
-                    model_name = getattr(settings, "GEMINI_MODEL", "gemini-2.0-flash")
-                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={gem_key}"
-                    convo = "\n".join(f"{h.get('role','user')}: {h.get('content','')}" for h in (history or [])[-4:])
-                    full_text = f"{system_prompt}\n\nConversation:\n{convo}\nuser: {message}"
-                    with httpx.Client(timeout=httpx.Timeout(8.0, connect=2.5)) as client:
-                        res = client.post(
-                            url,
-                            json={
-                                "contents": [{"parts": [{"text": full_text}]}],
-                                "generationConfig": {"temperature": 0.0, "maxOutputTokens": 700},
-                            },
-                        )
-                        if res.status_code == 200:
-                            cands = res.json().get("candidates") or []
-                            if cands:
-                                parts = (cands[0].get("content") or {}).get("parts") or []
-                                txt = "".join(p.get("text", "") for p in parts).strip()
-                                if txt:
-                                    return txt, "gemini_flash", "ok"
-                        _OPENAI_FAIL_CACHE[gem_hash] = ("expired_or_invalid_key", time.monotonic())
-                except Exception as exc:
-                    _OPENAI_FAIL_CACHE[gem_hash] = ("network_or_timeout_error", time.monotonic())
-                    logger.warning("Gemini provider unavailable: %s", exc)
 
         return None, "mednexora_grounded_engine", openai_status
 
