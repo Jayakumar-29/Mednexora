@@ -9,9 +9,17 @@ import logging
 from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
-import torch
-import torch.nn as nn
-from torch.utils.data import Dataset, DataLoader
+try:
+    import torch
+    import torch.nn as nn
+    from torch.utils.data import Dataset, DataLoader
+    TORCH_AVAILABLE = True
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    nn = None  # type: ignore[assignment]
+    Dataset = object  # type: ignore[assignment,misc]
+    DataLoader = None  # type: ignore[assignment]
+    TORCH_AVAILABLE = False
 
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_score
@@ -37,48 +45,53 @@ TARGET_COL = "actual_wait_minutes"
 SEQ_LENGTH = 5
 
 
-class SequenceDataset(Dataset):
-    def __init__(self, X_seq: np.ndarray, y: np.ndarray):
-        self.X_seq = torch.tensor(X_seq, dtype=torch.float32)
-        self.y = torch.tensor(y, dtype=torch.float32).unsqueeze(1)
+if TORCH_AVAILABLE:
+    class SequenceDataset(Dataset):
+        def __init__(self, X_seq: np.ndarray, y: np.ndarray):
+            self.X_seq = torch.tensor(X_seq, dtype=torch.float32)
+            self.y = torch.tensor(y, dtype=torch.float32).unsqueeze(1)
 
-    def __len__(self):
-        return len(self.X_seq)
+        def __len__(self):
+            return len(self.X_seq)
 
-    def __getitem__(self, idx):
-        return self.X_seq[idx], self.y[idx]
-
-
-class QueueLSTMModel(nn.Module):
-    def __init__(self, input_dim: int, hidden_dim: int = 32, num_layers: int = 2, dropout: float = 0.1):
-        super().__init__()
-        self.lstm = nn.LSTM(input_dim, hidden_dim, num_layers=num_layers, batch_first=True, dropout=dropout if num_layers > 1 else 0.0)
-        self.fc = nn.Sequential(
-            nn.Linear(hidden_dim, 16),
-            nn.ReLU(),
-            nn.Linear(16, 1)
-        )
-
-    def forward(self, x):
-        out, _ = self.lstm(x)
-        last_hidden = out[:, -1, :]
-        return self.fc(last_hidden)
+        def __getitem__(self, idx):
+            return self.X_seq[idx], self.y[idx]
 
 
-class QueueGRUModel(nn.Module):
-    def __init__(self, input_dim: int, hidden_dim: int = 32, num_layers: int = 2, dropout: float = 0.1):
-        super().__init__()
-        self.gru = nn.GRU(input_dim, hidden_dim, num_layers=num_layers, batch_first=True, dropout=dropout if num_layers > 1 else 0.0)
-        self.fc = nn.Sequential(
-            nn.Linear(hidden_dim, 16),
-            nn.ReLU(),
-            nn.Linear(16, 1)
-        )
+    class QueueLSTMModel(nn.Module):
+        def __init__(self, input_dim: int, hidden_dim: int = 32, num_layers: int = 2, dropout: float = 0.1):
+            super().__init__()
+            self.lstm = nn.LSTM(input_dim, hidden_dim, num_layers=num_layers, batch_first=True, dropout=dropout if num_layers > 1 else 0.0)
+            self.fc = nn.Sequential(
+                nn.Linear(hidden_dim, 16),
+                nn.ReLU(),
+                nn.Linear(16, 1)
+            )
 
-    def forward(self, x):
-        out, _ = self.gru(x)
-        last_hidden = out[:, -1, :]
-        return self.fc(last_hidden)
+        def forward(self, x):
+            out, _ = self.lstm(x)
+            last_hidden = out[:, -1, :]
+            return self.fc(last_hidden)
+
+
+    class QueueGRUModel(nn.Module):
+        def __init__(self, input_dim: int, hidden_dim: int = 32, num_layers: int = 2, dropout: float = 0.1):
+            super().__init__()
+            self.gru = nn.GRU(input_dim, hidden_dim, num_layers=num_layers, batch_first=True, dropout=dropout if num_layers > 1 else 0.0)
+            self.fc = nn.Sequential(
+                nn.Linear(hidden_dim, 16),
+                nn.ReLU(),
+                nn.Linear(16, 1)
+            )
+
+        def forward(self, x):
+            out, _ = self.gru(x)
+            last_hidden = out[:, -1, :]
+            return self.fc(last_hidden)
+else:
+    SequenceDataset = None  # type: ignore[assignment,misc]
+    QueueLSTMModel = None  # type: ignore[assignment,misc]
+    QueueGRUModel = None  # type: ignore[assignment,misc]
 
 
 class DLModelManager:
@@ -125,6 +138,8 @@ class DLModelManager:
         """
         Trains and compares LSTM and GRU sequence models chronologically.
         """
+        if not TORCH_AVAILABLE:
+            raise RuntimeError("PyTorch is not installed; LSTM/GRU models are unavailable in this lightweight deployment.")
         if df is None or len(df) < 100:
             df = SyntheticQueueDataGenerator.generate_chronological_dataset()
 
@@ -235,6 +250,8 @@ class DLModelManager:
         """
         Runs sequence inference for a series of recent queue snapshots.
         """
+        if not TORCH_AVAILABLE:
+            raise RuntimeError("PyTorch is not installed; LSTM/GRU models are unavailable in this lightweight deployment.")
         scaler_path = os.path.join(DL_MODELS_DIR, "dl_scaler.joblib")
         weights_path = os.path.join(DL_MODELS_DIR, f"{model_name.lower()}_model_v1.pt")
 

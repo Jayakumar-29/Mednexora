@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: mednexora-backend
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: ALLOW_SQLITE_FALLBACK
+        value: "false"
+      - key: DEVELOPMENT_SHOW_OTP
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: SMS_PROVIDER
+        value: mock
+      - key: BACKEND_CORS_ORIGINS
+        sync: false
