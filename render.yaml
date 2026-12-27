@@ -16,6 +16,8 @@ services:
         value: "false"
       - key: DEVELOPMENT_SHOW_OTP
         value: "false"
+      - key: SKIP_STARTUP_SEED
+        value: "true"
       - key: DATABASE_URL
         sync: false
       - key: SECRET_KEY

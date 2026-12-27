@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import uuid
 from datetime import date, datetime, timedelta, time, timezone
 from sqlalchemy import inspect, text
@@ -57,6 +58,9 @@ def init_db(db: Session = None):
         hospital_count = db.query(Hospital).count()
         if existing_admin and hospital_count >= 8:
             logger.info("Database already populated with %d hospitals and core users.", hospital_count)
+            if os.getenv("SKIP_STARTUP_SEED", "").strip().lower() in {"1", "true", "yes"}:
+                logger.info("SKIP_STARTUP_SEED is enabled; skipping startup backfill and AI pre-warm.")
+                return
             admin_profile = db.query(Admin).filter(Admin.user_id == existing_admin.id).first()
             if admin_profile and not admin_profile.permissions:
                 admin_profile.access_level = "SUPER_ADMIN"
@@ -64,7 +68,10 @@ def init_db(db: Session = None):
                 admin_profile.allowed_cities = json.dumps(["ALL"])
                 db.commit()
             seed_starter_hospital_directory(db)
-            ClinicalIntelligenceEngine.initialize()
+            try:
+                ClinicalIntelligenceEngine.initialize()
+            except Exception as cli_err:
+                logger.warning(f"Clinical engine initialization skipped: {cli_err}")
             assign_health_issues_to_all_hospitals(db)
             try:
                 from app.api.hospitals import ensure_hospital_has_doctors, ensure_complete_doctor_details
