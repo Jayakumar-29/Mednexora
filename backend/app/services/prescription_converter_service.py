@@ -147,10 +147,30 @@ class PrescriptionConverterService:
         Uses OpenAI Vision if configured, otherwise runs real offline Optical OCR +
         Clinical NLP parsing + 433-Issue Prescription Knowledge Base enrichment.
         """
+        gem_key = (getattr(settings, "GEMINI_API_KEY", "") or "").strip()
         api_key = (settings.OPENAI_API_KEY or "").strip()
         today_str = datetime.now(timezone.utc).strftime("%d %b %Y")
         key_hash = hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:16] if api_key else ""
 
+        # 1. Primary: Multi-Model Google Gemini Vision (free-tier rotation avoids rate limits)
+        if gem_key and image_data and (image_data.startswith("data:image") or len(image_data) > 100):
+            gem_res, gem_model_used = cls._call_gemini_vision_multimodel(
+                gem_key=gem_key,
+                image_data=image_data,
+                patient_name=patient_name or "Patient",
+                today_str=today_str,
+            )
+            if gem_res and isinstance(gem_res.get("medications"), list) and len(gem_res["medications"]) > 0:
+                gem_res["ocr_engine"] = f"GEMINI_VISION ({gem_model_used}) + MEDNEXORA_RX"
+                gem_res["source"] = f"GEMINI_VISION_{gem_model_used}"
+                gem_res.setdefault("confidence_score", 96.5)
+                gem_res.setdefault("raw_ocr_text", gem_res.get("raw_text") or "")
+                enriched = DigitalPrescriptionEngine.enrich_prescription_payload(
+                    gem_res, gem_res.get("diagnosis", "") or gem_res.get("raw_ocr_text", "")
+                )
+                return cls._enrich_schedule(enriched, today_str)
+
+        # 2. Secondary: OpenAI Vision (when OPENAI_API_KEY is valid)
         if api_key and image_data and (image_data.startswith("data:image") or len(image_data) > 100):
             last_fail = _OPENAI_VISION_FAIL_CACHE.get(key_hash)
             if not last_fail or (time.monotonic() - last_fail) >= 120.0:
@@ -449,6 +469,128 @@ class PrescriptionConverterService:
             "raw_ocr_text": raw_text,
             "source": f"{ocr_engine}_DIGITIZER",
         }
+
+    @classmethod
+    def _call_gemini_vision_multimodel(
+        cls,
+        gem_key: str,
+        image_data: str,
+        patient_name: str,
+        today_str: str,
+    ) -> tuple[Optional[Dict[str, Any]], str]:
+        """
+        Multi-model Google Gemini Vision prescription reader.
+        Rotates across verified free-tier models to avoid 429/503 rate limits
+        while accurately decoding handwritten & printed medical prescriptions.
+        """
+        mime_type = "image/jpeg"
+        b64_body = image_data.strip()
+        if b64_body.startswith("data:"):
+            header, _, body = b64_body.partition(",")
+            if not body:
+                return None, ""
+            if "png" in header.lower():
+                mime_type = "image/png"
+            elif "webp" in header.lower():
+                mime_type = "image/webp"
+            elif "pdf" in header.lower():
+                mime_type = "application/pdf"
+            b64_body = body.strip()
+
+        primary_model = (getattr(settings, "GEMINI_MODEL", "gemini-3.1-flash-lite") or "gemini-3.1-flash-lite").strip()
+        model_chain = [primary_model]
+        for fallback_m in (
+            "gemini-3.5-flash-lite",
+            "gemini-flash-lite-latest",
+            "gemini-3-flash-preview",
+        ):
+            if fallback_m not in model_chain:
+                model_chain.append(fallback_m)
+
+        prompt = (
+            "You are a senior clinical pharmacist and medical OCR specialist. "
+            "Carefully read every word, drug name, strength, dosage, frequency, duration, meal instruction, "
+            "and note from this medical prescription image (handwritten or printed). "
+            "Do NOT invent medicines or dosages that are not visibly present; if a word is partly unclear, "
+            "give the most clinically plausible reading and add '(verify with doctor)' in instructions. "
+            f"Patient fallback name: {patient_name}. Today's date fallback: {today_str}. "
+            "Return STRICT JSON ONLY (no markdown fences) with these exact keys:\n"
+            "{\n"
+            '  "doctor_name": "string",\n'
+            '  "specialization": "string",\n'
+            '  "hospital_name": "string",\n'
+            '  "date": "string",\n'
+            '  "patient_name": "string",\n'
+            '  "diagnosis": "string",\n'
+            '  "clinical_advice": "string",\n'
+            '  "follow_up": "string",\n'
+            '  "raw_text": "exact line-by-line transcription of the prescription",\n'
+            '  "vitals": {"blood_pressure": "string", "pulse": "string", "temperature": "string", "spo2": "string"},\n'
+            '  "medications": [\n'
+            "    {\n"
+            '      "name": "generic name + strength",\n'
+            '      "brand": "brand name written on Rx",\n'
+            '      "type": "Tablet | Capsule | Syrup | Injection | Inhaler | Drops | Ointment",\n'
+            '      "route": "Oral (By Mouth) | Topical | Inhalation | IV | IM | Drops",\n'
+            '      "dosage": "exact dose e.g. 1 tablet (650mg)",\n'
+            '      "frequency": "e.g. Twice daily (1-0-1)",\n'
+            '      "duration": "e.g. 5 Days",\n'
+            '      "meal_relation": "BEFORE_FOOD | AFTER_FOOD | WITH_FOOD",\n'
+            '      "timing": {"morning": true, "afternoon": false, "evening": false, "night": true},\n'
+            '      "purpose": "simple patient-friendly explanation of what this medicine treats",\n'
+            '      "instructions": "clear taking instruction + any safety caution"\n'
+            "    }\n"
+            "  ]\n"
+            "}"
+        )
+
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {"text": prompt},
+                        {"inlineData": {"mimeType": mime_type, "data": b64_body}},
+                    ]
+                }
+            ],
+            "generationConfig": {
+                "temperature": 0.0,
+                "maxOutputTokens": 2048,
+                "responseMimeType": "application/json",
+            },
+        }
+
+        for model_name in model_chain:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+            try:
+                with httpx.Client(timeout=httpx.Timeout(20.0, connect=3.5)) as client:
+                    res = client.post(
+                        url,
+                        headers={
+                            "x-goog-api-key": gem_key,
+                            "Content-Type": "application/json",
+                        },
+                        json=payload,
+                    )
+                    if res.status_code == 200:
+                        cands = res.json().get("candidates") or []
+                        if not cands:
+                            continue
+                        parts = (cands[0].get("content") or {}).get("parts") or []
+                        raw_json = "".join(p.get("text", "") for p in parts).strip()
+                        raw_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_json, flags=re.IGNORECASE).strip()
+                        parsed = json.loads(raw_json)
+                        if isinstance(parsed, dict) and parsed.get("medications"):
+                            return parsed, model_name
+                    elif res.status_code in (429, 500, 503):
+                        logger.warning("Gemini Vision model %s returned HTTP %s; rotating to next free-tier model.", model_name, res.status_code)
+                        continue
+                    else:
+                        logger.warning("Gemini Vision model %s returned HTTP %s", model_name, res.status_code)
+            except Exception as err:
+                logger.warning("Gemini Vision model %s error: %s; trying next model.", model_name, err)
+
+        return None, ""
 
     @classmethod
     def _call_openai_vision(

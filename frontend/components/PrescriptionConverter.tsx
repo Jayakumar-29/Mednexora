@@ -676,6 +676,8 @@ export default function PrescriptionConverter({
                         videoRef.current?.play().catch(() => {});
                         setCameraReady(true);
                       }}
+                      onCanPlay={() => setCameraReady(true)}
+                      onPlaying={() => setCameraReady(true)}
                       className="w-full h-full object-cover"
                     />
                     {!cameraReady && (

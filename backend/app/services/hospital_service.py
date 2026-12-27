@@ -1,7 +1,7 @@
 import hashlib
 import math
 from typing import List, Optional, Dict, Any
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, selectinload
 from app.ai.clinical_engine import ClinicalIntelligenceEngine
 from app.ai.problem_analyzer import ProblemAnalyzer
 from app.services.hospital_assets import (
@@ -305,9 +305,9 @@ class HospitalService:
                 Hospital.verification_status.in_(["VERIFIED", "PRELIMINARY", "PENDING"]),
             )
             .options(
-                joinedload(Hospital.departments).joinedload(Department.treatments),
-                joinedload(Hospital.images),
-                joinedload(Hospital.facilities)
+                selectinload(Hospital.departments).selectinload(Department.treatments),
+                selectinload(Hospital.images),
+                selectinload(Hospital.facilities)
             )
         )
         if city:
@@ -331,10 +331,10 @@ class HospitalService:
                 Hospital.verification_status.in_(["VERIFIED", "PRELIMINARY", "PENDING"]),
             )
             .options(
-                joinedload(Hospital.departments).joinedload(Department.treatments),
-                joinedload(Hospital.images),
-                joinedload(Hospital.facilities),
-                joinedload(Hospital.doctors)
+                selectinload(Hospital.departments).selectinload(Department.treatments),
+                selectinload(Hospital.images),
+                selectinload(Hospital.facilities),
+                selectinload(Hospital.doctors)
             )
             .first()
         )
@@ -410,9 +410,9 @@ class HospitalService:
         emergency_only: bool = False
     ) -> List[dict]:
         query = db.query(Hospital).options(
-            joinedload(Hospital.departments).joinedload(Department.treatments),
-            joinedload(Hospital.images),
-            joinedload(Hospital.facilities)
+            selectinload(Hospital.departments).selectinload(Department.treatments),
+            selectinload(Hospital.images),
+            selectinload(Hospital.facilities)
         )
         query = query.filter(
             Hospital.approved_for_listing.is_(True),
@@ -463,8 +463,8 @@ class HospitalService:
             Hospital.active.is_(True),
             Hospital.verification_status.in_(["VERIFIED", "PRELIMINARY", "PENDING"]),
         ).options(
-            joinedload(Hospital.departments),
-            joinedload(Hospital.images),
+            selectinload(Hospital.departments),
+            selectinload(Hospital.images),
         ).all()
 
         matching_hospitals = []
