@@ -409,35 +409,60 @@ class HospitalService:
         limit: int = 20,
         emergency_only: bool = False
     ) -> List[dict]:
-        query = db.query(Hospital).options(
-            selectinload(Hospital.departments).selectinload(Department.treatments),
-            selectinload(Hospital.images),
-            selectinload(Hospital.facilities)
-        )
-        query = query.filter(
+        # Phase 1: fetch lightweight rows only so we don't load departments/treatments
+        # for all hospitals into memory before filtering by distance and limit.
+        id_query = db.query(
+            Hospital.id,
+            Hospital.latitude,
+            Hospital.longitude,
+            Hospital.verified_by_mednexora,
+            Hospital.mednexora_rating,
+        ).filter(
             Hospital.approved_for_listing.is_(True),
             Hospital.active.is_(True),
             Hospital.verification_status.in_(["VERIFIED", "PRELIMINARY", "PENDING"]),
         )
         if emergency_only:
-            query = query.filter(Hospital.emergency_available == True)
+            id_query = id_query.filter(Hospital.emergency_available == True)
 
-        hospitals = query.all()
-        results = []
-        for h in hospitals:
-            serialized = HospitalService._serialize_hospital(h, lat, lon)
+        candidates = []
+        for h_id, h_lat, h_lon, is_verified, rating in id_query.all():
+            dist_km = None
             if lat is not None and lon is not None:
-                if serialized["distance_km"] is not None and serialized["distance_km"] <= max_distance_km:
-                    results.append(serialized)
-            else:
-                results.append(serialized)
+                if h_lat is None or h_lon is None:
+                    continue
+                dist_km = haversine_distance(lat, lon, h_lat, h_lon)
+                if dist_km > max_distance_km:
+                    continue
+            candidates.append((h_id, bool(is_verified), dist_km, rating or 0))
 
         if lat is not None and lon is not None:
-            results.sort(key=lambda x: (not x["verified_by_mednexora"], x["distance_km"] is None, x["distance_km"]))
+            candidates.sort(key=lambda x: (not x[1], x[2] is None, x[2]))
         else:
-            results.sort(key=lambda x: (not x["verified_by_mednexora"], x["mednexora_rating"] or 0), reverse=False)
+            candidates.sort(key=lambda x: (not x[1], x[3]), reverse=False)
 
-        return results[:limit]
+        selected_ids = [c[0] for c in candidates[:limit]]
+        if not selected_ids:
+            return []
+
+        # Phase 2: eager-load relations only for the selected top-N hospitals.
+        hospitals = (
+            db.query(Hospital)
+            .options(
+                selectinload(Hospital.departments).selectinload(Department.treatments),
+                selectinload(Hospital.images),
+                selectinload(Hospital.facilities),
+            )
+            .filter(Hospital.id.in_(selected_ids))
+            .all()
+        )
+        by_id = {h.id: h for h in hospitals}
+        results = [
+            HospitalService._serialize_hospital(by_id[h_id], lat, lon)
+            for h_id in selected_ids
+            if h_id in by_id
+        ]
+        return results
 
     @staticmethod
     def search_hospitals_by_problem(
