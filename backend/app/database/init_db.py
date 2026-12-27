@@ -70,9 +70,9 @@ def init_db(db: Session = None):
             seed_starter_hospital_directory(db)
             try:
                 ClinicalIntelligenceEngine.initialize()
+                assign_health_issues_to_all_hospitals(db)
             except Exception as cli_err:
-                logger.warning(f"Clinical engine initialization skipped: {cli_err}")
-            assign_health_issues_to_all_hospitals(db)
+                logger.warning(f"Clinical engine/assignment startup step skipped: {cli_err}")
             try:
                 from app.api.hospitals import ensure_hospital_has_doctors, ensure_complete_doctor_details
 
