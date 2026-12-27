@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, Suspense } from "react";
+import React, { useState, useEffect, useRef, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -156,6 +156,25 @@ function PatientDashboardContent() {
 
   // Auth & location check. Never substitute an unrelated city for a patient's
   // location: discovery must use GPS, a saved coordinate, or a geocoded address.
+  const loadDefaultHospitals = useCallback(async (lat?: number, lon?: number, selectedRadiusKm = radiusKm) => {
+    setLoadingInitial(true);
+    setSelectedHospital(null);
+    try {
+      if (lat == null || lon == null) throw new Error("A patient location is required to find nearby hospitals.");
+      const result = await api.discoverHospitals(lat, lon, selectedRadiusKm * 1000);
+      setHospitals(result.hospitals);
+      setDiscoveryNotice(result.notice || null);
+      setHospitalError(null);
+    } catch (err: any) {
+      console.error("Failed to load hospitals:", err);
+      setHospitals([]);
+      setDiscoveryNotice(null);
+      setHospitalError(err.message || "Live hospital discovery is currently unavailable.");
+    } finally {
+      setLoadingInitial(false);
+    }
+  }, [radiusKm]);
+
   useEffect(() => {
     const token = getStoredToken();
     const storedUser = getStoredUser();
@@ -198,26 +217,7 @@ function PatientDashboardContent() {
     if (typeof window !== "undefined" && !window.location.hash) {
       window.scrollTo({ top: 0, behavior: "instant" });
     }
-  }, [forceSetupLocation, router]);
-
-  const loadDefaultHospitals = async (lat?: number, lon?: number, selectedRadiusKm = radiusKm) => {
-    setLoadingInitial(true);
-    setSelectedHospital(null);
-    try {
-      if (lat == null || lon == null) throw new Error("A patient location is required to find nearby hospitals.");
-      const result = await api.discoverHospitals(lat, lon, selectedRadiusKm * 1000);
-      setHospitals(result.hospitals);
-      setDiscoveryNotice(result.notice || null);
-      setHospitalError(null);
-    } catch (err: any) {
-      console.error("Failed to load hospitals:", err);
-      setHospitals([]);
-      setDiscoveryNotice(null);
-      setHospitalError(err.message || "Live hospital discovery is currently unavailable.");
-    } finally {
-      setLoadingInitial(false);
-    }
-  };
+  }, [forceSetupLocation, router, loadDefaultHospitals]);
 
   const handleLocationConfirmed = (name: string, lat: number, lon: number) => {
     setLocationName(name);

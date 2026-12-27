@@ -80,9 +80,8 @@ export default function PrescriptionModal({
   patient,
   onClose,
 }: PrescriptionModalProps) {
-  if (!appointment) return null;
-
   useEffect(() => {
+    if (!appointment) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
@@ -90,7 +89,9 @@ export default function PrescriptionModal({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  }, [appointment, onClose]);
+
+  if (!appointment) return null;
 
   let prescriptionData: any = null;
   if (appointment.prescription) {
