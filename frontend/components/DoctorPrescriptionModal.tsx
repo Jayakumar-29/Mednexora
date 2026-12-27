@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   X,
   Plus,
@@ -103,6 +103,19 @@ export default function DoctorPrescriptionModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const fetchAssist = useCallback(async (queryText: string, symptomsText?: string) => {
+    if (!queryText.trim()) return;
+    setLoadingAssist(true);
+    try {
+      const res = await api.getDoctorPrescriptionAssist(queryText.trim(), symptomsText);
+      setAssistData(res);
+    } catch {
+      setAssistData(null);
+    } finally {
+      setLoadingAssist(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!appointment) return;
     setError(null);
@@ -158,20 +171,7 @@ export default function DoctorPrescriptionModal({
 
     setAssistQuery(initialSymptom);
     void fetchAssist(initialSymptom, appointment.symptoms || appointment.requirement);
-  }, [appointment]);
-
-  const fetchAssist = async (queryText: string, symptomsText?: string) => {
-    if (!queryText.trim()) return;
-    setLoadingAssist(true);
-    try {
-      const res = await api.getDoctorPrescriptionAssist(queryText.trim(), symptomsText);
-      setAssistData(res);
-    } catch {
-      setAssistData(null);
-    } finally {
-      setLoadingAssist(false);
-    }
-  };
+  }, [appointment, fetchAssist]);
 
   const applyAssistStarters = () => {
     if (!assistData) return;

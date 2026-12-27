@@ -105,8 +105,15 @@ export default function PrescriptionConverter({
 
   // Cleanup camera stream on unmount
   useEffect(() => {
+    const videoEl = videoRef.current;
     return () => {
-      stopCameraStream();
+      if (videoEl) {
+        videoEl.srcObject = null;
+      }
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+        mediaStreamRef.current = null;
+      }
       if (typeof window !== "undefined" && window.speechSynthesis) {
         window.speechSynthesis.cancel();
       }

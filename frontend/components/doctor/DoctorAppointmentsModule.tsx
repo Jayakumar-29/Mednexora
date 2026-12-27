@@ -51,7 +51,11 @@ export default function DoctorAppointmentsModule({ onOpenRx, onSyncTrigger }: Do
   const [rescheduleApt, setRescheduleApt] = useState<any>(null);
   const [reschedData, setReschedData] = useState({ target_date: new Date().toISOString().slice(0, 10), start_time: "10:00", reason: "" });
   const [followUpApt, setFollowUpApt] = useState<any>(null);
-  const [followUpData, setFollowUpData] = useState({ target_date: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10), start_time: "11:00", notes: "" });
+  const [followUpData, setFollowUpData] = useState(() => ({
+    target_date: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+    start_time: "11:00",
+    notes: "",
+  }));
   const [instrApt, setInstrApt] = useState<any>(null);
   const [instrText, setInstrText] = useState("");
 
